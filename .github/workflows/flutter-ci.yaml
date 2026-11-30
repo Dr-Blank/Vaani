@@ -8,42 +8,23 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Cancel superseded runs on the same branch/PR; never cancel tag (release) runs
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
       - name: Setup Flutter Environment
         uses: ./.github/actions/flutter-setup # Path to the composite action directory
-        # Pass inputs if needed (optional, using defaults here)
-        # with:
-        #   flutter-channel: 'stable'
-        #   java-version: '17'
-      # Debug: Echo current directory contents
-      - name: List root directory contents
-        run: |
-          pwd
-          ls -la
-
-      # Debug: Recursive directory structure
-      - name: Show full directory structure
-        run: |
-          echo "Full directory structure:"
-          tree -L 3
-
-      # Debug: Submodule status and details
-      - name: Check submodule status
-        run: |
-          echo "Submodule status:"
-          git submodule status
-
-          echo "\nSubmodule details:"
-          git submodule foreach 'echo $path: && pwd && ls -la'
 
       # - name: Run static analysis
       #   run: flutter analyze
@@ -61,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Setup Flutter Environment
@@ -69,6 +50,7 @@ jobs:
         with:
           flutter-channel: stable
           java-version: 17
+          java-cache: gradle
 
       - name: Accept Android SDK Licenses
         run: |
@@ -93,7 +75,7 @@ jobs:
         run: flutter build appbundle --release
 
       - name: Upload Android APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-release-artifacts
           path: |
@@ -106,7 +88,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Setup Flutter Environment
@@ -126,6 +108,9 @@ jobs:
           dart pub global activate fastforge
       - name: Build Linux AppImage and deb
         run: fastforge package --platform linux --targets deb,appimage
+        env:
+          # AppDir bundles non-x86_64 binaries from deps, so appimagetool can't infer arch
+          ARCH: x86_64
 
       - name: Rename Linux Artifacts
         run: |
@@ -151,7 +136,7 @@ jobs:
         shell: bash
 
       - name: Upload Linux Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-release-artifacts
           path: |
@@ -175,13 +160,13 @@ jobs:
 
       # Download artifacts created earlier IN THIS SAME WORKFLOW RUN
       - name: Download Android Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: android-release-artifacts
           path: ./release-artifacts/android
 
       - name: Download Linux Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: linux-release-artifacts
           path: ./release-artifacts/linux
