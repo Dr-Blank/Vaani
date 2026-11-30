@@ -57,7 +57,7 @@ abstract class _$SimpleAudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
   core.AudiobookPlayer build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<core.AudiobookPlayer, core.AudiobookPlayer>;
     final element =
         ref.element
@@ -67,7 +67,7 @@ abstract class _$SimpleAudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 
@@ -109,7 +109,7 @@ abstract class _$AudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
   core.AudiobookPlayer build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<core.AudiobookPlayer, core.AudiobookPlayer>;
     final element =
         ref.element
@@ -119,6 +119,6 @@ abstract class _$AudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

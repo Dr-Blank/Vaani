@@ -92,9 +92,8 @@ class LibraryItemMetadata extends HookConsumerWidget {
             return VerticalDivider(
               indent: 6,
               endIndent: 6,
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.6),
+              color: Theme.of(context).colorScheme.onSurface
+                  .withValues(alpha: 0.6),
             );
           }),
         ),

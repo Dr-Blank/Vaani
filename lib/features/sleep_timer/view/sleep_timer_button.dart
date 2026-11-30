@@ -163,19 +163,19 @@ class SleepTimerBottomSheet extends HookConsumerWidget {
                   (timerDuration) => TextButton(
                     style: timerDuration == durationState.value
                         ? TextButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.primaryContainer,
-                            foregroundColor: Theme.of(
-                              context,
-                            ).colorScheme.onPrimaryContainer,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .onPrimaryContainer,
                           )
                         // border if not selected
                         : TextButton.styleFrom(
                             side: BorderSide(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.primaryContainer,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primaryContainer,
                             ),
                           ),
                     onPressed: () async {
@@ -225,9 +225,8 @@ class RemainingSleepTimeDisplay extends HookConsumerWidget {
         timer.timer == null
             ? timer.duration.smartBinaryFormat
             : remainingTime?.smartBinaryFormat ?? '',
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: Theme.of(context).colorScheme.onPrimary),
       ),
     );
   }

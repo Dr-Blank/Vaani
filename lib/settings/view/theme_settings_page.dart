@@ -1,13 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
-import 'package:vaani/settings/view/buttons.dart';
 import 'package:vaani/settings/view/simple_settings_page.dart';
-import 'package:vaani/shared/extensions/enum.dart';
 
 class ThemeSettingsPage extends HookConsumerWidget {
   const ThemeSettingsPage({super.key});
@@ -204,7 +201,7 @@ class ThemeSettingsPage extends HookConsumerWidget {
 
 extension ColorExtension on Color {
   String toHexString() {
-    return '#${value.toRadixString(16).substring(2)}';
+    return '#${toARGB32().toRadixString(16).substring(2)}';
   }
 }
 

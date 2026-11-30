@@ -55,7 +55,7 @@ abstract class _$AuthenticatedUsers
   Set<model.AuthenticatedUser> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<Set<model.AuthenticatedUser>, Set<model.AuthenticatedUser>>;
@@ -70,6 +70,6 @@ abstract class _$AuthenticatedUsers
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

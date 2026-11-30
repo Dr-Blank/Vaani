@@ -84,7 +84,7 @@ abstract class _$CoverImage extends $StreamNotifier<Uint8List> {
   Stream<Uint8List> build(String itemId);
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<Uint8List>, Uint8List>;
     final element =
         ref.element
@@ -94,6 +94,6 @@ abstract class _$CoverImage extends $StreamNotifier<Uint8List> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

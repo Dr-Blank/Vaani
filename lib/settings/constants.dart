@@ -14,5 +14,6 @@ class AppMetadata {
 
   static Uri githubRepo = Uri.parse('https://github.com/Dr-Blank/Vaani');
 
-  static get appNameLowerCase => appName.toLowerCase().replaceAll(' ', '_');
+  static String get appNameLowerCase =>
+      appName.toLowerCase().replaceAll(' ', '_');
 }

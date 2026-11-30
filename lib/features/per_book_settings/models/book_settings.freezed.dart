@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'book_settings.dart';
@@ -9,6 +9,7 @@ part of 'book_settings.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $BookSettingsCopyWith<BookSettings> get copyWith => _$BookSettingsCopyWithImpl<B
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookSettings&&(identical(other.bookId, bookId) || other.bookId == bookId)&&(identical(other.playerSettings, playerSettings) || other.playerSettings == playerSettings));
+  final _this = this as BookSettings;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookSettings&&(identical(other.bookId, _this.bookId) || other.bookId == _this.bookId)&&(identical(other.playerSettings, _this.playerSettings) || other.playerSettings == _this.playerSettings));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,bookId,playerSettings);
+int get hashCode {
+  final _this = this as BookSettings;
+  return Object.hash(runtimeType,_this.bookId,_this.playerSettings);
+}
 
 @override
 String toString() {
-  return 'BookSettings(bookId: $bookId, playerSettings: $playerSettings)';
+  final _this = this as BookSettings;
+  return 'BookSettings(bookId: ${_this.bookId}, playerSettings: ${_this.playerSettings})';
 }
 
 
@@ -66,7 +72,7 @@ class _$BookSettingsCopyWithImpl<$Res>
 /// Create a copy of BookSettings
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? bookId = null,Object? playerSettings = null,}) {
-  return _then(_self.copyWith(
+  return _then(BookSettings(
 bookId: null == bookId ? _self.bookId : bookId // ignore: cast_nullable_to_non_nullable
 as String,playerSettings: null == playerSettings ? _self.playerSettings : playerSettings // ignore: cast_nullable_to_non_nullable
 as NullablePlayerSettings,
@@ -232,16 +238,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookSettings&&(identical(other.bookId, bookId) || other.bookId == bookId)&&(identical(other.playerSettings, playerSettings) || other.playerSettings == playerSettings));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookSettings&&(identical(other.bookId, bookId) || other.bookId == bookId)&&(identical(other.playerSettings, playerSettings) || other.playerSettings == playerSettings));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,bookId,playerSettings);
+int get hashCode {
+    return Object.hash(runtimeType,bookId,playerSettings);
+}
 
 @override
 String toString() {
-  return 'BookSettings(bookId: $bookId, playerSettings: $playerSettings)';
+    return 'BookSettings(bookId: $bookId, playerSettings: $playerSettings)';
 }
 
 

@@ -128,8 +128,7 @@ class ScaffoldWithNavBar extends HookConsumerWidget {
                 return GestureDetector(
                   onSecondaryTap: () => showLibrarySwitcher(context, ref),
                   onDoubleTap: () => showLibrarySwitcher(context, ref),
-                  child:
-                      destinationWidget, // Wrap the actual NavigationDestination
+                  child: destinationWidget, // Wrap the actual NavigationDestination
                 );
               } else {
                 // Return the unwrapped destination for other items

@@ -60,7 +60,7 @@ abstract class _$AudiobookShelfServer
   Set<model.AudiobookShelfServer> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<
@@ -78,6 +78,6 @@ abstract class _$AudiobookShelfServer
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

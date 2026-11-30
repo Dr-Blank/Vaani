@@ -188,9 +188,8 @@ class _LibraryItemProgressIndicator extends HookConsumerWidget {
             '${remainingTime.smartBinaryFormat} left',
 
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.75),
+              color: Theme.of(context).colorScheme.onSurface
+                  .withValues(alpha: 0.75),
             ),
           ),
         ],
@@ -202,14 +201,14 @@ class _LibraryItemProgressIndicator extends HookConsumerWidget {
 class _HeroSectionSubLabelWithIcon extends HookConsumerWidget {
   const _HeroSectionSubLabelWithIcon({required this.icon, required this.text});
 
-  final IconData icon;
+  /// Either an [IconData] or a [FaIconData].
+  final Object icon;
   final Widget text;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeData = Theme.of(context);
-    final useFontAwesome =
-        icon.runtimeType == FontAwesomeIcons.book.runtimeType;
+    final icon = this.icon;
     final useMaterialThemeOnItemPage = ref
         .watch(appSettingsProvider)
         .themeSettings
@@ -223,9 +222,9 @@ class _HeroSectionSubLabelWithIcon extends HookConsumerWidget {
         children: [
           Container(
             margin: const EdgeInsets.only(right: 8, top: 2),
-            child: useFontAwesome
+            child: icon is FaIconData
                 ? FaIcon(icon, size: 16, color: color)
-                : Icon(icon, size: 16, color: color),
+                : Icon(icon as IconData, size: 16, color: color),
           ),
           Expanded(child: text),
         ],

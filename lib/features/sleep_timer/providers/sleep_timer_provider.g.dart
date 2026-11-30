@@ -47,7 +47,7 @@ abstract class _$SleepTimer extends $Notifier<core.SleepTimer?> {
   core.SleepTimer? build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<core.SleepTimer?, core.SleepTimer?>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$SleepTimer extends $Notifier<core.SleepTimer?> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

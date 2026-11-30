@@ -367,7 +367,7 @@ abstract class _$PersonalizedView extends $StreamNotifier<List<Shelf>> {
   Stream<List<Shelf>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<List<Shelf>>, List<Shelf>>;
     final element =
         ref.element
@@ -377,7 +377,7 @@ abstract class _$PersonalizedView extends $StreamNotifier<List<Shelf>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 

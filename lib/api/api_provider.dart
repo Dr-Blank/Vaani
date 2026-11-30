@@ -16,8 +16,10 @@ import 'package:vaani/shared/extensions/obfuscation.dart';
 part 'api_provider.g.dart';
 
 // TODO: workaround for https://github.com/rrousselGit/riverpod/issues/3718
-typedef ResponseErrorHandler =
-    void Function(Response response, [Object? error]);
+typedef ResponseErrorHandler = void Function(
+  Response response, [
+  Object? error,
+]);
 
 final _logger = Logger('api_provider');
 
@@ -64,9 +66,8 @@ FutureOr<bool> isServerAlive(Ref ref, String address) async {
   }
 
   try {
-    return await AudiobookshelfApi(
-          baseUrl: makeBaseUrl(address),
-        ).server.ping() ??
+    return await AudiobookshelfApi(baseUrl: makeBaseUrl(address)).server
+            .ping() ??
         false;
   } catch (e) {
     return false;

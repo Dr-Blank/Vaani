@@ -130,16 +130,15 @@ class BookOnShelf extends HookConsumerWidget {
                                       cacheWidth:
                                           (height *
                                                   1.2 *
-                                                  MediaQuery.of(
-                                                    context,
-                                                  ).devicePixelRatio)
+                                                  MediaQuery.of(context)
+                                                      .devicePixelRatio)
                                               .round(),
                                     );
                                     return Container(
                                       decoration: BoxDecoration(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onPrimaryContainer,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryContainer,
                                       ),
                                       child: imageWidget,
                                     );
@@ -257,9 +256,8 @@ class _BookOnShelfPlayButton extends HookConsumerWidget {
                 child: CircularProgressIndicator(
                   value: userProgress.progress,
                   strokeWidth: strokeWidth,
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.onPrimary.withValues(alpha: 0.8),
+                  backgroundColor: Theme.of(context).colorScheme.onPrimary
+                      .withValues(alpha: 0.8),
                   valueColor: AlwaysStoppedAnimation<Color>(
                     Theme.of(context).colorScheme.primary,
                   ),
@@ -273,9 +271,8 @@ class _BookOnShelfPlayButton extends HookConsumerWidget {
                 padding: WidgetStateProperty.all(EdgeInsets.zero),
                 minimumSize: WidgetStateProperty.all(const Size(size, size)),
                 backgroundColor: WidgetStateProperty.all(
-                  Theme.of(
-                    context,
-                  ).colorScheme.onPrimary.withValues(alpha: 0.9),
+                  Theme.of(context).colorScheme.onPrimary
+                      .withValues(alpha: 0.9),
                 ),
               ),
               onPressed: () async {
@@ -316,12 +313,10 @@ class BookCoverSkeleton extends StatelessWidget {
       child: SizedBox(
         width: 150,
         child: Shimmer.fromColors(
-          baseColor: Theme.of(
-            context,
-          ).colorScheme.surface.withValues(alpha: 0.3),
-          highlightColor: Theme.of(
-            context,
-          ).colorScheme.onSurface.withValues(alpha: 0.1),
+          baseColor: Theme.of(context).colorScheme.surface
+              .withValues(alpha: 0.3),
+          highlightColor: Theme.of(context).colorScheme.onSurface
+              .withValues(alpha: 0.1),
           child: Container(color: Theme.of(context).colorScheme.surface),
         ),
       ),

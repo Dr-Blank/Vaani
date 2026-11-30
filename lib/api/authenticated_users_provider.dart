@@ -19,7 +19,7 @@ final _logger = Logger('authenticated_users_provider');
 class AuthenticatedUsers extends _$AuthenticatedUsers {
   @override
   Set<model.AuthenticatedUser> build() {
-    listenSelf((_, __) {
+    listenSelf((_, _) {
       writeStateToBox();
     });
     // get the app settings

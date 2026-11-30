@@ -109,14 +109,12 @@ class ServerManagerBody extends HookConsumerWidget {
                       );
                   serverURIController.clear();
                 } on ServerAlreadyExistsException catch (e) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(e.toString())));
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(e.toString())));
                 }
               } else {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(const SnackBar(content: Text('Invalid URL')));
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(const SnackBar(content: Text('Invalid URL')));
               }
             },
           ),

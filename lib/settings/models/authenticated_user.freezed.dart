@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'authenticated_user.dart';
@@ -9,6 +9,7 @@ part of 'authenticated_user.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AuthenticatedUserCopyWith<AuthenticatedUser> get copyWith => _$AuthenticatedUse
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatedUser&&(identical(other.server, server) || other.server == server)&&(identical(other.authToken, authToken) || other.authToken == authToken)&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username));
+  final _this = this as AuthenticatedUser;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatedUser&&(identical(other.server, _this.server) || other.server == _this.server)&&(identical(other.authToken, _this.authToken) || other.authToken == _this.authToken)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.username, _this.username) || other.username == _this.username));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,server,authToken,id,username);
+int get hashCode {
+  final _this = this as AuthenticatedUser;
+  return Object.hash(runtimeType,_this.server,_this.authToken,_this.id,_this.username);
+}
 
 @override
 String toString() {
-  return 'AuthenticatedUser(server: $server, authToken: $authToken, id: $id, username: $username)';
+  final _this = this as AuthenticatedUser;
+  return 'AuthenticatedUser(server: ${_this.server}, authToken: ${_this.authToken}, id: ${_this.id}, username: ${_this.username})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AuthenticatedUserCopyWithImpl<$Res>
 /// Create a copy of AuthenticatedUser
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? server = null,Object? authToken = null,Object? id = null,Object? username = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AuthenticatedUser(
 server: null == server ? _self.server : server // ignore: cast_nullable_to_non_nullable
 as AudiobookShelfServer,authToken: null == authToken ? _self.authToken : authToken // ignore: cast_nullable_to_non_nullable
 as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
@@ -236,16 +242,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthenticatedUser&&(identical(other.server, server) || other.server == server)&&(identical(other.authToken, authToken) || other.authToken == authToken)&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthenticatedUser&&(identical(other.server, server) || other.server == server)&&(identical(other.authToken, authToken) || other.authToken == authToken)&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,server,authToken,id,username);
+int get hashCode {
+    return Object.hash(runtimeType,server,authToken,id,username);
+}
 
 @override
 String toString() {
-  return 'AuthenticatedUser(server: $server, authToken: $authToken, id: $id, username: $username)';
+    return 'AuthenticatedUser(server: $server, authToken: $authToken, id: $id, username: $username)';
 }
 
 

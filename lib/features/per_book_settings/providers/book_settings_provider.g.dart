@@ -92,7 +92,7 @@ abstract class _$BookSettings extends $Notifier<model.BookSettings> {
   model.BookSettings build(String bookId);
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<model.BookSettings, model.BookSettings>;
     final element =
         ref.element
@@ -102,6 +102,6 @@ abstract class _$BookSettings extends $Notifier<model.BookSettings> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

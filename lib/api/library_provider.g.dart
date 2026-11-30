@@ -143,7 +143,7 @@ abstract class _$Libraries extends $AsyncNotifier<List<Library>> {
   FutureOr<List<Library>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<List<Library>>, List<Library>>;
     final element =
         ref.element
@@ -153,6 +153,6 @@ abstract class _$Libraries extends $AsyncNotifier<List<Library>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

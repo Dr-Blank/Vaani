@@ -47,7 +47,7 @@ abstract class _$ShakeDetector extends $Notifier<core.ShakeDetector?> {
   core.ShakeDetector? build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<core.ShakeDetector?, core.ShakeDetector?>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$ShakeDetector extends $Notifier<core.ShakeDetector?> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

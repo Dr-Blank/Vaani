@@ -35,7 +35,7 @@ class SearchResultPage extends HookConsumerWidget {
       body: results.when(
         data: (options) {
           if (options == null) {
-            return Container(child: const Text('No data found'));
+            return const Text('No data found');
           }
           if (options is BookLibrarySearchResponse) {
             if (category == null) {

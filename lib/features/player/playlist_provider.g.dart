@@ -47,7 +47,7 @@ abstract class _$Playlist extends $Notifier<AudiobookPlaylist> {
   AudiobookPlaylist build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AudiobookPlaylist, AudiobookPlaylist>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$Playlist extends $Notifier<AudiobookPlaylist> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

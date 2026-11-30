@@ -29,6 +29,11 @@ analyzer:
     - '**.freezed.dart'
     - '**.g.dart'
     - '**.gr.dart'
+    - build/**
+    - android/**
+    - web/**
+    - windows/**
+    - linux/**
   errors:
     invalid_annotation_target: ignore
   plugins:

@@ -22,7 +22,7 @@
     "utsname",
     "Vaani"
   ],
-  "dart.flutterSdkPath": ".fvm/versions/3.38.6",
+  "dart.flutterSdkPath": ".fvm/versions/3.50.1",
   "files.exclude": {
     "**/*.freezed.dart": true,
     "**/*.g.dart": true
