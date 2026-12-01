@@ -1,7 +1,7 @@
 // this provider is used to manage the player form state
 // it will inform about the percentage of the player expanded
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:miniplayer/miniplayer.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
