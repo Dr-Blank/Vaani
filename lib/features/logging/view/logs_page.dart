@@ -59,7 +59,9 @@ class LogsPage extends HookConsumerWidget {
                   .getZipFilePath();
 
               // submit logs
-              final result = await Share.shareXFiles([XFile(zipLogFilePath)]);
+              final result = await SharePlus.instance.share(
+                ShareParams(files: [XFile(zipLogFilePath)]),
+              );
 
               switch (result.status) {
                 case ShareResultStatus.success:

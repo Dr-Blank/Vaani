@@ -40,11 +40,11 @@ dependencies:
   coast: ^2.0.2
   collection: ^1.18.0
   cupertino_icons: ^1.0.6
-  device_info_plus: ^11.3.3
+  device_info_plus: ^13.3.0
   duration_picker: ^1.2.0
   dynamic_color: ^2.1.0
   easy_stepper: ^0.8.4
-  file_picker: ^10.0.0
+  file_picker: ^13.4.1
   flutter:
     sdk: flutter
   flutter_animate: ^4.5.0
@@ -82,14 +82,14 @@ dependencies:
       url: https://github.com/Dr-Blank/miniplayer.git
       ref: feat-notifier-for-percent-dismissed
   numberpicker: ^2.1.2
-  package_info_plus: ^8.0.0
+  package_info_plus: ^10.2.2
   path: ^1.9.0
   path_provider: ^2.1.0
   permission_handler: ^11.3.1
   riverpod_annotation: ^4.0.0
   scroll_loop_auto_scroll: ^0.0.5
-  sensors_plus: ^6.0.1
-  share_plus: ^10.0.2
+  sensors_plus: ^7.1.1
+  share_plus: ^13.3.1
   shelfsdk:
     path: ./shelfsdk
   shimmer: ^3.0.0
