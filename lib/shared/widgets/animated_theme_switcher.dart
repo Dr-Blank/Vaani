@@ -330,7 +330,14 @@ class ThemeSwitcherState extends State<ThemeSwitcher> {
     if (!mounted) {
       return;
     }
-    _ThemeModelInheritedNotifier.of(context).changeTheme(
+    // Hero flight shuttles render in the overlay, outside any ThemeProvider.
+    final model = context
+        .getInheritedWidgetOfExactType<_ThemeModelInheritedNotifier>()
+        ?.notifier;
+    if (model == null) {
+      return;
+    }
+    model.changeTheme(
       theme: theme,
       key: _globalKey,
       clipper: widget.clipper,
