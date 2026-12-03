@@ -47,14 +47,16 @@ class AudiobookPlayer extends HookConsumerWidget {
       initialValue: 1,
     );
 
-    // add controller to the player state listener
-    player.playerStateStream.listen((state) {
-      if (state.playing) {
-        playPauseController.forward();
-      } else {
-        playPauseController.reverse();
-      }
-    });
+    useEffect(() {
+      final subscription = player.playerStateStream.listen((state) {
+        if (state.playing) {
+          playPauseController.forward();
+        } else {
+          playPauseController.reverse();
+        }
+      });
+      return subscription.cancel;
+    }, [player]);
 
     // theme from image
     final imageTheme = ref.watch(

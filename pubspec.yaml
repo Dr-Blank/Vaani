@@ -101,6 +101,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   freezed: ^4.0.0
+  integration_test:
+    sdk: flutter
   json_serializable: ^6.8.0
   riverpod_generator: ^4.0.0+1
 

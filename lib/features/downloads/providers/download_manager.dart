@@ -45,9 +45,10 @@ class DownloadManager extends _$DownloadManager {
   @override
   core.AudiobookDownloadManager build() {
     final manager = ref.watch(simpleDownloadManagerProvider);
-    manager.taskUpdateStream.listen((_) {
+    final subscription = manager.taskUpdateStream.listen((_) {
       ref.notifyListeners();
     });
+    ref.onDispose(subscription.cancel);
     return manager;
   }
 
@@ -78,7 +79,7 @@ class ItemDownloadProgress extends _$ItemDownloadProgress {
   Future<double?> build(String id) async {
     final item = await ref.watch(libraryItemProvider(id).future);
     final manager = ref.read(downloadManagerProvider);
-    manager.taskUpdateStream
+    final subscription = manager.taskUpdateStream
         .map((taskUpdate) {
           if (taskUpdate is! TaskProgressUpdate) {
             return null;
@@ -98,6 +99,7 @@ class ItemDownloadProgress extends _$ItemDownloadProgress {
             final downloadedFiles = await manager.getDownloadedFilesMetadata(
               item,
             );
+            if (!ref.mounted) return;
             // calculate total size of downloaded files and total size of item, then divide
             // to get percentage
             final downloadedSize = downloadedFiles.fold<int>(
@@ -116,6 +118,7 @@ class ItemDownloadProgress extends _$ItemDownloadProgress {
             state = AsyncValue.data(progress.clamp(0.0, 1.0));
           }
         });
+    ref.onDispose(subscription.cancel);
     return null;
   }
 }

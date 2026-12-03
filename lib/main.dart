@@ -30,7 +30,7 @@ void main() async {
   await initStorage();
 
   // initialize audio player
-  await configurePlayer();
+  await configurePlayer(loadOrCreateAppSettings().notificationSettings);
 
   // run the app
   runApp(const ProviderScope(child: _EagerInitialization(child: MyApp())));

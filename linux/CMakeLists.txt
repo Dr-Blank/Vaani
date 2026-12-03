@@ -94,6 +94,16 @@ include(flutter/generated_plugins.cmake)
 # as suggested by https://pub.dev/packages/just_audio_media_kit
 target_link_libraries(${BINARY_NAME} PRIVATE ${MIMALLOC_LIB})
 
+# Since Flutter 3.50 libflutter_linux_gtk.so exports its own unversioned
+# _Unwind_* symbols. Loaded ahead of libgcc_s, they hijack every library's
+# exception unwinding; libmpv's LuaJIT scripts then corrupt memory and crash
+# the app when a player is created. Linking libgcc_s first makes the real
+# unwinder win symbol lookup.
+# TODO(flutter/flutter#196402): remove once a stable engine ships #196451,
+# i.e. `nm -D libflutter_linux_gtk.so | grep _Unwind_` prints nothing.
+target_link_options(${BINARY_NAME} BEFORE PRIVATE
+  "LINKER:--push-state,--no-as-needed" "-lgcc_s" "LINKER:--pop-state")
+
 # === Installation ===
 # By default, "installing" just makes a relocatable bundle in the build
 # directory.

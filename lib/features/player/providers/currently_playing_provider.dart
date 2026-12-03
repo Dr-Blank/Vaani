@@ -23,11 +23,15 @@ BookExpanded? currentlyPlayingBook(Ref ref) {
 @riverpod
 BookChapter? currentPlayingChapter(Ref ref) {
   final player = ref.watch(audiobookPlayerProvider);
-  player.slowPositionStream.listen((_) {
-    ref.invalidateSelf();
+  final chapter = player.currentChapter;
+  final subscription = player.slowPositionStream.listen((_) {
+    if (player.currentChapter != chapter) {
+      ref.invalidateSelf();
+    }
   });
+  ref.onDispose(subscription.cancel);
 
-  return player.currentChapter;
+  return chapter;
 }
 
 /// provides the book metadata of the currently playing book

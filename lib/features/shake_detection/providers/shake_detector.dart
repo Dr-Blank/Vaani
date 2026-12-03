@@ -32,7 +32,7 @@ class ShakeDetector extends _$ShakeDetector {
 
     // if no book is loaded, shake detection should not be enabled
     final player = ref.watch(simpleAudiobookPlayerProvider);
-    player.playerStateStream.listen((event) {
+    final subscription = player.playerStateStream.listen((event) {
       if (event.processingState == ProcessingState.idle && wasPlayerLoaded) {
         _logger.config('Player is now not loaded, invalidating');
         wasPlayerLoaded = false;
@@ -44,6 +44,7 @@ class ShakeDetector extends _$ShakeDetector {
         ref.invalidateSelf();
       }
     });
+    ref.onDispose(subscription.cancel);
 
     if (player.book == null) {
       _logger.config('No book is loaded, disabling shake detection');
