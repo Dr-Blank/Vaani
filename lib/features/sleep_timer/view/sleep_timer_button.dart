@@ -3,7 +3,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:list_wheel_scroll_view_nls/list_wheel_scroll_view_nls.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:vaani/features/player/view/player_when_expanded.dart';
 import 'package:vaani/features/player/view/widgets/speed_selector.dart';
 import 'package:vaani/features/sleep_timer/core/sleep_timer.dart';
 import 'package:vaani/features/sleep_timer/providers/sleep_timer_provider.dart'
@@ -27,7 +26,6 @@ class SleepTimerButton extends HookConsumerWidget {
       child: InkWell(
         onTap: () async {
           appLogger.fine('Sleep Timer button pressed');
-          pendingPlayerModals++;
           // show the sleep timer dialog
           await showModalBottomSheet<Duration?>(
             context: context,
@@ -43,7 +41,6 @@ class SleepTimerButton extends HookConsumerWidget {
               );
             },
           );
-          pendingPlayerModals--;
           ref.read(sleepTimerProvider.notifier).setTimer(durationState.value);
           appLogger.fine(
             'Sleep Timer dialog closed with ${durationState.value}',

@@ -111,7 +111,7 @@ final class DownloadManagerProvider
   }
 }
 
-String _$downloadManagerHash() => r'852012e32e613f86445afc7f7e4e85bec808e982';
+String _$downloadManagerHash() => r'a2849707033083ea7c560475894ea7c80aee60b6';
 
 abstract class _$DownloadManager
     extends $Notifier<core.AudiobookDownloadManager> {
@@ -272,7 +272,7 @@ final class ItemDownloadProgressProvider
 }
 
 String _$itemDownloadProgressHash() =>
-    r'95f6ec0945f73d9156bf89bdb1865f3b2c9ffcaa';
+    r'4c0f071b7a7ba701eae6c8a3938dc28c0cb2e682';
 
 final class ItemDownloadProgressFamily extends $Family
     with

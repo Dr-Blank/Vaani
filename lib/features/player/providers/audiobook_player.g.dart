@@ -103,7 +103,7 @@ final class AudiobookPlayerProvider
   }
 }
 
-String _$audiobookPlayerHash() => r'0f180308067486896fec6a65a6afb0e6686ac4a0';
+String _$audiobookPlayerHash() => r'5c2d0516724e99dfd685fa01235a8c212f4fd6cc';
 
 abstract class _$AudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
   core.AudiobookPlayer build();

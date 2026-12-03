@@ -46,7 +46,7 @@ final class AuthenticatedUsersProvider
 }
 
 String _$authenticatedUsersHash() =>
-    r'c5e82cc70ffc31a0d315e3db9e07a141c583471e';
+    r'21d949152543d9bf1e8f11ca436a95c1d8c088d4';
 
 /// provides with a set of authenticated users
 

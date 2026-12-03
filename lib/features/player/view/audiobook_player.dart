@@ -18,6 +18,7 @@ import 'package:vaani/theme/providers/theme_from_cover_provider.dart';
 
 import 'player_when_expanded.dart';
 import 'player_when_minimized.dart';
+import 'widgets/minimize_player_on_back.dart';
 
 const playerMaxHeightPercentOfScreen = 0.8;
 
@@ -77,70 +78,79 @@ class AudiobookPlayer extends HookConsumerWidget {
     // the image width when the player is expanded
     final maxImgSize = min(playerMaxHeight * 0.5, availWidth * 0.9);
 
+    final isExpanded = ref.watch(
+      playerHeightProvider.select((height) => height > playerMinHeight),
+    );
+
     final preferredVolume = appSettings.playerSettings.preferredDefaultVolume;
-    return Theme(
-      data: ThemeData(
-        colorScheme: imageTheme.value ?? Theme.of(context).colorScheme,
-      ),
-      child: Miniplayer(
-        valueNotifier: ref.watch(playerExpandProgressProvider),
-        onDragDown: (percentage) async {
-          // preferred volume
-          // set volume to 0 when dragging down
-          await player.setVolume(
-            preferredVolume * (1 - percentage.clamp(0, .75)),
-          );
-        },
-        minHeight: playerMinHeight,
-        // subtract the height of notches and other system UI
-        maxHeight: playerMaxHeight,
-        controller: audioBookMiniplayerController,
-        elevation: 4,
-        onDismissed: () {
-          // add a delay before closing the player
-          // to allow the user to see the player closing
-          Future.delayed(const Duration(milliseconds: 300), () {
-            player.setSourceAudiobook(null);
-          });
-        },
-        curve: Curves.easeOut,
-        builder: (height, percentage) {
-          // at what point should the player switch from miniplayer to expanded player
-          // also at this point the image should be at its max size and in the center of the player
-          final miniplayerPercentageDeclaration =
-              (maxImgSize - playerMinHeight) /
-              (playerMaxHeight - playerMinHeight);
-          final bool isFormMiniplayer =
-              percentage < miniplayerPercentageDeclaration;
-
-          if (!isFormMiniplayer) {
-            // this calculation needs a refactor
-            var percentageExpandedPlayer = percentage
-                .inverseLerp(miniplayerPercentageDeclaration, 1)
-                .clamp(0.0, 1.0);
-
-            return PlayerWhenExpanded(
-              imageSize: maxImgSize,
-              img: imgWidget,
-              percentageExpandedPlayer: percentageExpandedPlayer,
-              playPauseController: playPauseController,
+    return MinimizePlayerOnBack(
+      expanded: isExpanded,
+      onMinimize: () =>
+          audioBookMiniplayerController.animateToHeight(state: PanelState.MIN),
+      child: Theme(
+        data: ThemeData(
+          colorScheme: imageTheme.value ?? Theme.of(context).colorScheme,
+        ),
+        child: Miniplayer(
+          valueNotifier: ref.watch(playerExpandProgressProvider),
+          onDragDown: (percentage) async {
+            // preferred volume
+            // set volume to 0 when dragging down
+            await player.setVolume(
+              preferredVolume * (1 - percentage.clamp(0, .75)),
             );
-          }
+          },
+          minHeight: playerMinHeight,
+          // subtract the height of notches and other system UI
+          maxHeight: playerMaxHeight,
+          controller: audioBookMiniplayerController,
+          elevation: 4,
+          onDismissed: () {
+            // add a delay before closing the player
+            // to allow the user to see the player closing
+            Future.delayed(const Duration(milliseconds: 300), () {
+              player.setSourceAudiobook(null);
+            });
+          },
+          curve: Curves.easeOut,
+          builder: (height, percentage) {
+            // at what point should the player switch from miniplayer to expanded player
+            // also at this point the image should be at its max size and in the center of the player
+            final miniplayerPercentageDeclaration =
+                (maxImgSize - playerMinHeight) /
+                (playerMaxHeight - playerMinHeight);
+            final bool isFormMiniplayer =
+                percentage < miniplayerPercentageDeclaration;
 
-          //Miniplayer
-          final percentageMiniplayer = percentage.inverseLerp(
-            0,
-            miniplayerPercentageDeclaration,
-          );
+            if (!isFormMiniplayer) {
+              // this calculation needs a refactor
+              var percentageExpandedPlayer = percentage
+                  .inverseLerp(miniplayerPercentageDeclaration, 1)
+                  .clamp(0.0, 1.0);
 
-          return PlayerWhenMinimized(
-            maxImgSize: maxImgSize,
-            availWidth: availWidth,
-            imgWidget: imgWidget,
-            playPauseController: playPauseController,
-            percentageMiniplayer: percentageMiniplayer,
-          );
-        },
+              return PlayerWhenExpanded(
+                imageSize: maxImgSize,
+                img: imgWidget,
+                percentageExpandedPlayer: percentageExpandedPlayer,
+                playPauseController: playPauseController,
+              );
+            }
+
+            //Miniplayer
+            final percentageMiniplayer = percentage.inverseLerp(
+              0,
+              miniplayerPercentageDeclaration,
+            );
+
+            return PlayerWhenMinimized(
+              maxImgSize: maxImgSize,
+              availWidth: availWidth,
+              imgWidget: imgWidget,
+              playPauseController: playPauseController,
+              percentageMiniplayer: percentageMiniplayer,
+            );
+          },
+        ),
       ),
     );
   }

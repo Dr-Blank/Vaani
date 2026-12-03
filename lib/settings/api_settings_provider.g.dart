@@ -41,7 +41,7 @@ final class ApiSettingsProvider
   }
 }
 
-String _$apiSettingsHash() => r'02af850985338eade33d76fc9965808bed548290';
+String _$apiSettingsHash() => r'5fd7e3ff24bab15b9fe1f40f4f954feee6683274';
 
 abstract class _$ApiSettings extends $Notifier<model.ApiSettings> {
   model.ApiSettings build();

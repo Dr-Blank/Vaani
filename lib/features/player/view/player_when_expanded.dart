@@ -14,8 +14,6 @@ import 'widgets/audiobook_player_seek_chapter_button.dart';
 import 'widgets/chapter_selection_button.dart';
 import 'widgets/player_speed_adjust_button.dart';
 
-var pendingPlayerModals = 0;
-
 class PlayerWhenExpanded extends HookConsumerWidget {
   const PlayerWhenExpanded({
     super.key,

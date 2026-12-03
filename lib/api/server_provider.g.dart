@@ -51,7 +51,7 @@ final class AudiobookShelfServerProvider
 }
 
 String _$audiobookShelfServerHash() =>
-    r'144817dcb3704b80c5b60763167fcf932f00c29c';
+    r'0b7bd1f116913a7398ed718efefcbe523cff1af1';
 
 /// provides with a set of servers added by the user
 
