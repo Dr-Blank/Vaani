@@ -13,7 +13,6 @@ class ThemeSettingsPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appSettings = ref.watch(appSettingsProvider);
     final themeSettings = appSettings.themeSettings;
-    final primaryColor = Theme.of(context).colorScheme.primary;
 
     return SimpleSettingsPage(
       title: const Text('Theme Settings'),

@@ -20,6 +20,9 @@ FutureOr<(ColorScheme light, ColorScheme dark)?> systemTheme(
   ColorScheme? schemeDark;
   // Platform messages may fail, so we use a try/catch PlatformException.
   try {
+    // dynamic_color 2.1.0 still hands back a CorePalette; drop this once it
+    // offers a DynamicScheme-based API.
+    // ignore: deprecated_member_use
     CorePalette? corePalette = await DynamicColorPlugin.getCorePalette();
 
     if (corePalette != null) {

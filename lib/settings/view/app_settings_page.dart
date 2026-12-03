@@ -144,6 +144,7 @@ class AppSettingsPage extends HookConsumerWidget {
                 await Clipboard.setData(
                   ClipboardData(text: jsonEncode(appSettings.toJson())),
                 );
+                if (!context.mounted) return;
                 // show toast
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Settings copied to clipboard')),

@@ -8,7 +8,7 @@ We appreciate your interest in contributing to Vaani. This guide will help you n
 
 ### Reporting Bugs 🐞
 
-1. **Check Existing Issues**: 
+1. **Check Existing Issues**:
    - Search through the [GitHub Issues](https://github.com/Dr-Blank/Vaani/issues)
 
 2. **Create a Detailed Bug Report**:
@@ -52,7 +52,7 @@ Vaani uses Git submodules to manage interconnected components. This means each s
       ```bash
       # Stage changes
       git add .
-      
+
       # Commit with descriptive message
       git commit -m "feat(submodule): describe specific change"
       ```
@@ -74,7 +74,7 @@ Vaani uses Git submodules to manage interconnected components. This means each s
    ```bash
    # Update all submodules
    git submodule update --recursive --remote
-   
+
    # Or update a specific submodule
    git submodule update --remote path/to/specific/submodule
    ```

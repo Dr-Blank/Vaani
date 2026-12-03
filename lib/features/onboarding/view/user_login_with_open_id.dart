@@ -31,6 +31,7 @@ class UserLoginWithOpenID extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // ignore: unused_local_variable, watching fetches the server status early
     final serverStatus = ref.watch(serverStatusProvider(server));
     void openIDLoginFlow() async {
       appLogger.fine('Clicked Login with OpenID');

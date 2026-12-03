@@ -39,6 +39,7 @@ class UserLoginWithToken extends HookConsumerWidget {
           throw StateError('No response from server');
         }
       } catch (e) {
+        if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -73,7 +74,7 @@ class UserLoginWithToken extends HookConsumerWidget {
         ref
             .read(authenticatedUsersProvider.notifier)
             .addUser(authenticatedUser, setActive: true);
-        context.goNamed(Routes.home.name);
+        if (context.mounted) context.goNamed(Routes.home.name);
       }
     }
 

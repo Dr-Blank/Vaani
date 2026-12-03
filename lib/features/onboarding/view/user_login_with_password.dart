@@ -64,6 +64,7 @@ class UserLoginWithPassword extends HookConsumerWidget {
           throw StateError('No response from server');
         }
       } catch (e) {
+        if (!context.mounted) return;
         handleServerError(
           context,
           serverErrorResponse,
@@ -88,7 +89,7 @@ class UserLoginWithPassword extends HookConsumerWidget {
         ref
             .read(authenticatedUsersProvider.notifier)
             .addUser(authenticatedUser, setActive: true);
-        context.goNamed(Routes.home.name);
+        if (context.mounted) context.goNamed(Routes.home.name);
       }
     }
 

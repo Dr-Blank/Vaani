@@ -46,13 +46,12 @@ class ThemeSwitcherCircleClipper extends ThemeSwitcherClipper {
 
   @override
   Path getClip(Size size, Offset offset, double sizeRate) {
-    return Path()
-      ..addOval(
-        Rect.fromCircle(
-          center: offset,
-          radius: ui.lerpDouble(0, _calcMaxRadius(size, offset), sizeRate)!,
-        ),
-      );
+    return Path()..addOval(
+      Rect.fromCircle(
+        center: offset,
+        radius: ui.lerpDouble(0, _calcMaxRadius(size, offset), sizeRate)!,
+      ),
+    );
   }
 
   @override
@@ -121,14 +120,8 @@ class _ThemeProviderState extends State<ThemeProvider>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: widget.duration,
-      vsync: this,
-    );
-    _model = _ThemeModel(
-      startTheme: widget.initTheme,
-      controller: _controller,
-    );
+    _controller = AnimationController(duration: widget.duration, vsync: this);
+    _model = _ThemeModel(startTheme: widget.initTheme, controller: _controller);
   }
 
   @override
@@ -177,10 +170,8 @@ class _ThemeModelInheritedNotifier extends InheritedNotifier<_ThemeModel> {
 }
 
 class _ThemeModel extends ChangeNotifier {
-  _ThemeModel({
-    required ThemeData startTheme,
-    required this.controller,
-  }) : _theme = startTheme;
+  _ThemeModel({required ThemeData startTheme, required this.controller})
+    : _theme = startTheme;
 
   final AnimationController controller;
   final GlobalKey previewContainer = GlobalKey();
@@ -285,10 +276,9 @@ class _ThemeModel extends ChangeNotifier {
       return null;
     }
     final size = renderObject.size;
-    return renderObject.localToGlobal(Offset.zero).translate(
-          tap?.dx ?? (size.width / 2),
-          tap?.dy ?? (size.height / 2),
-        );
+    return renderObject
+        .localToGlobal(Offset.zero)
+        .translate(tap?.dx ?? (size.width / 2), tap?.dy ?? (size.height / 2));
   }
 
   @override
@@ -314,8 +304,8 @@ class ThemeSwitcher extends StatefulWidget {
   ThemeSwitcherState createState() => ThemeSwitcherState();
 
   static ThemeSwitcherState of(BuildContext context) {
-    final inherited =
-        context.dependOnInheritedWidgetOfExactType<_InheritedThemeSwitcher>()!;
+    final inherited = context
+        .dependOnInheritedWidgetOfExactType<_InheritedThemeSwitcher>()!;
     return inherited.data;
   }
 }
@@ -327,10 +317,7 @@ class ThemeSwitcherState extends State<ThemeSwitcher> {
   Widget build(BuildContext context) {
     return _InheritedThemeSwitcher(
       data: this,
-      child: Builder(
-        key: _globalKey,
-        builder: widget.builder,
-      ),
+      child: Builder(key: _globalKey, builder: widget.builder),
     );
   }
 
@@ -355,10 +342,7 @@ class ThemeSwitcherState extends State<ThemeSwitcher> {
 }
 
 class _InheritedThemeSwitcher extends InheritedWidget {
-  const _InheritedThemeSwitcher({
-    required this.data,
-    required super.child,
-  });
+  const _InheritedThemeSwitcher({required this.data, required super.child});
 
   final ThemeSwitcherState data;
 
@@ -367,10 +351,7 @@ class _InheritedThemeSwitcher extends InheritedWidget {
 }
 
 class ThemeSwitchingArea extends StatelessWidget {
-  const ThemeSwitchingArea({
-    super.key,
-    required this.child,
-  });
+  const ThemeSwitchingArea({super.key, required this.child});
 
   final Widget child;
 

@@ -29,9 +29,10 @@ jobs:
       # - name: Run static analysis
       #   run: flutter analyze
 
-      - name: Check formatting
-        run: |
-          dart format -o none --set-exit-if-changed lib/
+      - name: Run prek hooks
+        uses: j178/prek-action@v3.1.2
+        with:
+          prek-version: "0.5.12" # keep equal to local `prek --version`
 
       - name: Run tests
         run: flutter test

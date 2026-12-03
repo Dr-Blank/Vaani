@@ -155,6 +155,7 @@ class AudiobookPlayer extends AudioPlayer {
       ),
     ).catchError((error) {
       _logger.shout('Error in setting audio source: $error');
+      return null;
     });
   }
 

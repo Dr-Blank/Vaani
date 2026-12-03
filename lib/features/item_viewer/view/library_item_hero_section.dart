@@ -345,6 +345,7 @@ class _BookCover extends HookConsumerWidget {
         // change theme after 2 seconds
         if (themeSettings.useMaterialThemeOnItemPage) {
           Future.delayed(150.ms, () {
+            if (!context.mounted) return;
             try {
               ThemeSwitcher.of(context).changeTheme(
                 theme: coverColorScheme != null

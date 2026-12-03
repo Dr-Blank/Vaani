@@ -310,6 +310,7 @@ class DownloadSheet extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // ignore: unused_local_variable, watching keeps the download manager alive
     final manager = ref.watch(downloadManagerProvider);
 
     return Column(
@@ -372,6 +373,7 @@ class DownloadSheet extends HookConsumerWidget {
 
             if (wasDeleted ?? false) {
               appLogger.fine('Deleted ${item.media.metadata.title}');
+              if (!context.mounted) return;
               GoRouter.of(context).pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Deleted ${item.media.metadata.title}')),

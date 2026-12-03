@@ -48,7 +48,8 @@ class SleepTimer {
   /// subscriptions
   final List<StreamSubscription> _subscriptions = [];
 
-  SleepTimer({required duration, required this.player}) : _duration = duration {
+  SleepTimer({required Duration duration, required this.player})
+    : _duration = duration {
     _subscriptions.add(
       player.playbackEventStream.listen((event) {
         if (event.processingState == ProcessingState.completed ||

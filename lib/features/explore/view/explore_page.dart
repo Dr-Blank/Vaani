@@ -25,7 +25,9 @@ class ExplorePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // hooks for the dark mode
+    // ignore: unused_local_variable, watching rebuilds the page on settings change
     final settings = ref.watch(appSettingsProvider);
+    // ignore: unused_local_variable, watching rebuilds the page on server change
     final api = ref.watch(authenticatedApiProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Explore')),
@@ -126,6 +128,7 @@ class MySearchBar extends HookConsumerWidget {
           return <Widget>[];
         }
         final options = await debouncedSearch(controller.text);
+        if (!context.mounted) return lastOptions.value;
         // debugPrint('options: $options');
         if (options == null) {
           // TODO: show loading indicator or failure message

@@ -54,33 +54,34 @@ void main() {
     expect(observedPrimary, nextTheme.colorScheme.primary);
   });
 
-  testWidgets('MaterialUiCompatibilityBridge forwards theme to legacy widgets', (
-    tester,
-  ) async {
-    final modernTheme = ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-    );
+  testWidgets(
+    'MaterialUiCompatibilityBridge forwards theme to legacy widgets',
+    (tester) async {
+      final modernTheme = ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+      );
 
-    Color? legacyPrimary;
+      Color? legacyPrimary;
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: modernTheme,
-        builder: (context, child) {
-          // ignore: deprecated_member_use
-          return MaterialUiCompatibilityBridge(
-            child: child ?? const SizedBox.shrink(),
-          );
-        },
-        home: Builder(
-          builder: (context) {
-            legacyPrimary = legacy.Theme.of(context).colorScheme.primary;
-            return const SizedBox.shrink();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: modernTheme,
+          builder: (context, child) {
+            // ignore: deprecated_member_use
+            return MaterialUiCompatibilityBridge(
+              child: child ?? const SizedBox.shrink(),
+            );
           },
+          home: Builder(
+            builder: (context) {
+              legacyPrimary = legacy.Theme.of(context).colorScheme.primary;
+              return const SizedBox.shrink();
+            },
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(legacyPrimary, modernTheme.colorScheme.primary);
-  });
+      expect(legacyPrimary, modernTheme.colorScheme.primary);
+    },
+  );
 }

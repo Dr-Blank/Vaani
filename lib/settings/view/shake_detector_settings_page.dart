@@ -360,8 +360,6 @@ extension ShakeActionIcon on ShakeAction {
         return Icons.fast_forward;
       case ShakeAction.rewind:
         return Icons.fast_rewind;
-      default:
-        return Icons.question_mark;
     }
   }
 }
@@ -373,8 +371,6 @@ extension on ShakeDetectedFeedback {
         return Icons.vibration;
       case ShakeDetectedFeedback.beep:
         return Icons.volume_up;
-      default:
-        return Icons.question_mark;
     }
   }
 
@@ -384,8 +380,6 @@ extension on ShakeDetectedFeedback {
         return 'Vibrate the device';
       case ShakeDetectedFeedback.beep:
         return 'Play a beep sound';
-      default:
-        return 'Unknown';
     }
   }
 }
