@@ -14,6 +14,8 @@ import 'package:vaani/shared/extensions/duration_format.dart';
 class SleepTimerButton extends HookConsumerWidget {
   const SleepTimerButton({super.key});
 
+  static const _sleepTimerLabel = 'Sleep timer';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sleepTimer = ref.watch(sleepTimerProvider);
@@ -22,38 +24,44 @@ class SleepTimerButton extends HookConsumerWidget {
     // if sleep timer is not active, show the button with the sleep timer icon
     // if the sleep timer is active, show the remaining time in a pill shaped container
     return Tooltip(
-      message: 'Sleep Timer',
-      child: InkWell(
-        onTap: () async {
-          appLogger.fine('Sleep Timer button pressed');
-          // show the sleep timer dialog
-          await showModalBottomSheet<Duration?>(
-            context: context,
-            barrierLabel: 'Sleep Timer',
-            builder: (context) {
-              return SleepTimerBottomSheet(
-                onDurationSelected: (duration) {
-                  durationState.value = duration;
-                  // ref
-                  //     .read(sleepTimerProvider.notifier)
-                  //     .setTimer(duration, notifyListeners: false);
-                },
-              );
-            },
-          );
-          ref.read(sleepTimerProvider.notifier).setTimer(durationState.value);
-          appLogger.fine(
-            'Sleep Timer dialog closed with ${durationState.value}',
-          );
-        },
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          child: sleepTimer == null
-              ? Icon(
-                  Symbols.bedtime,
-                  color: Theme.of(context).colorScheme.onSurface,
-                )
-              : RemainingSleepTimeDisplay(timer: sleepTimer),
+      message: _sleepTimerLabel,
+      // Semantics below already carries the label; avoid a double announcement.
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        label: _sleepTimerLabel,
+        child: InkWell(
+          onTap: () async {
+            appLogger.fine('Sleep Timer button pressed');
+            // show the sleep timer dialog
+            await showModalBottomSheet<Duration?>(
+              context: context,
+              barrierLabel: 'Sleep Timer',
+              builder: (context) {
+                return SleepTimerBottomSheet(
+                  onDurationSelected: (duration) {
+                    durationState.value = duration;
+                    // ref
+                    //     .read(sleepTimerProvider.notifier)
+                    //     .setTimer(duration, notifyListeners: false);
+                  },
+                );
+              },
+            );
+            ref.read(sleepTimerProvider.notifier).setTimer(durationState.value);
+            appLogger.fine(
+              'Sleep Timer dialog closed with ${durationState.value}',
+            );
+          },
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: sleepTimer == null
+                ? Icon(
+                    Symbols.bedtime,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  )
+                : RemainingSleepTimeDisplay(timer: sleepTimer),
+          ),
         ),
       ),
     );
@@ -252,6 +260,7 @@ class SleepTimerWheel extends StatelessWidget {
         // a minus button to decrease the speed
         if (showIncrementButtons)
           IconButton.filledTonal(
+            tooltip: 'Decrease sleep timer',
             icon: const Icon(Icons.remove),
             onPressed: () {
               // animate to index - 1
@@ -290,6 +299,7 @@ class SleepTimerWheel extends StatelessWidget {
         if (showIncrementButtons)
           // a plus button to increase the speed
           IconButton.filledTonal(
+            tooltip: 'Increase sleep timer',
             icon: const Icon(Icons.add),
             onPressed: () {
               // animate to index + 1
