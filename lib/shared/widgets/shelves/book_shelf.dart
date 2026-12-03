@@ -249,7 +249,7 @@ class _BookOnShelfPlayButton extends HookConsumerWidget {
       isCurrentBookSetInPlayer: isCurrentBookSetInPlayer,
       isPlayingThisBook: isPlayingThisBook,
       isBookCompleted: isBookCompleted,
-      hasProgress: userProgress?.progress != null,
+      hasProgress: (userProgress?.progress ?? 0) > 0,
     );
 
     const size = 40.0;

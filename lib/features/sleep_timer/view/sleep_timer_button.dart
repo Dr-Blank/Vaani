@@ -25,6 +25,8 @@ class SleepTimerButton extends HookConsumerWidget {
     // if the sleep timer is active, show the remaining time in a pill shaped container
     return Tooltip(
       message: _sleepTimerLabel,
+      // Semantics below already carries the label; avoid a double announcement.
+      excludeFromSemantics: true,
       child: Semantics(
         button: true,
         label: _sleepTimerLabel,
