@@ -32,6 +32,27 @@
           "message": 4
         }
       }
+    },
+    {
+      "icon": { "id": "rocket", "color": "terminal.ansiGreen" },
+      "label": "Release: cut new version",
+      "type": "shell",
+      "command": "gh workflow run prepare-release.yaml -f bump_type=${input:bumpType} && sleep 5 && gh run watch $(gh run list --workflow prepare-release.yaml -L 1 --json databaseId -q '.[0].databaseId') --exit-status && git pull --ff-only",
+      "detail": "Bump version via Cider workflow, tag, and trigger CI release build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "bumpType",
+      "type": "pickString",
+      "description": "Version bump type",
+      "options": ["patch", "minor", "major"],
+      "default": "patch"
     }
   ]
 }
