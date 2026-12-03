@@ -1,0 +1,21 @@
+{#- Play Store "What's new" body: plain text, user-facing groups only.
+    Used with cliff.toml via --body; groups must match its commit_parsers.
+    CI trims the output to Play's 500-character limit. -#}
+{%- for group, group_commits in commits | group_by(attribute="group") -%}
+{%- if group is starting_with("<!-- 0 -->") %}
+New:
+{% for commit in group_commits -%}
+• {{ commit.message | split(pat="\n") | first | upper_first | trim }}
+{% endfor -%}
+{%- elif group is starting_with("<!-- 1 -->") %}
+Fixed:
+{% for commit in group_commits -%}
+• {{ commit.message | split(pat="\n") | first | upper_first | trim }}
+{% endfor -%}
+{%- elif group is starting_with("<!-- 2 -->") %}
+Improved:
+{% for commit in group_commits -%}
+• {{ commit.message | split(pat="\n") | first | upper_first | trim }}
+{% endfor -%}
+{%- endif -%}
+{%- endfor -%}

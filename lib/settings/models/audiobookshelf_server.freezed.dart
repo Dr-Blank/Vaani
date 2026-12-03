@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'audiobookshelf_server.dart';
@@ -9,6 +9,7 @@ part of 'audiobookshelf_server.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AudiobookShelfServerCopyWith<AudiobookShelfServer> get copyWith => _$AudiobookS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudiobookShelfServer&&(identical(other.serverUrl, serverUrl) || other.serverUrl == serverUrl));
+  final _this = this as AudiobookShelfServer;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudiobookShelfServer&&(identical(other.serverUrl, _this.serverUrl) || other.serverUrl == _this.serverUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,serverUrl);
+int get hashCode {
+  final _this = this as AudiobookShelfServer;
+  return Object.hash(runtimeType,_this.serverUrl);
+}
 
 @override
 String toString() {
-  return 'AudiobookShelfServer(serverUrl: $serverUrl)';
+  final _this = this as AudiobookShelfServer;
+  return 'AudiobookShelfServer(serverUrl: ${_this.serverUrl})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AudiobookShelfServerCopyWithImpl<$Res>
 /// Create a copy of AudiobookShelfServer
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? serverUrl = null,}) {
-  return _then(_self.copyWith(
+  return _then(AudiobookShelfServer(
 serverUrl: null == serverUrl ? _self.serverUrl : serverUrl // ignore: cast_nullable_to_non_nullable
 as AudiobookShelfUri,
   ));
@@ -221,16 +227,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudiobookShelfServer&&(identical(other.serverUrl, serverUrl) || other.serverUrl == serverUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudiobookShelfServer&&(identical(other.serverUrl, serverUrl) || other.serverUrl == serverUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,serverUrl);
+int get hashCode {
+    return Object.hash(runtimeType,serverUrl);
+}
 
 @override
 String toString() {
-  return 'AudiobookShelfServer(serverUrl: $serverUrl)';
+    return 'AudiobookShelfServer(serverUrl: $serverUrl)';
 }
 
 

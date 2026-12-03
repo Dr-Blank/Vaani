@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'library_item_extras.dart';
@@ -9,6 +9,7 @@ part of 'library_item_extras.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $LibraryItemExtrasCopyWith<LibraryItemExtras> get copyWith => _$LibraryItemExtra
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LibraryItemExtras&&(identical(other.book, book) || other.book == book)&&(identical(other.heroTagSuffix, heroTagSuffix) || other.heroTagSuffix == heroTagSuffix));
+  final _this = this as LibraryItemExtras;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LibraryItemExtras&&(identical(other.book, _this.book) || other.book == _this.book)&&(identical(other.heroTagSuffix, _this.heroTagSuffix) || other.heroTagSuffix == _this.heroTagSuffix));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,book,heroTagSuffix);
+int get hashCode {
+  final _this = this as LibraryItemExtras;
+  return Object.hash(runtimeType,_this.book,_this.heroTagSuffix);
+}
 
 @override
 String toString() {
-  return 'LibraryItemExtras(book: $book, heroTagSuffix: $heroTagSuffix)';
+  final _this = this as LibraryItemExtras;
+  return 'LibraryItemExtras(book: ${_this.book}, heroTagSuffix: ${_this.heroTagSuffix})';
 }
 
 
@@ -63,7 +69,7 @@ class _$LibraryItemExtrasCopyWithImpl<$Res>
 /// Create a copy of LibraryItemExtras
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? book = freezed,Object? heroTagSuffix = null,}) {
-  return _then(_self.copyWith(
+  return _then(LibraryItemExtras(
 book: freezed == book ? _self.book : book // ignore: cast_nullable_to_non_nullable
 as BookMinified?,heroTagSuffix: null == heroTagSuffix ? _self.heroTagSuffix : heroTagSuffix // ignore: cast_nullable_to_non_nullable
 as String,
@@ -217,16 +223,18 @@ _$LibraryItemExtrasCopyWith<_LibraryItemExtras> get copyWith => __$LibraryItemEx
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LibraryItemExtras&&(identical(other.book, book) || other.book == book)&&(identical(other.heroTagSuffix, heroTagSuffix) || other.heroTagSuffix == heroTagSuffix));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LibraryItemExtras&&(identical(other.book, book) || other.book == book)&&(identical(other.heroTagSuffix, heroTagSuffix) || other.heroTagSuffix == heroTagSuffix));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,book,heroTagSuffix);
+int get hashCode {
+    return Object.hash(runtimeType,book,heroTagSuffix);
+}
 
 @override
 String toString() {
-  return 'LibraryItemExtras(book: $book, heroTagSuffix: $heroTagSuffix)';
+    return 'LibraryItemExtras(book: $book, heroTagSuffix: $heroTagSuffix)';
 }
 
 

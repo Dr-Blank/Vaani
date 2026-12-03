@@ -55,7 +55,7 @@ abstract class _$SimpleDownloadManager
   core.AudiobookDownloadManager build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<
@@ -73,7 +73,7 @@ abstract class _$SimpleDownloadManager
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 
@@ -111,14 +111,14 @@ final class DownloadManagerProvider
   }
 }
 
-String _$downloadManagerHash() => r'852012e32e613f86445afc7f7e4e85bec808e982';
+String _$downloadManagerHash() => r'a2849707033083ea7c560475894ea7c80aee60b6';
 
 abstract class _$DownloadManager
     extends $Notifier<core.AudiobookDownloadManager> {
   core.AudiobookDownloadManager build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<
@@ -136,7 +136,7 @@ abstract class _$DownloadManager
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 
@@ -216,7 +216,7 @@ abstract class _$IsItemDownloading extends $Notifier<bool> {
   bool build(String id);
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -226,7 +226,7 @@ abstract class _$IsItemDownloading extends $Notifier<bool> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
@@ -272,7 +272,7 @@ final class ItemDownloadProgressProvider
 }
 
 String _$itemDownloadProgressHash() =>
-    r'95f6ec0945f73d9156bf89bdb1865f3b2c9ffcaa';
+    r'4c0f071b7a7ba701eae6c8a3938dc28c0cb2e682';
 
 final class ItemDownloadProgressFamily extends $Family
     with
@@ -306,7 +306,7 @@ abstract class _$ItemDownloadProgress extends $AsyncNotifier<double?> {
   FutureOr<double?> build(String id);
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<double?>, double?>;
     final element =
         ref.element
@@ -316,7 +316,7 @@ abstract class _$ItemDownloadProgress extends $AsyncNotifier<double?> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
@@ -470,7 +470,7 @@ abstract class _$IsItemDownloaded extends $AsyncNotifier<bool> {
   FutureOr<bool> build(LibraryItemExpanded item);
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<bool>, bool>;
     final element =
         ref.element
@@ -480,6 +480,6 @@ abstract class _$IsItemDownloaded extends $AsyncNotifier<bool> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

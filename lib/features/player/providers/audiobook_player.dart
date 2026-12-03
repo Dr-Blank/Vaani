@@ -33,10 +33,10 @@ class AudiobookPlayer extends _$AudiobookPlayer {
 
     ref.onDispose(player.dispose);
 
-    // bind notify listeners to the player
-    player.playerStateStream.listen((_) {
+    final subscription = player.playerStateStream.listen((_) {
       ref.notifyListeners();
     });
+    ref.onDispose(subscription.cancel);
 
     _logger.finer('created player');
 

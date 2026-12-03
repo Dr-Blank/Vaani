@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart';
@@ -9,6 +9,7 @@ import 'package:shimmer/shimmer.dart' show Shimmer;
 import 'package:vaani/api/api_provider.dart';
 import 'package:vaani/api/image_provider.dart';
 import 'package:vaani/api/library_item_provider.dart' show libraryItemProvider;
+import 'package:vaani/features/item_viewer/view/item_cover_image.dart';
 import 'package:vaani/constants/hero_tag_conventions.dart';
 import 'package:vaani/features/item_viewer/view/library_item_actions.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
@@ -79,8 +80,14 @@ class BookOnShelf extends HookConsumerWidget {
       builder: (context, constraints) {
         final height = min(constraints.maxHeight, 500);
         final width = height * 0.75;
-        handleTapOnBook() {
-          // open the book
+        Future<void> handleTapOnBook() async {
+          // The item page decodes the cover at its own size; until that is
+          // done it has no size, so the hero would fly to an empty box.
+          final bytes = coverImage.value;
+          if (bytes != null && bytes.isNotEmpty) {
+            await precacheImage(itemCoverImage(context, bytes), context);
+          }
+          if (!context.mounted) return;
           context.pushNamed(
             Routes.libraryItem.name,
             pathParameters: {Routes.libraryItem.pathParamName!: item.id},
@@ -130,16 +137,15 @@ class BookOnShelf extends HookConsumerWidget {
                                       cacheWidth:
                                           (height *
                                                   1.2 *
-                                                  MediaQuery.of(
-                                                    context,
-                                                  ).devicePixelRatio)
+                                                  MediaQuery.of(context)
+                                                      .devicePixelRatio)
                                               .round(),
                                     );
                                     return Container(
                                       decoration: BoxDecoration(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onPrimaryContainer,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryContainer,
                                       ),
                                       child: imageWidget,
                                     );
@@ -284,9 +290,8 @@ class _BookOnShelfPlayButton extends HookConsumerWidget {
                 child: CircularProgressIndicator(
                   value: userProgress.progress,
                   strokeWidth: strokeWidth,
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.onPrimary.withValues(alpha: 0.8),
+                  backgroundColor: Theme.of(context).colorScheme.onPrimary
+                      .withValues(alpha: 0.8),
                   valueColor: AlwaysStoppedAnimation<Color>(
                     Theme.of(context).colorScheme.primary,
                   ),
@@ -301,9 +306,8 @@ class _BookOnShelfPlayButton extends HookConsumerWidget {
                 padding: WidgetStateProperty.all(EdgeInsets.zero),
                 minimumSize: WidgetStateProperty.all(const Size(size, size)),
                 backgroundColor: WidgetStateProperty.all(
-                  Theme.of(
-                    context,
-                  ).colorScheme.onPrimary.withValues(alpha: 0.9),
+                  Theme.of(context).colorScheme.onPrimary
+                      .withValues(alpha: 0.9),
                 ),
               ),
               onPressed: () async {
@@ -344,12 +348,10 @@ class BookCoverSkeleton extends StatelessWidget {
       child: SizedBox(
         width: 150,
         child: Shimmer.fromColors(
-          baseColor: Theme.of(
-            context,
-          ).colorScheme.surface.withValues(alpha: 0.3),
-          highlightColor: Theme.of(
-            context,
-          ).colorScheme.onSurface.withValues(alpha: 0.1),
+          baseColor: Theme.of(context).colorScheme.surface
+              .withValues(alpha: 0.3),
+          highlightColor: Theme.of(context).colorScheme.onSurface
+              .withValues(alpha: 0.1),
           child: Container(color: Theme.of(context).colorScheme.surface),
         ),
       ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -64,6 +64,7 @@ class UserLoginWithPassword extends HookConsumerWidget {
           throw StateError('No response from server');
         }
       } catch (e) {
+        if (!context.mounted) return;
         handleServerError(
           context,
           serverErrorResponse,
@@ -88,7 +89,7 @@ class UserLoginWithPassword extends HookConsumerWidget {
         ref
             .read(authenticatedUsersProvider.notifier)
             .addUser(authenticatedUser, setActive: true);
-        context.goNamed(Routes.home.name);
+        if (context.mounted) context.goNamed(Routes.home.name);
       }
     }
 
@@ -106,9 +107,8 @@ class UserLoginWithPassword extends HookConsumerWidget {
                 decoration: InputDecoration(
                   labelText: 'Username',
                   labelStyle: TextStyle(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.8),
+                    color: Theme.of(context).colorScheme.onSurface
+                        .withValues(alpha: 0.8),
                   ),
                   border: const OutlineInputBorder(),
                 ),
@@ -125,16 +125,14 @@ class UserLoginWithPassword extends HookConsumerWidget {
                 decoration: InputDecoration(
                   labelText: 'Password',
                   labelStyle: TextStyle(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.8),
+                    color: Theme.of(context).colorScheme.onSurface
+                        .withValues(alpha: 0.8),
                   ),
                   border: const OutlineInputBorder(),
                   suffixIcon: ColorFiltered(
                     colorFilter: ColorFilter.mode(
-                      Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.8),
+                      Theme.of(context).colorScheme.primary
+                          .withValues(alpha: 0.8),
                       BlendMode.srcIn,
                     ),
                     child: Semantics(

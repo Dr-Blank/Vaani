@@ -36,7 +36,7 @@ class AppSettings extends _$AppSettings {
   @override
   model.AppSettings build() {
     state = loadOrCreateAppSettings();
-    listenSelf((_, __) {
+    listenSelf((_, _) {
       writeToBox();
     });
     return state;

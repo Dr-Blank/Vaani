@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
@@ -144,6 +144,7 @@ class AppSettingsPage extends HookConsumerWidget {
                 await Clipboard.setData(
                   ClipboardData(text: jsonEncode(appSettings.toJson())),
                 );
+                if (!context.mounted) return;
                 // show toast
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Settings copied to clipboard')),

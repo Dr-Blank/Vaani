@@ -41,13 +41,13 @@ final class AppSettingsProvider
   }
 }
 
-String _$appSettingsHash() => r'744d7e0157eb3b089c4187b35b845fc78547a44e';
+String _$appSettingsHash() => r'b8ff74fff139856d6517fdb2c872d50de28e2de0';
 
 abstract class _$AppSettings extends $Notifier<model.AppSettings> {
   model.AppSettings build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<model.AppSettings, model.AppSettings>;
     final element =
         ref.element
@@ -57,7 +57,7 @@ abstract class _$AppSettings extends $Notifier<model.AppSettings> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 
@@ -101,7 +101,7 @@ abstract class _$SleepTimerSettings
   model.SleepTimerSettings build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<model.SleepTimerSettings, model.SleepTimerSettings>;
     final element =
@@ -112,6 +112,6 @@ abstract class _$SleepTimerSettings
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

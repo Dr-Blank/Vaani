@@ -36,9 +36,17 @@ extension ObfuscateURI on Uri {
     return replace(
       userInfo: userInfo == '' ? '' : 'userInfoObfuscated',
       host: 'hostObfuscated',
+      queryParameters: queryParameters.isEmpty
+          ? null
+          : {
+              for (final MapEntry(:key, :value) in queryParametersAll.entries)
+                key: _isTokenKey(key) ? 'tokenObfuscated' : value,
+            },
     );
   }
 }
+
+bool _isTokenKey(String key) => key.toLowerCase().contains('token');
 
 extension ObfuscateList<T> on List<T> {
   List<T> obfuscate() {
@@ -122,11 +130,6 @@ extension ObfuscateResponse on http.Response {
     if (!kReleaseMode) {
       return body;
     }
-    // replace any email addresses with emailObfuscated
-    // replace any phone numbers with phoneObfuscated
-    // replace any urls with urlObfuscated
-    // replace any tokens with tokenObfuscated
-    // token regex is `"token": "..."`
     return body
         .replaceAll(
           RegExp(
@@ -136,9 +139,10 @@ extension ObfuscateResponse on http.Response {
           ),
           'obfuscated',
         )
-        .replaceAll(
-          RegExp(r'"?token"?:?\s*"[^"]+"'),
-          '"token": "tokenObfuscated"',
+        .replaceAllMapped(
+          // Matches token, accessToken, refreshToken, etc.
+          RegExp(r'"(\w*token)"\s*:\s*"[^"]+"', caseSensitive: false),
+          (m) => '"${m[1]}": "tokenObfuscated"',
         );
   }
 }

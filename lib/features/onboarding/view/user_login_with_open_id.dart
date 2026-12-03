@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart';
 import 'package:vaani/api/api_provider.dart';
@@ -31,6 +31,7 @@ class UserLoginWithOpenID extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // ignore: unused_local_variable, watching fetches the server status early
     final serverStatus = ref.watch(serverStatusProvider(server));
     void openIDLoginFlow() async {
       appLogger.fine('Clicked Login with OpenID');

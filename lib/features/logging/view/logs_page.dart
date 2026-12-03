@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
@@ -59,7 +59,9 @@ class LogsPage extends HookConsumerWidget {
                   .getZipFilePath();
 
               // submit logs
-              final result = await Share.shareXFiles([XFile(zipLogFilePath)]);
+              final result = await SharePlus.instance.share(
+                ShareParams(files: [XFile(zipLogFilePath)]),
+              );
 
               switch (result.status) {
                 case ShareResultStatus.success:

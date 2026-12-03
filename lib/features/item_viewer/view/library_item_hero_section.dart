@@ -1,5 +1,4 @@
-import 'package:animated_theme_switcher/animated_theme_switcher.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -7,13 +6,14 @@ import 'package:shelfsdk/audiobookshelf_api.dart' as shelfsdk;
 import 'package:vaani/api/image_provider.dart';
 import 'package:vaani/api/library_item_provider.dart';
 import 'package:vaani/constants/hero_tag_conventions.dart';
-import 'package:vaani/features/item_viewer/view/library_item_page.dart';
+import 'package:vaani/features/item_viewer/view/item_cover_image.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/main.dart';
 import 'package:vaani/router/models/library_item_extras.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/shared/extensions/duration_format.dart';
 import 'package:vaani/shared/extensions/model_conversions.dart';
+import 'package:vaani/shared/widgets/animated_theme_switcher.dart';
 import 'package:vaani/shared/widgets/shelves/book_shelf.dart';
 import 'package:vaani/theme/providers/theme_from_cover_provider.dart';
 
@@ -29,41 +29,36 @@ class LibraryItemHeroSection extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final coverHeroTag =
+        HeroTagPrefixes.bookCover + itemId + (extraMap?.heroTagSuffix ?? '');
     return SliverToBoxAdapter(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
           // book cover
-          LayoutBuilder(
-            builder: (context, constraints) {
-              return SizedBox(
-                width: calculateWidth(context, constraints),
-                child: Column(
-                  children: [
-                    Hero(
-                      tag:
-                          HeroTagPrefixes.bookCover +
-                          itemId +
-                          (extraMap?.heroTagSuffix ?? ''),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: _BookCover(itemId: itemId),
-                      ),
-                    ),
-                    // a progress bar
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: 8.0,
-                        right: 8.0,
-                        left: 8.0,
-                      ),
-                      child: _LibraryItemProgressIndicator(id: itemId),
-                    ),
-                  ],
+          SizedBox(
+            width: itemCoverWidth(context),
+            child: Column(
+              children: [
+                Hero(
+                  tag: coverHeroTag,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: _BookCover(itemId: itemId, heroTag: coverHeroTag),
+                  ),
                 ),
-              );
-            },
+                // a progress bar
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: 8.0,
+                    right: 8.0,
+                    left: 8.0,
+                  ),
+                  child: _LibraryItemProgressIndicator(id: itemId),
+                ),
+              ],
+            ),
           ),
           // book details
           _BookDetails(id: itemId, extraMap: extraMap),
@@ -188,9 +183,8 @@ class _LibraryItemProgressIndicator extends HookConsumerWidget {
             '${remainingTime.smartBinaryFormat} left',
 
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.75),
+              color: Theme.of(context).colorScheme.onSurface
+                  .withValues(alpha: 0.75),
             ),
           ),
         ],
@@ -202,14 +196,14 @@ class _LibraryItemProgressIndicator extends HookConsumerWidget {
 class _HeroSectionSubLabelWithIcon extends HookConsumerWidget {
   const _HeroSectionSubLabelWithIcon({required this.icon, required this.text});
 
-  final IconData icon;
+  /// Either an [IconData] or a [FaIconData].
+  final Object icon;
   final Widget text;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeData = Theme.of(context);
-    final useFontAwesome =
-        icon.runtimeType == FontAwesomeIcons.book.runtimeType;
+    final icon = this.icon;
     final useMaterialThemeOnItemPage = ref
         .watch(appSettingsProvider)
         .themeSettings
@@ -223,9 +217,9 @@ class _HeroSectionSubLabelWithIcon extends HookConsumerWidget {
         children: [
           Container(
             margin: const EdgeInsets.only(right: 8, top: 2),
-            child: useFontAwesome
+            child: icon is FaIconData
                 ? FaIcon(icon, size: 16, color: color)
-                : Icon(icon, size: 16, color: color),
+                : Icon(icon as IconData, size: 16, color: color),
           ),
           Expanded(child: text),
         ],
@@ -315,9 +309,10 @@ class _BookNarrators extends StatelessWidget {
 }
 
 class _BookCover extends HookConsumerWidget {
-  const _BookCover({required this.itemId});
+  const _BookCover({required this.itemId, required this.heroTag});
 
   final String itemId;
+  final String heroTag;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -346,6 +341,7 @@ class _BookCover extends HookConsumerWidget {
         // change theme after 2 seconds
         if (themeSettings.useMaterialThemeOnItemPage) {
           Future.delayed(150.ms, () {
+            if (!context.mounted) return;
             try {
               ThemeSwitcher.of(context).changeTheme(
                 theme: coverColorScheme != null
@@ -367,7 +363,14 @@ class _BookCover extends HookConsumerWidget {
               return const Icon(Icons.error);
             }
 
-            return Image.memory(image, fit: BoxFit.cover);
+            return GestureDetector(
+              onTap: () =>
+                  CoverViewer.open(context, bytes: image, heroTag: heroTag),
+              child: Image(
+                image: itemCoverImage(context, image),
+                fit: BoxFit.cover,
+              ),
+            );
           },
           loading: () {
             return const Center(child: BookCoverSkeleton());

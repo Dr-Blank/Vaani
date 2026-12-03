@@ -1,21 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:miniplayer/miniplayer.dart';
 import 'package:vaani/api/library_provider.dart' show currentLibraryProvider;
 import 'package:vaani/features/explore/providers/search_controller.dart';
 import 'package:vaani/features/player/providers/player_form.dart';
 import 'package:vaani/features/player/view/audiobook_player.dart';
-import 'package:vaani/features/player/view/player_when_expanded.dart';
 import 'package:vaani/features/you/view/widgets/library_switch_chip.dart';
 import 'package:vaani/main.dart';
+import 'package:vaani/router/branch_history.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/shared/icons/abs_icons.dart' show AbsIcons;
-
-// stack to track changes in navigationShell.currentIndex
-// home is always at index 0 and at the start and should be the last before popping
-// if stack is empty, push home, if already contains home, pop it
-final Set<int> navigationShellStack = {};
 
 const bottomBarHeight = 64;
 
@@ -42,56 +36,18 @@ class ScaffoldWithNavBar extends HookConsumerWidget {
     // Clamp the value between 0 and 1
     percentExpandedMiniPlayer = percentExpandedMiniPlayer.clamp(0.0, 1.0);
 
-    onBackButtonPressed() async {
-      final isPlayerExpanded = playerProgress != playerMinHeight;
+    final history = ref.watch(branchHistoryProvider);
 
-      appLogger.fine(
-        'BackButtonListener: Back button pressed, isPlayerExpanded: $isPlayerExpanded, stack: $navigationShellStack, pendingPlayerModals: $pendingPlayerModals',
-      );
-
-      // close miniplayer if it is open
-      if (isPlayerExpanded && pendingPlayerModals == 0) {
-        appLogger.fine('BackButtonListener: closing the player');
-        audioBookMiniplayerController.animateToHeight(state: PanelState.MIN);
-        return true;
-      }
-
-      // do the the following only if the current branch has nothing to pop
-      final canPop = GoRouter.of(context).canPop();
-
-      if (canPop) {
-        appLogger.fine(
-          'BackButtonListener: passing it to the router as canPop is true',
-        );
-        return false;
-      }
-
-      if (navigationShellStack.isNotEmpty) {
-        // pop the last index from the stack and navigate to it
-        final index = navigationShellStack.last;
-        navigationShellStack.remove(index);
-        appLogger.fine('BackButtonListener: popping the stack, index: $index');
-
-        // if the stack is empty, navigate to home else navigate to the last index
-        if (navigationShellStack.isNotEmpty) {
-          navigationShell.goBranch(navigationShellStack.last);
-          return true;
-        }
-      }
-      if (navigationShell.currentIndex != 0) {
-        // if the stack is empty and the current branch is not home, navigate to home
-        appLogger.fine('BackButtonListener: navigating to home');
-        navigationShell.goBranch(0);
-        return true;
-      }
-
-      appLogger.fine('BackButtonListener: passing it to the router');
-      return false;
-    }
-
-    // TODO: Implement a better way to handle back button presses to minimize player
-    return BackButtonListener(
-      onBackButtonPressed: onBackButtonPressed,
+    return PopScope(
+      canPop: !canGoBackBranch(history, navigationShell.currentIndex),
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        final target = ref
+            .read(branchHistoryProvider.notifier)
+            .back(navigationShell.currentIndex);
+        appLogger.fine('Back to branch $target, history: $history');
+        if (target != null) navigationShell.goBranch(target);
+      },
       child: Scaffold(
         body: Stack(children: [navigationShell, const AudiobookPlayer()]),
         bottomNavigationBar: Opacity(
@@ -128,8 +84,7 @@ class ScaffoldWithNavBar extends HookConsumerWidget {
                 return GestureDetector(
                   onSecondaryTap: () => showLibrarySwitcher(context, ref),
                   onDoubleTap: () => showLibrarySwitcher(context, ref),
-                  child:
-                      destinationWidget, // Wrap the actual NavigationDestination
+                  child: destinationWidget, // Wrap the actual NavigationDestination
                 );
               } else {
                 // Return the unwrapped destination for other items
@@ -159,12 +114,7 @@ class ScaffoldWithNavBar extends HookConsumerWidget {
       initialLocation: index == navigationShell.currentIndex,
     );
 
-    // add the index to the stack but remove it if it is already there
-    if (navigationShellStack.contains(index)) {
-      navigationShellStack.remove(index);
-    }
-    navigationShellStack.add(index);
-    appLogger.fine('Tapped index: $index, stack: $navigationShellStack');
+    ref.read(branchHistoryProvider.notifier).visit(index);
 
     // Check if the current branch is the same as the branch that was tapped.
     if (index == navigationShell.currentIndex) {

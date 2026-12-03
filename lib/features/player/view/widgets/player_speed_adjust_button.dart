@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:vaani/features/per_book_settings/providers/book_settings_provider.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
-import 'package:vaani/features/player/view/player_when_expanded.dart';
 import 'package:vaani/features/player/view/widgets/speed_selector.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
 
@@ -22,7 +21,6 @@ class PlayerSpeedAdjustButton extends HookConsumerWidget {
     return TextButton(
       child: Text('${player.speed}x'),
       onPressed: () async {
-        pendingPlayerModals++;
         _logger.fine('opening speed selector');
         await showModalBottomSheet<bool>(
           context: context,
@@ -52,7 +50,6 @@ class PlayerSpeedAdjustButton extends HookConsumerWidget {
             );
           },
         );
-        pendingPlayerModals--;
         _logger.fine('Closing speed selector');
       },
     );

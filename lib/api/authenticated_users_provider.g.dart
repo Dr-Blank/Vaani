@@ -46,7 +46,7 @@ final class AuthenticatedUsersProvider
 }
 
 String _$authenticatedUsersHash() =>
-    r'c5e82cc70ffc31a0d315e3db9e07a141c583471e';
+    r'21d949152543d9bf1e8f11ca436a95c1d8c088d4';
 
 /// provides with a set of authenticated users
 
@@ -55,7 +55,7 @@ abstract class _$AuthenticatedUsers
   Set<model.AuthenticatedUser> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<Set<model.AuthenticatedUser>, Set<model.AuthenticatedUser>>;
@@ -70,6 +70,6 @@ abstract class _$AuthenticatedUsers
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -1,5 +1,5 @@
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:vaani/api/server_provider.dart';
@@ -30,7 +30,7 @@ void main() async {
   await initStorage();
 
   // initialize audio player
-  await configurePlayer();
+  await configurePlayer(loadOrCreateAppSettings().notificationSettings);
 
   // run the app
   runApp(const ProviderScope(child: _EagerInitialization(child: MyApp())));
@@ -125,6 +125,13 @@ class MyApp extends ConsumerWidget {
         themeMode: themeSettings.themeMode,
         routerConfig: routerConfig,
         themeAnimationCurve: Curves.easeInOut,
+        builder: (context, child) {
+          // Bridge Theme & Localizations for third-party packages still on package:flutter/material.dart
+          // ignore: deprecated_member_use
+          return MaterialUiCompatibilityBridge(
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
       );
     } catch (e) {
       debugPrintStack(stackTrace: StackTrace.current, label: e.toString());

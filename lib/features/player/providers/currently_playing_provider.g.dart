@@ -96,7 +96,7 @@ final class CurrentPlayingChapterProvider
 }
 
 String _$currentPlayingChapterHash() =>
-    r'73db8b8a9058573bb0c68ec5d5f8aba9306f3d24';
+    r'e0f852292a37561d1480854983aa37c3644888a0';
 
 /// provides the book metadata of the currently playing book
 

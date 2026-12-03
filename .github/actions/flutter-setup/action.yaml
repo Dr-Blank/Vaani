@@ -12,31 +12,28 @@ inputs:
     description: "Java version to set up"
     required: false
     default: "17"
+  java-cache:
+    description: "Build tool cache for setup-java (e.g. 'gradle'); empty disables it"
+    required: false
+    default: ""
 
 runs:
   using: "composite" # Specify this is a composite action
   steps:
     - name: Set up Java
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         distribution: "temurin"
         java-version: ${{ inputs.java-version }}
+        cache: ${{ inputs.java-cache }}
 
+    # cache: true restores both the Flutter SDK and the pub cache
     - name: Set up Flutter SDK
       uses: subosito/flutter-action@v2
       with:
         channel: ${{ inputs.flutter-channel }}
         flutter-version-file: pubspec.yaml
-        cache: true # Cache Flutter SDK itself
-
-    - name: Cache Flutter dependencies
-      id: cache-pub
-      uses: actions/cache@v4
-      with:
-        path: ${{ env.FLUTTER_HOME }}/.pub-cache
-        key: ${{ runner.os }}-flutter-pub-${{ hashFiles('**/pubspec.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-flutter-pub-
+        cache: true
 
     - name: Get Flutter dependencies
       run: flutter pub get

@@ -8,49 +8,31 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Cancel superseded runs on the same branch/PR; never cancel tag (release) runs
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
       - name: Setup Flutter Environment
         uses: ./.github/actions/flutter-setup # Path to the composite action directory
-        # Pass inputs if needed (optional, using defaults here)
-        # with:
-        #   flutter-channel: 'stable'
-        #   java-version: '17'
-      # Debug: Echo current directory contents
-      - name: List root directory contents
-        run: |
-          pwd
-          ls -la
-
-      # Debug: Recursive directory structure
-      - name: Show full directory structure
-        run: |
-          echo "Full directory structure:"
-          tree -L 3
-
-      # Debug: Submodule status and details
-      - name: Check submodule status
-        run: |
-          echo "Submodule status:"
-          git submodule status
-
-          echo "\nSubmodule details:"
-          git submodule foreach 'echo $path: && pwd && ls -la'
 
       # - name: Run static analysis
       #   run: flutter analyze
 
-      - name: Check formatting
-        run: |
-          dart format -o none --set-exit-if-changed lib/
+      - name: Run prek hooks
+        uses: j178/prek-action@v3.1.2
+        with:
+          prek-version: "0.5.12" # keep equal to local `prek --version`
 
       - name: Run tests
         run: flutter test
@@ -61,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Setup Flutter Environment
@@ -69,6 +51,7 @@ jobs:
         with:
           flutter-channel: stable
           java-version: 17
+          java-cache: gradle
 
       - name: Accept Android SDK Licenses
         run: |
@@ -93,7 +76,7 @@ jobs:
         run: flutter build appbundle --release
 
       - name: Upload Android APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-release-artifacts
           path: |
@@ -106,7 +89,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Setup Flutter Environment
@@ -126,6 +109,9 @@ jobs:
           dart pub global activate fastforge
       - name: Build Linux AppImage and deb
         run: fastforge package --platform linux --targets deb,appimage
+        env:
+          # AppDir bundles non-x86_64 binaries from deps, so appimagetool can't infer arch
+          ARCH: x86_64
 
       - name: Rename Linux Artifacts
         run: |
@@ -151,7 +137,7 @@ jobs:
         shell: bash
 
       - name: Upload Linux Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-release-artifacts
           path: |
@@ -165,23 +151,26 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # Need write access to create release
+      pull-requests: read # git-cliff looks up PR numbers and authors
     # <<< CONDITION: Only run this job if the trigger was a tag starting with 'v'
     if: startsWith(github.ref, 'refs/tags/v')
 
     steps:
-      # No checkout needed if only downloading artifacts and using context variables
-      # - name: Checkout repository
-      #   uses: actions/checkout@v4
+      # Full history and tags so git-cliff can find the previous release
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       # Download artifacts created earlier IN THIS SAME WORKFLOW RUN
       - name: Download Android Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: android-release-artifacts
           path: ./release-artifacts/android
 
       - name: Download Linux Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: linux-release-artifacts
           path: ./release-artifacts/linux
@@ -200,12 +189,41 @@ jobs:
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
         shell: bash
 
-      # Generate release notes (optional, consider its configuration for tags)
+      # Release notes from conventional commits since the previous tag (see cliff.toml)
       - name: Generate Release Notes
         id: generate_release_notes
-        uses: release-drafter/release-drafter@v6
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --latest --strip header
         env:
+          OUTPUT: ${{ runner.temp }}/RELEASE_NOTES.md
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+
+      # Plain-text "What's new" for the Play Store: features/fixes only, max 500 chars
+      - name: Generate Play Store notes
+        run: |
+          pipx run git-cliff==2.14.2 --config cliff.toml --offline --latest --strip all \
+            --body "$(cat .github/play-whatsnew.tera)" > "$RUNNER_TEMP/play-raw.txt"
+          python3 - "$RUNNER_TEMP/play-raw.txt" release-artifacts/whatsnew-en-US.txt <<'EOF'
+          import sys
+          LIMIT, MORE = 500, "• And more improvements"
+          lines = [l.rstrip() for l in open(sys.argv[1], encoding="utf-8")]
+          text = "\n".join(lines).strip() or "Bug fixes and improvements."
+          if len(text) > LIMIT:
+              kept = []
+              for line in text.splitlines():
+                  if len("\n".join(kept + [line, MORE])) > LIMIT:
+                      break
+                  kept.append(line)
+              while kept and (not kept[-1].strip() or kept[-1].endswith(":")):
+                  kept.pop()  # drop a section header left with no items
+              text = "\n".join(kept).rstrip() + "\n" + MORE
+          open(sys.argv[2], "w", encoding="utf-8").write(text + "\n")
+          print(text)
+          EOF
+        shell: bash
 
       # Create the GitHub Release using downloaded artifacts
       - name: Create GitHub Release
@@ -214,5 +232,5 @@ jobs:
           artifacts: "./release-artifacts/**/*" # Use downloaded artifacts
           name: Release v${{ steps.version.outputs.version }}
           tag: ${{ github.ref }}
-          body: ${{ steps.generate_release_notes.outputs.body }}
+          bodyFile: ${{ runner.temp }}/RELEASE_NOTES.md
           # token: ${{ secrets.GITHUB_TOKEN }} # Usually inferred

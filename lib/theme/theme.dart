@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // brand color rgb(49, 27, 146) rgb(96, 76, 236)
 const brandColor = Color(0xFF311B92);

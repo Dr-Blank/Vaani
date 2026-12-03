@@ -1,12 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart'
     show audiobookPlayerProvider;
 import 'package:vaani/features/player/providers/currently_playing_provider.dart'
     show currentPlayingChapterProvider, currentlyPlayingBookProvider;
-import 'package:vaani/features/player/view/player_when_expanded.dart'
-    show pendingPlayerModals;
 import 'package:vaani/features/player/view/widgets/playing_indicator_icon.dart';
 import 'package:vaani/main.dart' show appLogger;
 import 'package:vaani/shared/extensions/chapter.dart' show ChapterDuration;
@@ -24,7 +22,6 @@ class ChapterSelectionButton extends HookConsumerWidget {
       child: IconButton(
         icon: const Icon(Icons.menu_book_rounded),
         onPressed: () async {
-          pendingPlayerModals++;
           await showModalBottomSheet<bool>(
             context: context,
             barrierLabel: 'Select Chapter',
@@ -39,7 +36,6 @@ class ChapterSelectionButton extends HookConsumerWidget {
               );
             },
           );
-          pendingPlayerModals--;
         },
       ),
     );

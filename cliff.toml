@@ -1,0 +1,93 @@
+# git-cliff config: release notes built from conventional commits.
+# Docs: https://git-cliff.org/docs/configuration
+# Local preview of the next release: git cliff --unreleased --strip header
+
+[remote.github]
+owner = "Dr-Blank"
+repo = "Vaani"
+
+[changelog]
+header = ""
+# Groups listed in `visible` are shown expanded; everything else folds into
+# one collapsed "Maintenance" block. The <!-- N --> prefixes set group order
+# and are stripped from the output with `striptags`.
+body = """
+{%- set visible = ["<!-- 0 -->🚀 Features", "<!-- 1 -->🐛 Bug Fixes", "<!-- 2 -->⚡ Performance"] -%}
+{%- set repo_url = "https://github.com/" ~ remote.github.owner ~ "/" ~ remote.github.repo -%}
+
+{%- macro line(commit, repo_url) -%}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | split(pat="\n") | first | upper_first | trim }}\
+{% if commit.remote.pr_number %} in [#{{ commit.remote.pr_number }}]({{ repo_url }}/pull/{{ commit.remote.pr_number }}){% endif %}\
+{% if commit.remote.username and commit.remote.username != remote.github.owner %} by @{{ commit.remote.username }}{% endif %}
+{%- endmacro -%}
+
+{%- set breaking = commits | filter(attribute="breaking", value=true) -%}
+{%- if breaking | length > 0 %}
+## 💥 Breaking Changes
+{% for commit in breaking %}
+{{ self::line(commit=commit, repo_url=repo_url) }}
+{%- endfor %}
+{% endif -%}
+
+{%- for group, group_commits in commits | group_by(attribute="group") -%}
+{%- if group in visible %}
+## {{ group | striptags | trim }}
+{% for commit in group_commits %}
+{{ self::line(commit=commit, repo_url=repo_url) }}
+{%- endfor %}
+{% endif -%}
+{%- endfor -%}
+
+{%- set_global hidden = 0 -%}
+{%- for group, group_commits in commits | group_by(attribute="group") -%}
+{%- if group in visible -%}{%- else -%}{%- set n = group_commits | length -%}{%- set_global hidden = hidden + n -%}{%- endif -%}
+{%- endfor -%}
+
+{%- if hidden > 0 %}
+<details><summary>🧰 Maintenance ({{ hidden }})</summary>
+{% for group, group_commits in commits | group_by(attribute="group") -%}
+{%- if group in visible -%}{%- else %}
+### {{ group | striptags | trim }}
+{% for commit in group_commits %}
+{{ self::line(commit=commit, repo_url=repo_url) }}
+{%- endfor %}
+{% endif -%}
+{%- endfor %}
+</details>
+{% endif -%}
+
+{%- if previous and previous.version %}
+**Full Changelog**: [{{ previous.version }}...{{ version }}]({{ repo_url }}/compare/{{ previous.version }}...{{ version }})
+{% endif -%}
+"""
+trim = true
+footer = ""
+
+[git]
+conventional_commits = true
+# Commits without a conventional prefix are dropped from the notes.
+filter_unconventional = true
+split_commits = false
+protect_breaking_commits = true
+filter_commits = false
+tag_pattern = "v[0-9].*"
+topo_order = false
+sort_commits = "oldest"
+commit_preprocessors = [
+  # Squash-merge titles end in "(#123)"; the PR link is rendered from remote data instead.
+  { pattern = '(?m)[ \t]*\(#[0-9]+\)$', replace = "" },
+]
+commit_parsers = [
+  { message = "^chore\\(release\\)", skip = true },
+  { message = "^feat", group = "<!-- 0 -->🚀 Features" },
+  { message = "^fix", group = "<!-- 1 -->🐛 Bug Fixes" },
+  { message = "^perf", group = "<!-- 2 -->⚡ Performance" },
+  { message = "^refactor", group = "<!-- 3 -->♻️ Refactor" },
+  { message = "^build", group = "<!-- 4 -->📦 Build" },
+  { message = "^ci", group = "<!-- 5 -->⚙️ CI" },
+  { message = "^docs", group = "<!-- 6 -->📝 Docs" },
+  { message = "^test", group = "<!-- 7 -->🧪 Tests" },
+  { message = "^style", group = "<!-- 8 -->🎨 Style" },
+  { message = "^chore", group = "<!-- 9 -->🧰 Chores" },
+  { message = "^revert", group = "<!-- 9 -->🧰 Chores" },
+]

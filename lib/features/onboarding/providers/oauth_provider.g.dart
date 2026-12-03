@@ -47,7 +47,7 @@ abstract class _$OauthFlows extends $Notifier<Map<State, Flow>> {
   Map<State, Flow> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<Map<State, Flow>, Map<State, Flow>>;
     final element =
         ref.element
@@ -57,7 +57,7 @@ abstract class _$OauthFlows extends $Notifier<Map<State, Flow>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 

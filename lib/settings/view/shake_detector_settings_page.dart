@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -361,8 +361,6 @@ extension ShakeActionIcon on ShakeAction {
         return Icons.fast_forward;
       case ShakeAction.rewind:
         return Icons.fast_rewind;
-      default:
-        return Icons.question_mark;
     }
   }
 }
@@ -374,8 +372,6 @@ extension on ShakeDetectedFeedback {
         return Icons.vibration;
       case ShakeDetectedFeedback.beep:
         return Icons.volume_up;
-      default:
-        return Icons.question_mark;
     }
   }
 
@@ -385,8 +381,6 @@ extension on ShakeDetectedFeedback {
         return 'Vibrate the device';
       case ShakeDetectedFeedback.beep:
         return 'Play a beep sound';
-      default:
-        return 'Unknown';
     }
   }
 }

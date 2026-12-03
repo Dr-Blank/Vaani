@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:list_wheel_scroll_view_nls/list_wheel_scroll_view_nls.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:vaani/features/player/view/player_when_expanded.dart';
 import 'package:vaani/features/player/view/widgets/speed_selector.dart';
 import 'package:vaani/features/sleep_timer/core/sleep_timer.dart';
 import 'package:vaani/features/sleep_timer/providers/sleep_timer_provider.dart'
@@ -32,7 +31,6 @@ class SleepTimerButton extends HookConsumerWidget {
         child: InkWell(
           onTap: () async {
             appLogger.fine('Sleep Timer button pressed');
-            pendingPlayerModals++;
             // show the sleep timer dialog
             await showModalBottomSheet<Duration?>(
               context: context,
@@ -48,7 +46,6 @@ class SleepTimerButton extends HookConsumerWidget {
                 );
               },
             );
-            pendingPlayerModals--;
             ref.read(sleepTimerProvider.notifier).setTimer(durationState.value);
             appLogger.fine(
               'Sleep Timer dialog closed with ${durationState.value}',
@@ -169,19 +166,19 @@ class SleepTimerBottomSheet extends HookConsumerWidget {
                   (timerDuration) => TextButton(
                     style: timerDuration == durationState.value
                         ? TextButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.primaryContainer,
-                            foregroundColor: Theme.of(
-                              context,
-                            ).colorScheme.onPrimaryContainer,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .onPrimaryContainer,
                           )
                         // border if not selected
                         : TextButton.styleFrom(
                             side: BorderSide(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.primaryContainer,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primaryContainer,
                             ),
                           ),
                     onPressed: () async {
@@ -231,9 +228,8 @@ class RemainingSleepTimeDisplay extends HookConsumerWidget {
         timer.timer == null
             ? timer.duration.smartBinaryFormat
             : remainingTime?.smartBinaryFormat ?? '',
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: Theme.of(context).colorScheme.onPrimary),
       ),
     );
   }

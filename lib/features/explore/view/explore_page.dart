@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -25,7 +25,9 @@ class ExplorePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // hooks for the dark mode
+    // ignore: unused_local_variable, watching rebuilds the page on settings change
     final settings = ref.watch(appSettingsProvider);
+    // ignore: unused_local_variable, watching rebuilds the page on server change
     final api = ref.watch(authenticatedApiProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Explore')),
@@ -96,9 +98,8 @@ class MySearchBar extends HookConsumerWidget {
           // opacity: 0.5 for the hint text
           hintStyle: WidgetStatePropertyAll(
             Theme.of(context).textTheme.bodyMedium!.copyWith(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.5),
+              color: Theme.of(context).colorScheme.onSurface
+                  .withValues(alpha: 0.5),
             ),
           ),
           textInputAction: TextInputAction.search,
@@ -127,6 +128,7 @@ class MySearchBar extends HookConsumerWidget {
           return <Widget>[];
         }
         final options = await debouncedSearch(controller.text);
+        if (!context.mounted) return lastOptions.value;
         // debugPrint('options: $options');
         if (options == null) {
           // TODO: show loading indicator or failure message

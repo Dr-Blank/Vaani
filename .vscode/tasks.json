@@ -32,6 +32,27 @@
           "message": 4
         }
       }
+    },
+    {
+      "icon": { "id": "rocket", "color": "terminal.ansiGreen" },
+      "label": "Release: cut new version",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/release.sh ${input:bumpType}",
+      "detail": "Check main is in sync with origin, bump version via Cider workflow, tag, trigger CI release build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "bumpType",
+      "type": "pickString",
+      "description": "Version bump type",
+      "options": ["patch", "minor", "major"],
+      "default": "patch"
     }
   ]
 }

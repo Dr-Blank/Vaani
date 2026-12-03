@@ -1,6 +1,6 @@
 // ignore_for_file: constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaani/shared/extensions/time_of_day.dart';
 
@@ -78,49 +78,49 @@ void main() {
         time: TIME_10_30_AM,
         start: TIME_09_00_AM,
         end: TIME_11_00_AM,
-        expectedResult: true
+        expectedResult: true,
       ),
       (
         time: TIME_08_30_AM,
         start: TIME_09_00_AM,
         end: TIME_11_00_AM,
-        expectedResult: false
+        expectedResult: false,
       ),
       (
         time: TIME_10_30_AM,
         start: TIME_11_00_AM,
         end: TIME_09_00_AM,
-        expectedResult: false
+        expectedResult: false,
       ),
       (
         time: TIME_08_30_AM,
         start: TIME_10_00_PM,
         end: TIME_09_00_AM,
-        expectedResult: true
+        expectedResult: true,
       ),
       (
         time: TIME_12_00_PM,
         start: TIME_11_00_AM,
         end: TIME_09_00_AM,
-        expectedResult: true
+        expectedResult: true,
       ),
       (
         time: TIME_10_00_PM,
         start: TIME_11_00_AM,
         end: TIME_09_00_AM,
-        expectedResult: true
+        expectedResult: true,
       ),
       (
         time: TIME_09_00_AM,
         start: TIME_09_00_AM,
         end: TIME_09_00_AM,
-        expectedResult: true
+        expectedResult: true,
       ),
       (
         time: TIME_10_00_PM,
         start: TIME_09_00_AM,
         end: TIME_09_00_AM,
-        expectedResult: false
+        expectedResult: false,
       ),
     ];
 

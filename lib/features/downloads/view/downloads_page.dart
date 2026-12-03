@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/features/downloads/providers/download_manager.dart';
 
@@ -7,6 +7,7 @@ class DownloadsPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // ignore: unused_local_variable, reading initialises the download manager
     final manager = ref.read(simpleDownloadManagerProvider);
     final downloadHistory = ref.watch(downloadHistoryProvider());
 
@@ -24,7 +25,7 @@ class DownloadsPage extends HookConsumerWidget {
                 final group = uniqueGroups.elementAt(index);
                 final groupRecords = records.where((e) => e.group == group);
                 return ExpansionTile(
-                  title: Text(group ?? 'No Group'),
+                  title: Text(group),
                   children: groupRecords
                       .map(
                         (e) => ListTile(

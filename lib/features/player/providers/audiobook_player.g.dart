@@ -57,7 +57,7 @@ abstract class _$SimpleAudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
   core.AudiobookPlayer build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<core.AudiobookPlayer, core.AudiobookPlayer>;
     final element =
         ref.element
@@ -67,7 +67,7 @@ abstract class _$SimpleAudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 
@@ -103,13 +103,13 @@ final class AudiobookPlayerProvider
   }
 }
 
-String _$audiobookPlayerHash() => r'0f180308067486896fec6a65a6afb0e6686ac4a0';
+String _$audiobookPlayerHash() => r'5c2d0516724e99dfd685fa01235a8c212f4fd6cc';
 
 abstract class _$AudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
   core.AudiobookPlayer build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<core.AudiobookPlayer, core.AudiobookPlayer>;
     final element =
         ref.element
@@ -119,6 +119,6 @@ abstract class _$AudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

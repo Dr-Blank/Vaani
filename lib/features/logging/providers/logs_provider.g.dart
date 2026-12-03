@@ -38,7 +38,7 @@ abstract class _$Logs extends $AsyncNotifier<List<LogRecord>> {
   FutureOr<List<LogRecord>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<List<LogRecord>>, List<LogRecord>>;
     final element =
         ref.element
@@ -48,6 +48,6 @@ abstract class _$Logs extends $AsyncNotifier<List<LogRecord>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

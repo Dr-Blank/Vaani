@@ -28,7 +28,7 @@ class ServerAlreadyExistsException implements Exception {
 class AudiobookShelfServer extends _$AudiobookShelfServer {
   @override
   Set<model.AudiobookShelfServer> build() {
-    listenSelf((_, __) {
+    listenSelf((_, _) {
       writeStateToBox();
     });
     // get the app settings

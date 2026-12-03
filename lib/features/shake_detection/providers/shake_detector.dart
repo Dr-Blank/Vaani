@@ -1,9 +1,8 @@
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart'
-    show audiobookPlayerProvider, simpleAudiobookPlayerProvider;
+    show simpleAudiobookPlayerProvider;
 import 'package:vaani/features/sleep_timer/providers/sleep_timer_provider.dart'
     show sleepTimerProvider;
 import 'package:vaani/settings/app_settings_provider.dart'
@@ -33,7 +32,7 @@ class ShakeDetector extends _$ShakeDetector {
 
     // if no book is loaded, shake detection should not be enabled
     final player = ref.watch(simpleAudiobookPlayerProvider);
-    player.playerStateStream.listen((event) {
+    final subscription = player.playerStateStream.listen((event) {
       if (event.processingState == ProcessingState.idle && wasPlayerLoaded) {
         _logger.config('Player is now not loaded, invalidating');
         wasPlayerLoaded = false;
@@ -45,6 +44,7 @@ class ShakeDetector extends _$ShakeDetector {
         ref.invalidateSelf();
       }
     });
+    ref.onDispose(subscription.cancel);
 
     if (player.book == null) {
       _logger.config('No book is loaded, disabling shake detection');
@@ -55,12 +55,18 @@ class ShakeDetector extends _$ShakeDetector {
       wasPlayerLoaded = true;
     }
 
-    // if sleep timer is not enabled, shake detection should not be enabled
+    final shakeAction = shakeDetectionSettings.shakeAction;
+    if (!shakeAction.isPlaybackManagementEnabled &&
+        !shakeAction.shouldActOnSleepTimer) {
+      _logger.config('No shake action is set, so shake detection is disabled');
+      return null;
+    }
+
+    // a sleep timer action needs a sleep timer to act on
     final sleepTimer = ref.watch(sleepTimerProvider);
-    if (!shakeDetectionSettings.shakeAction.isPlaybackManagementEnabled &&
-        sleepTimer == null) {
+    if (shakeAction.shouldActOnSleepTimer && sleepTimer == null) {
       _logger.config(
-        'No playback management is enabled and sleep timer is off, '
+        'Shake action acts on the sleep timer and it is off, '
         'so shake detection is disabled',
       );
       return null;
@@ -87,6 +93,10 @@ class ShakeDetector extends _$ShakeDetector {
       _logger.warning('No book is loaded');
       return false;
     }
+    if (!player.playing && !shakeAction.isActiveWhenPaused) {
+      _logger.warning('Player is not playing');
+      return false;
+    }
     switch (shakeAction) {
       case ShakeAction.resetSleepTimer:
         _logger.fine('Resetting sleep timer');
@@ -99,18 +109,10 @@ class ShakeDetector extends _$ShakeDetector {
         return true;
       case ShakeAction.fastForward:
         _logger.fine('Fast forwarding');
-        if (!player.playing) {
-          _logger.warning('Player is not playing');
-          return false;
-        }
         player.seek(player.position + const Duration(seconds: 30));
         return true;
       case ShakeAction.rewind:
         _logger.fine('Rewinding');
-        if (!player.playing) {
-          _logger.warning('Player is not playing');
-          return false;
-        }
         player.seek(player.position - const Duration(seconds: 30));
         return true;
       case ShakeAction.playPause:
@@ -127,12 +129,12 @@ class ShakeDetector extends _$ShakeDetector {
       case ShakeDetectedFeedback.vibrate:
         _logger.fine('Vibrating');
 
-        if (await Vibration.hasAmplitudeControl() ?? false) {
+        if (await Vibration.hasAmplitudeControl()) {
           Vibration.vibrate(amplitude: 128, duration: 200);
           break;
         }
 
-        if (await Vibration.hasVibrator() ?? false) {
+        if (await Vibration.hasVibrator()) {
           Vibration.vibrate();
           break;
         }
@@ -147,8 +149,6 @@ class ShakeDetector extends _$ShakeDetector {
         await player.setVolume(0.5);
         await player.play();
         await player.dispose();
-        break;
-      default:
         break;
     }
   }

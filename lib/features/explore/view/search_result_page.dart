@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart';
 import 'package:vaani/features/explore/providers/search_result_provider.dart';
@@ -52,7 +52,7 @@ class SearchResultPage extends HookConsumerWidget {
       body: results.when(
         data: (options) {
           if (options == null) {
-            return Container(child: const Text('No data found'));
+            return const Text('No data found');
           }
           if (options is BookLibrarySearchResponse) {
             if (category == null) {

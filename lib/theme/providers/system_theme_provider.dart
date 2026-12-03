@@ -1,7 +1,6 @@
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -21,6 +20,9 @@ FutureOr<(ColorScheme light, ColorScheme dark)?> systemTheme(
   ColorScheme? schemeDark;
   // Platform messages may fail, so we use a try/catch PlatformException.
   try {
+    // dynamic_color 2.1.0 still hands back a CorePalette; drop this once it
+    // offers a DynamicScheme-based API.
+    // ignore: deprecated_member_use
     CorePalette? corePalette = await DynamicColorPlugin.getCorePalette();
 
     if (corePalette != null) {

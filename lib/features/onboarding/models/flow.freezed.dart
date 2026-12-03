@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'flow.dart';
@@ -9,6 +9,7 @@ part of 'flow.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $FlowCopyWith<Flow> get copyWith => _$FlowCopyWithImpl<Flow>(this as Flow, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Flow&&(identical(other.serverUri, serverUri) || other.serverUri == serverUri)&&(identical(other.state, state) || other.state == state)&&(identical(other.verifier, verifier) || other.verifier == verifier)&&(identical(other.cookie, cookie) || other.cookie == cookie)&&(identical(other.isFlowComplete, isFlowComplete) || other.isFlowComplete == isFlowComplete)&&(identical(other.authToken, authToken) || other.authToken == authToken));
+  final _this = this as Flow;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Flow&&(identical(other.serverUri, _this.serverUri) || other.serverUri == _this.serverUri)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.verifier, _this.verifier) || other.verifier == _this.verifier)&&(identical(other.cookie, _this.cookie) || other.cookie == _this.cookie)&&(identical(other.isFlowComplete, _this.isFlowComplete) || other.isFlowComplete == _this.isFlowComplete)&&(identical(other.authToken, _this.authToken) || other.authToken == _this.authToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,serverUri,state,verifier,cookie,isFlowComplete,authToken);
+int get hashCode {
+  final _this = this as Flow;
+  return Object.hash(runtimeType,_this.serverUri,_this.state,_this.verifier,_this.cookie,_this.isFlowComplete,_this.authToken);
+}
 
 @override
 String toString() {
-  return 'Flow(serverUri: $serverUri, state: $state, verifier: $verifier, cookie: $cookie, isFlowComplete: $isFlowComplete, authToken: $authToken)';
+  final _this = this as Flow;
+  return 'Flow(serverUri: ${_this.serverUri}, state: ${_this.state}, verifier: ${_this.verifier}, cookie: ${_this.cookie}, isFlowComplete: ${_this.isFlowComplete}, authToken: ${_this.authToken})';
 }
 
 
@@ -63,7 +69,7 @@ class _$FlowCopyWithImpl<$Res>
 /// Create a copy of Flow
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? serverUri = null,Object? state = null,Object? verifier = null,Object? cookie = null,Object? isFlowComplete = null,Object? authToken = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Flow(
 serverUri: null == serverUri ? _self.serverUri : serverUri // ignore: cast_nullable_to_non_nullable
 as Uri,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as String,verifier: null == verifier ? _self.verifier : verifier // ignore: cast_nullable_to_non_nullable
@@ -225,16 +231,18 @@ _$FlowCopyWith<_Flow> get copyWith => __$FlowCopyWithImpl<_Flow>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Flow&&(identical(other.serverUri, serverUri) || other.serverUri == serverUri)&&(identical(other.state, state) || other.state == state)&&(identical(other.verifier, verifier) || other.verifier == verifier)&&(identical(other.cookie, cookie) || other.cookie == cookie)&&(identical(other.isFlowComplete, isFlowComplete) || other.isFlowComplete == isFlowComplete)&&(identical(other.authToken, authToken) || other.authToken == authToken));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Flow&&(identical(other.serverUri, serverUri) || other.serverUri == serverUri)&&(identical(other.state, state) || other.state == state)&&(identical(other.verifier, verifier) || other.verifier == verifier)&&(identical(other.cookie, cookie) || other.cookie == cookie)&&(identical(other.isFlowComplete, isFlowComplete) || other.isFlowComplete == isFlowComplete)&&(identical(other.authToken, authToken) || other.authToken == authToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,serverUri,state,verifier,cookie,isFlowComplete,authToken);
+int get hashCode {
+    return Object.hash(runtimeType,serverUri,state,verifier,cookie,isFlowComplete,authToken);
+}
 
 @override
 String toString() {
-  return 'Flow(serverUri: $serverUri, state: $state, verifier: $verifier, cookie: $cookie, isFlowComplete: $isFlowComplete, authToken: $authToken)';
+    return 'Flow(serverUri: $serverUri, state: $state, verifier: $verifier, cookie: $cookie, isFlowComplete: $isFlowComplete, authToken: $authToken)';
 }
 
 

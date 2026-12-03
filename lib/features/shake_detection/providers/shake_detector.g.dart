@@ -41,13 +41,13 @@ final class ShakeDetectorProvider
   }
 }
 
-String _$shakeDetectorHash() => r'2a380bab1d4021d05d2ae40fec964a5f33d3730c';
+String _$shakeDetectorHash() => r'589386fa921d3f603dcd7083ead34001ed2df854';
 
 abstract class _$ShakeDetector extends $Notifier<core.ShakeDetector?> {
   core.ShakeDetector? build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<core.ShakeDetector?, core.ShakeDetector?>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$ShakeDetector extends $Notifier<core.ShakeDetector?> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

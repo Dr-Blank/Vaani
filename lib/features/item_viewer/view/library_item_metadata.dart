@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/api/library_item_provider.dart';
 import 'package:vaani/shared/extensions/model_conversions.dart';
@@ -92,9 +92,8 @@ class LibraryItemMetadata extends HookConsumerWidget {
             return VerticalDivider(
               indent: 6,
               endIndent: 6,
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.6),
+              color: Theme.of(context).colorScheme.onSurface
+                  .withValues(alpha: 0.6),
             );
           }),
         ),

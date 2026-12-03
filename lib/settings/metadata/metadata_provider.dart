@@ -1,7 +1,6 @@
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'metadata_provider.g.dart';
@@ -119,7 +118,6 @@ Map<String, dynamic> _readAndroidBuildData(AndroidDeviceInfo build) {
     'type': build.type,
     'isPhysicalDevice': build.isPhysicalDevice,
     'systemFeatures': build.systemFeatures,
-    'serialNumber': build.serialNumber,
     'isLowRamDevice': build.isLowRamDevice,
   };
 }
