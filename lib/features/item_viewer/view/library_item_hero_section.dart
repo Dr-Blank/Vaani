@@ -6,7 +6,7 @@ import 'package:shelfsdk/audiobookshelf_api.dart' as shelfsdk;
 import 'package:vaani/api/image_provider.dart';
 import 'package:vaani/api/library_item_provider.dart';
 import 'package:vaani/constants/hero_tag_conventions.dart';
-import 'package:vaani/features/item_viewer/view/library_item_page.dart';
+import 'package:vaani/features/item_viewer/view/item_cover_image.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/main.dart';
 import 'package:vaani/router/models/library_item_extras.dart';
@@ -29,41 +29,36 @@ class LibraryItemHeroSection extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final coverHeroTag =
+        HeroTagPrefixes.bookCover + itemId + (extraMap?.heroTagSuffix ?? '');
     return SliverToBoxAdapter(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
           // book cover
-          LayoutBuilder(
-            builder: (context, constraints) {
-              return SizedBox(
-                width: calculateWidth(context, constraints),
-                child: Column(
-                  children: [
-                    Hero(
-                      tag:
-                          HeroTagPrefixes.bookCover +
-                          itemId +
-                          (extraMap?.heroTagSuffix ?? ''),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: _BookCover(itemId: itemId),
-                      ),
-                    ),
-                    // a progress bar
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: 8.0,
-                        right: 8.0,
-                        left: 8.0,
-                      ),
-                      child: _LibraryItemProgressIndicator(id: itemId),
-                    ),
-                  ],
+          SizedBox(
+            width: itemCoverWidth(context),
+            child: Column(
+              children: [
+                Hero(
+                  tag: coverHeroTag,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: _BookCover(itemId: itemId, heroTag: coverHeroTag),
+                  ),
                 ),
-              );
-            },
+                // a progress bar
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: 8.0,
+                    right: 8.0,
+                    left: 8.0,
+                  ),
+                  child: _LibraryItemProgressIndicator(id: itemId),
+                ),
+              ],
+            ),
           ),
           // book details
           _BookDetails(id: itemId, extraMap: extraMap),
@@ -314,9 +309,10 @@ class _BookNarrators extends StatelessWidget {
 }
 
 class _BookCover extends HookConsumerWidget {
-  const _BookCover({required this.itemId});
+  const _BookCover({required this.itemId, required this.heroTag});
 
   final String itemId;
+  final String heroTag;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -367,7 +363,14 @@ class _BookCover extends HookConsumerWidget {
               return const Icon(Icons.error);
             }
 
-            return Image.memory(image, fit: BoxFit.cover);
+            return GestureDetector(
+              onTap: () =>
+                  CoverViewer.open(context, bytes: image, heroTag: heroTag),
+              child: Image(
+                image: itemCoverImage(context, image),
+                fit: BoxFit.cover,
+              ),
+            );
           },
           loading: () {
             return const Center(child: BookCoverSkeleton());

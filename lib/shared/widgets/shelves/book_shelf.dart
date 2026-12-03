@@ -9,6 +9,7 @@ import 'package:shimmer/shimmer.dart' show Shimmer;
 import 'package:vaani/api/api_provider.dart';
 import 'package:vaani/api/image_provider.dart';
 import 'package:vaani/api/library_item_provider.dart' show libraryItemProvider;
+import 'package:vaani/features/item_viewer/view/item_cover_image.dart';
 import 'package:vaani/constants/hero_tag_conventions.dart';
 import 'package:vaani/features/item_viewer/view/library_item_actions.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
@@ -79,8 +80,14 @@ class BookOnShelf extends HookConsumerWidget {
       builder: (context, constraints) {
         final height = min(constraints.maxHeight, 500);
         final width = height * 0.75;
-        handleTapOnBook() {
-          // open the book
+        Future<void> handleTapOnBook() async {
+          // The item page decodes the cover at its own size; until that is
+          // done it has no size, so the hero would fly to an empty box.
+          final bytes = coverImage.value;
+          if (bytes != null && bytes.isNotEmpty) {
+            await precacheImage(itemCoverImage(context, bytes), context);
+          }
+          if (!context.mounted) return;
           context.pushNamed(
             Routes.libraryItem.name,
             pathParameters: {Routes.libraryItem.pathParamName!: item.id},
