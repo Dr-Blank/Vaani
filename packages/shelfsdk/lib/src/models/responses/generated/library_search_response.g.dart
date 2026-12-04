@@ -47,12 +47,16 @@ PodcastLibrarySearchResponse _$PodcastLibrarySearchResponseFromJson(
   tags: (json['tags'] as List<dynamic>)
       .map((e) => Tag.fromJson(e as Map<String, dynamic>))
       .toList(),
-  authors: (json['authors'] as List<dynamic>)
-      .map((e) => Author.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  series: (json['series'] as List<dynamic>)
-      .map((e) => Series.fromJson(e as Map<String, dynamic>))
-      .toList(),
+  authors:
+      (json['authors'] as List<dynamic>?)
+          ?.map((e) => Author.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <Author>[],
+  series:
+      (json['series'] as List<dynamic>?)
+          ?.map((e) => Series.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <Series>[],
   $type: json['runtimeType'] as String?,
 );
 

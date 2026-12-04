@@ -116,6 +116,9 @@ class SeriesConverter implements JsonConverter<Series, Map<String, dynamic>> {
       variant = SeriesVariant.sequence;
     } else if (json.containsKey('items')) {
       variant = SeriesVariant.author;
+    } else if (json.containsKey('id') && json.containsKey('name')) {
+      // Bare `{id, name}`, e.g. library filter data.
+      variant = SeriesVariant.sequence;
     } else {
       throw CheckedFromJsonException(
         json,

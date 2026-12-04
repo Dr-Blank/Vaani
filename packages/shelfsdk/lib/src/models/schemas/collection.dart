@@ -14,7 +14,7 @@ abstract class Collection with _$Collection {
   const factory Collection({
     required String id,
     required String libraryId,
-    required String userId,
+    String? userId,
     required String name,
     String? description,
     String? cover,

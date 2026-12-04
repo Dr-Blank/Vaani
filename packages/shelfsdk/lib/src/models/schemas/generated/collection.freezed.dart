@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Collection {
 
- String get id; String get libraryId; String get userId; String get name; String? get description; String? get cover; String? get coverFullPath; List<LibraryItem> get books; DateTime get lastUpdate; DateTime get createdAt; RssFeed? get rssFeed;
+ String get id; String get libraryId; String? get userId; String get name; String? get description; String? get cover; String? get coverFullPath; List<LibraryItem> get books; DateTime get lastUpdate; DateTime get createdAt; RssFeed? get rssFeed;
 /// Create a copy of Collection
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $CollectionCopyWith<$Res>  {
   factory $CollectionCopyWith(Collection value, $Res Function(Collection) _then) = _$CollectionCopyWithImpl;
 @useResult
 $Res call({
- String id, String libraryId, String userId, String name, String? description, String? cover, String? coverFullPath, List<LibraryItem> books, DateTime lastUpdate, DateTime createdAt, RssFeed? rssFeed
+ String id, String libraryId, String? userId, String name, String? description, String? cover, String? coverFullPath, List<LibraryItem> books, DateTime lastUpdate, DateTime createdAt, RssFeed? rssFeed
 });
 
 
@@ -71,12 +71,12 @@ class _$CollectionCopyWithImpl<$Res>
 
 /// Create a copy of Collection
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? libraryId = null,Object? userId = null,Object? name = null,Object? description = freezed,Object? cover = freezed,Object? coverFullPath = freezed,Object? books = null,Object? lastUpdate = null,Object? createdAt = null,Object? rssFeed = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? libraryId = null,Object? userId = freezed,Object? name = null,Object? description = freezed,Object? cover = freezed,Object? coverFullPath = freezed,Object? books = null,Object? lastUpdate = null,Object? createdAt = null,Object? rssFeed = freezed,}) {
   return _then(Collection(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,libraryId: null == libraryId ? _self.libraryId : libraryId // ignore: cast_nullable_to_non_nullable
-as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,userId: freezed == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as String?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,cover: freezed == cover ? _self.cover : cover // ignore: cast_nullable_to_non_nullable
 as String?,coverFullPath: freezed == coverFullPath ? _self.coverFullPath : coverFullPath // ignore: cast_nullable_to_non_nullable
@@ -181,7 +181,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String libraryId,  String userId,  String name,  String? description,  String? cover,  String? coverFullPath,  List<LibraryItem> books,  DateTime lastUpdate,  DateTime createdAt,  RssFeed? rssFeed)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String libraryId,  String? userId,  String name,  String? description,  String? cover,  String? coverFullPath,  List<LibraryItem> books,  DateTime lastUpdate,  DateTime createdAt,  RssFeed? rssFeed)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Collection() when $default != null:
 return $default(_that.id,_that.libraryId,_that.userId,_that.name,_that.description,_that.cover,_that.coverFullPath,_that.books,_that.lastUpdate,_that.createdAt,_that.rssFeed);case _:
@@ -202,7 +202,7 @@ return $default(_that.id,_that.libraryId,_that.userId,_that.name,_that.descripti
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String libraryId,  String userId,  String name,  String? description,  String? cover,  String? coverFullPath,  List<LibraryItem> books,  DateTime lastUpdate,  DateTime createdAt,  RssFeed? rssFeed)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String libraryId,  String? userId,  String name,  String? description,  String? cover,  String? coverFullPath,  List<LibraryItem> books,  DateTime lastUpdate,  DateTime createdAt,  RssFeed? rssFeed)  $default,) {final _that = this;
 switch (_that) {
 case _Collection():
 return $default(_that.id,_that.libraryId,_that.userId,_that.name,_that.description,_that.cover,_that.coverFullPath,_that.books,_that.lastUpdate,_that.createdAt,_that.rssFeed);case _:
@@ -222,7 +222,7 @@ return $default(_that.id,_that.libraryId,_that.userId,_that.name,_that.descripti
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String libraryId,  String userId,  String name,  String? description,  String? cover,  String? coverFullPath,  List<LibraryItem> books,  DateTime lastUpdate,  DateTime createdAt,  RssFeed? rssFeed)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String libraryId,  String? userId,  String name,  String? description,  String? cover,  String? coverFullPath,  List<LibraryItem> books,  DateTime lastUpdate,  DateTime createdAt,  RssFeed? rssFeed)?  $default,) {final _that = this;
 switch (_that) {
 case _Collection() when $default != null:
 return $default(_that.id,_that.libraryId,_that.userId,_that.name,_that.description,_that.cover,_that.coverFullPath,_that.books,_that.lastUpdate,_that.createdAt,_that.rssFeed);case _:
@@ -237,12 +237,12 @@ return $default(_that.id,_that.libraryId,_that.userId,_that.name,_that.descripti
 
 @jsonConverters
 class _Collection implements Collection {
-  const _Collection({required this.id, required this.libraryId, required this.userId, required this.name, this.description, this.cover, this.coverFullPath, required  List<LibraryItem> books, required this.lastUpdate, required this.createdAt, this.rssFeed}): _books = books;
+  const _Collection({required this.id, required this.libraryId, this.userId, required this.name, this.description, this.cover, this.coverFullPath, required  List<LibraryItem> books, required this.lastUpdate, required this.createdAt, this.rssFeed}): _books = books;
   factory _Collection.fromJson(Map<String, dynamic> json) => _$CollectionFromJson(json);
 
 @override final  String id;
 @override final  String libraryId;
-@override final  String userId;
+@override final  String? userId;
 @override final  String name;
 @override final  String? description;
 @override final  String? cover;
@@ -293,7 +293,7 @@ abstract mixin class _$CollectionCopyWith<$Res> implements $CollectionCopyWith<$
   factory _$CollectionCopyWith(_Collection value, $Res Function(_Collection) _then) = __$CollectionCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String libraryId, String userId, String name, String? description, String? cover, String? coverFullPath, List<LibraryItem> books, DateTime lastUpdate, DateTime createdAt, RssFeed? rssFeed
+ String id, String libraryId, String? userId, String name, String? description, String? cover, String? coverFullPath, List<LibraryItem> books, DateTime lastUpdate, DateTime createdAt, RssFeed? rssFeed
 });
 
 
@@ -310,12 +310,12 @@ class __$CollectionCopyWithImpl<$Res>
 
 /// Create a copy of Collection
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? libraryId = null,Object? userId = null,Object? name = null,Object? description = freezed,Object? cover = freezed,Object? coverFullPath = freezed,Object? books = null,Object? lastUpdate = null,Object? createdAt = null,Object? rssFeed = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? libraryId = null,Object? userId = freezed,Object? name = null,Object? description = freezed,Object? cover = freezed,Object? coverFullPath = freezed,Object? books = null,Object? lastUpdate = null,Object? createdAt = null,Object? rssFeed = freezed,}) {
   return _then(_Collection(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,libraryId: null == libraryId ? _self.libraryId : libraryId // ignore: cast_nullable_to_non_nullable
-as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,userId: freezed == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as String?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,cover: freezed == cover ? _self.cover : cover // ignore: cast_nullable_to_non_nullable
 as String?,coverFullPath: freezed == coverFullPath ? _self.coverFullPath : coverFullPath // ignore: cast_nullable_to_non_nullable

@@ -9,7 +9,7 @@ part of '../collection.dart';
 _Collection _$CollectionFromJson(Map<String, dynamic> json) => _Collection(
   id: json['id'] as String,
   libraryId: json['libraryId'] as String,
-  userId: json['userId'] as String,
+  userId: json['userId'] as String?,
   name: json['name'] as String,
   description: json['description'] as String?,
   cover: json['cover'] as String?,

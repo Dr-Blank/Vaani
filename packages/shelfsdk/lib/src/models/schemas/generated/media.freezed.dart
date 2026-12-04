@@ -224,7 +224,7 @@ return podcastExpanded(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  EBookFile? ebookFile)?  book,TResult Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numTracks,  int numAudioFiles,  int numChapters,  Duration duration,  int size,  String? ebookFormat)?  bookMinified,TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  Duration duration,  int size,  List<AudioTrack> tracks,  EBookFile? ebookFile)?  bookExpanded,TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload)?  podcast,TResult Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numEpisodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)?  podcastMinified,TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)?  podcastExpanded,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  EBookFile? ebookFile)?  book,TResult Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numTracks,  int numAudioFiles,  int numChapters,  Duration duration,  int size,  String? ebookFormat)?  bookMinified,TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  Duration duration,  int size,  List<AudioTrack> tracks,  EBookFile? ebookFile)?  bookExpanded,TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime? lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload)?  podcast,TResult Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numEpisodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime? lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)?  podcastMinified,TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime? lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)?  podcastExpanded,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case Book() when book != null:
 return book(_that.libraryItemId,_that.metadata,_that.coverPath,_that.tags,_that.audioFiles,_that.chapters,_that.ebookFile);case BookMinified() when bookMinified != null:
@@ -250,7 +250,7 @@ return podcastExpanded(_that.libraryItemId,_that.metadata,_that.coverPath,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  EBookFile? ebookFile)  book,required TResult Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numTracks,  int numAudioFiles,  int numChapters,  Duration duration,  int size,  String? ebookFormat)  bookMinified,required TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  Duration duration,  int size,  List<AudioTrack> tracks,  EBookFile? ebookFile)  bookExpanded,required TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload)  podcast,required TResult Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numEpisodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)  podcastMinified,required TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)  podcastExpanded,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  EBookFile? ebookFile)  book,required TResult Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numTracks,  int numAudioFiles,  int numChapters,  Duration duration,  int size,  String? ebookFormat)  bookMinified,required TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  Duration duration,  int size,  List<AudioTrack> tracks,  EBookFile? ebookFile)  bookExpanded,required TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime? lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload)  podcast,required TResult Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numEpisodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime? lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)  podcastMinified,required TResult Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime? lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)  podcastExpanded,}) {final _that = this;
 switch (_that) {
 case Book():
 return book(_that.libraryItemId,_that.metadata,_that.coverPath,_that.tags,_that.audioFiles,_that.chapters,_that.ebookFile);case BookMinified():
@@ -275,7 +275,7 @@ return podcastExpanded(_that.libraryItemId,_that.metadata,_that.coverPath,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  EBookFile? ebookFile)?  book,TResult? Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numTracks,  int numAudioFiles,  int numChapters,  Duration duration,  int size,  String? ebookFormat)?  bookMinified,TResult? Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  Duration duration,  int size,  List<AudioTrack> tracks,  EBookFile? ebookFile)?  bookExpanded,TResult? Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload)?  podcast,TResult? Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numEpisodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)?  podcastMinified,TResult? Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)?  podcastExpanded,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  EBookFile? ebookFile)?  book,TResult? Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numTracks,  int numAudioFiles,  int numChapters,  Duration duration,  int size,  String? ebookFormat)?  bookMinified,TResult? Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<AudioFile> audioFiles,  List<BookChapter> chapters,  Duration duration,  int size,  List<AudioTrack> tracks,  EBookFile? ebookFile)?  bookExpanded,TResult? Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime? lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload)?  podcast,TResult? Function( MediaMetadata metadata,  String? coverPath,  List<String> tags,  int numEpisodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime? lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)?  podcastMinified,TResult? Function( String libraryItemId,  MediaMetadata metadata,  String? coverPath,  List<String> tags,  List<PodcastEpisode> episodes,  bool autoDownloadEpisodes,  CronExpression? autoDownloadSchedule,  DateTime? lastEpisodeCheck,  int maxEpisodesToKeep,  int maxNewEpisodesToDownload,  int size)?  podcastExpanded,}) {final _that = this;
 switch (_that) {
 case Book() when book != null:
 return book(_that.libraryItemId,_that.metadata,_that.coverPath,_that.tags,_that.audioFiles,_that.chapters,_that.ebookFile);case BookMinified() when bookMinified != null:
@@ -665,7 +665,7 @@ $EBookFileCopyWith<$Res>? get ebookFile {
 
 @jsonConverters
 class Podcast extends Media {
-  const Podcast({required this.libraryItemId, required this.metadata, this.coverPath, required  List<String> tags, required  List<PodcastEpisode> episodes, required this.autoDownloadEpisodes, this.autoDownloadSchedule, required this.lastEpisodeCheck, required this.maxEpisodesToKeep, required this.maxNewEpisodesToDownload,  String? $type}): _tags = tags,_episodes = episodes,$type = $type ?? 'podcast',super._();
+  const Podcast({required this.libraryItemId, required this.metadata, this.coverPath, required  List<String> tags, required  List<PodcastEpisode> episodes, required this.autoDownloadEpisodes, this.autoDownloadSchedule, this.lastEpisodeCheck, required this.maxEpisodesToKeep, required this.maxNewEpisodesToDownload,  String? $type}): _tags = tags,_episodes = episodes,$type = $type ?? 'podcast',super._();
   factory Podcast.fromJson(Map<String, dynamic> json) => _$PodcastFromJson(json);
 
  final  String libraryItemId;
@@ -687,7 +687,7 @@ class Podcast extends Media {
 
  final  bool autoDownloadEpisodes;
  final  CronExpression? autoDownloadSchedule;
- final  DateTime lastEpisodeCheck;
+ final  DateTime? lastEpisodeCheck;
  final  int maxEpisodesToKeep;
  final  int maxNewEpisodesToDownload;
 
@@ -730,7 +730,7 @@ abstract mixin class $PodcastCopyWith<$Res> implements $MediaCopyWith<$Res> {
   factory $PodcastCopyWith(Podcast value, $Res Function(Podcast) _then) = _$PodcastCopyWithImpl;
 @override @useResult
 $Res call({
- String libraryItemId, MediaMetadata metadata, String? coverPath, List<String> tags, List<PodcastEpisode> episodes, bool autoDownloadEpisodes, CronExpression? autoDownloadSchedule, DateTime lastEpisodeCheck, int maxEpisodesToKeep, int maxNewEpisodesToDownload
+ String libraryItemId, MediaMetadata metadata, String? coverPath, List<String> tags, List<PodcastEpisode> episodes, bool autoDownloadEpisodes, CronExpression? autoDownloadSchedule, DateTime? lastEpisodeCheck, int maxEpisodesToKeep, int maxNewEpisodesToDownload
 });
 
 
@@ -747,7 +747,7 @@ class _$PodcastCopyWithImpl<$Res>
 
 /// Create a copy of Media
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? libraryItemId = null,Object? metadata = null,Object? coverPath = freezed,Object? tags = null,Object? episodes = null,Object? autoDownloadEpisodes = null,Object? autoDownloadSchedule = freezed,Object? lastEpisodeCheck = null,Object? maxEpisodesToKeep = null,Object? maxNewEpisodesToDownload = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? libraryItemId = null,Object? metadata = null,Object? coverPath = freezed,Object? tags = null,Object? episodes = null,Object? autoDownloadEpisodes = null,Object? autoDownloadSchedule = freezed,Object? lastEpisodeCheck = freezed,Object? maxEpisodesToKeep = null,Object? maxNewEpisodesToDownload = null,}) {
   return _then(Podcast(
 libraryItemId: null == libraryItemId ? _self.libraryItemId : libraryItemId // ignore: cast_nullable_to_non_nullable
 as String,metadata: null == metadata ? _self.metadata : metadata // ignore: cast_nullable_to_non_nullable
@@ -756,8 +756,8 @@ as String?,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_n
 as List<String>,episodes: null == episodes ? _self._episodes : episodes // ignore: cast_nullable_to_non_nullable
 as List<PodcastEpisode>,autoDownloadEpisodes: null == autoDownloadEpisodes ? _self.autoDownloadEpisodes : autoDownloadEpisodes // ignore: cast_nullable_to_non_nullable
 as bool,autoDownloadSchedule: freezed == autoDownloadSchedule ? _self.autoDownloadSchedule : autoDownloadSchedule // ignore: cast_nullable_to_non_nullable
-as CronExpression?,lastEpisodeCheck: null == lastEpisodeCheck ? _self.lastEpisodeCheck : lastEpisodeCheck // ignore: cast_nullable_to_non_nullable
-as DateTime,maxEpisodesToKeep: null == maxEpisodesToKeep ? _self.maxEpisodesToKeep : maxEpisodesToKeep // ignore: cast_nullable_to_non_nullable
+as CronExpression?,lastEpisodeCheck: freezed == lastEpisodeCheck ? _self.lastEpisodeCheck : lastEpisodeCheck // ignore: cast_nullable_to_non_nullable
+as DateTime?,maxEpisodesToKeep: null == maxEpisodesToKeep ? _self.maxEpisodesToKeep : maxEpisodesToKeep // ignore: cast_nullable_to_non_nullable
 as int,maxNewEpisodesToDownload: null == maxNewEpisodesToDownload ? _self.maxNewEpisodesToDownload : maxNewEpisodesToDownload // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -791,7 +791,7 @@ $CronExpressionCopyWith<$Res>? get autoDownloadSchedule {
 
 @jsonConverters
 class PodcastMinified extends Media {
-  const PodcastMinified({required this.metadata, this.coverPath, required  List<String> tags, required this.numEpisodes, required this.autoDownloadEpisodes, this.autoDownloadSchedule, required this.lastEpisodeCheck, required this.maxEpisodesToKeep, required this.maxNewEpisodesToDownload, required this.size,  String? $type}): _tags = tags,$type = $type ?? 'podcastMinified',super._();
+  const PodcastMinified({required this.metadata, this.coverPath, required  List<String> tags, required this.numEpisodes, required this.autoDownloadEpisodes, this.autoDownloadSchedule, this.lastEpisodeCheck, required this.maxEpisodesToKeep, required this.maxNewEpisodesToDownload, required this.size,  String? $type}): _tags = tags,$type = $type ?? 'podcastMinified',super._();
   factory PodcastMinified.fromJson(Map<String, dynamic> json) => _$PodcastMinifiedFromJson(json);
 
 @override final  MediaMetadata metadata;
@@ -806,7 +806,7 @@ class PodcastMinified extends Media {
  final  int numEpisodes;
  final  bool autoDownloadEpisodes;
  final  CronExpression? autoDownloadSchedule;
- final  DateTime lastEpisodeCheck;
+ final  DateTime? lastEpisodeCheck;
  final  int maxEpisodesToKeep;
  final  int maxNewEpisodesToDownload;
  final  int size;
@@ -850,7 +850,7 @@ abstract mixin class $PodcastMinifiedCopyWith<$Res> implements $MediaCopyWith<$R
   factory $PodcastMinifiedCopyWith(PodcastMinified value, $Res Function(PodcastMinified) _then) = _$PodcastMinifiedCopyWithImpl;
 @override @useResult
 $Res call({
- MediaMetadata metadata, String? coverPath, List<String> tags, int numEpisodes, bool autoDownloadEpisodes, CronExpression? autoDownloadSchedule, DateTime lastEpisodeCheck, int maxEpisodesToKeep, int maxNewEpisodesToDownload, int size
+ MediaMetadata metadata, String? coverPath, List<String> tags, int numEpisodes, bool autoDownloadEpisodes, CronExpression? autoDownloadSchedule, DateTime? lastEpisodeCheck, int maxEpisodesToKeep, int maxNewEpisodesToDownload, int size
 });
 
 
@@ -867,7 +867,7 @@ class _$PodcastMinifiedCopyWithImpl<$Res>
 
 /// Create a copy of Media
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? metadata = null,Object? coverPath = freezed,Object? tags = null,Object? numEpisodes = null,Object? autoDownloadEpisodes = null,Object? autoDownloadSchedule = freezed,Object? lastEpisodeCheck = null,Object? maxEpisodesToKeep = null,Object? maxNewEpisodesToDownload = null,Object? size = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? metadata = null,Object? coverPath = freezed,Object? tags = null,Object? numEpisodes = null,Object? autoDownloadEpisodes = null,Object? autoDownloadSchedule = freezed,Object? lastEpisodeCheck = freezed,Object? maxEpisodesToKeep = null,Object? maxNewEpisodesToDownload = null,Object? size = null,}) {
   return _then(PodcastMinified(
 metadata: null == metadata ? _self.metadata : metadata // ignore: cast_nullable_to_non_nullable
 as MediaMetadata,coverPath: freezed == coverPath ? _self.coverPath : coverPath // ignore: cast_nullable_to_non_nullable
@@ -875,8 +875,8 @@ as String?,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_n
 as List<String>,numEpisodes: null == numEpisodes ? _self.numEpisodes : numEpisodes // ignore: cast_nullable_to_non_nullable
 as int,autoDownloadEpisodes: null == autoDownloadEpisodes ? _self.autoDownloadEpisodes : autoDownloadEpisodes // ignore: cast_nullable_to_non_nullable
 as bool,autoDownloadSchedule: freezed == autoDownloadSchedule ? _self.autoDownloadSchedule : autoDownloadSchedule // ignore: cast_nullable_to_non_nullable
-as CronExpression?,lastEpisodeCheck: null == lastEpisodeCheck ? _self.lastEpisodeCheck : lastEpisodeCheck // ignore: cast_nullable_to_non_nullable
-as DateTime,maxEpisodesToKeep: null == maxEpisodesToKeep ? _self.maxEpisodesToKeep : maxEpisodesToKeep // ignore: cast_nullable_to_non_nullable
+as CronExpression?,lastEpisodeCheck: freezed == lastEpisodeCheck ? _self.lastEpisodeCheck : lastEpisodeCheck // ignore: cast_nullable_to_non_nullable
+as DateTime?,maxEpisodesToKeep: null == maxEpisodesToKeep ? _self.maxEpisodesToKeep : maxEpisodesToKeep // ignore: cast_nullable_to_non_nullable
 as int,maxNewEpisodesToDownload: null == maxNewEpisodesToDownload ? _self.maxNewEpisodesToDownload : maxNewEpisodesToDownload // ignore: cast_nullable_to_non_nullable
 as int,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
 as int,
@@ -911,7 +911,7 @@ $CronExpressionCopyWith<$Res>? get autoDownloadSchedule {
 
 @jsonConverters
 class PodcastExpanded extends Media {
-  const PodcastExpanded({required this.libraryItemId, required this.metadata, this.coverPath, required  List<String> tags, required  List<PodcastEpisode> episodes, required this.autoDownloadEpisodes, this.autoDownloadSchedule, required this.lastEpisodeCheck, required this.maxEpisodesToKeep, required this.maxNewEpisodesToDownload, required this.size,  String? $type}): _tags = tags,_episodes = episodes,$type = $type ?? 'podcastExpanded',super._();
+  const PodcastExpanded({required this.libraryItemId, required this.metadata, this.coverPath, required  List<String> tags, required  List<PodcastEpisode> episodes, required this.autoDownloadEpisodes, this.autoDownloadSchedule, this.lastEpisodeCheck, required this.maxEpisodesToKeep, required this.maxNewEpisodesToDownload, required this.size,  String? $type}): _tags = tags,_episodes = episodes,$type = $type ?? 'podcastExpanded',super._();
   factory PodcastExpanded.fromJson(Map<String, dynamic> json) => _$PodcastExpandedFromJson(json);
 
  final  String libraryItemId;
@@ -933,7 +933,7 @@ class PodcastExpanded extends Media {
 
  final  bool autoDownloadEpisodes;
  final  CronExpression? autoDownloadSchedule;
- final  DateTime lastEpisodeCheck;
+ final  DateTime? lastEpisodeCheck;
  final  int maxEpisodesToKeep;
  final  int maxNewEpisodesToDownload;
  final  int size;
@@ -977,7 +977,7 @@ abstract mixin class $PodcastExpandedCopyWith<$Res> implements $MediaCopyWith<$R
   factory $PodcastExpandedCopyWith(PodcastExpanded value, $Res Function(PodcastExpanded) _then) = _$PodcastExpandedCopyWithImpl;
 @override @useResult
 $Res call({
- String libraryItemId, MediaMetadata metadata, String? coverPath, List<String> tags, List<PodcastEpisode> episodes, bool autoDownloadEpisodes, CronExpression? autoDownloadSchedule, DateTime lastEpisodeCheck, int maxEpisodesToKeep, int maxNewEpisodesToDownload, int size
+ String libraryItemId, MediaMetadata metadata, String? coverPath, List<String> tags, List<PodcastEpisode> episodes, bool autoDownloadEpisodes, CronExpression? autoDownloadSchedule, DateTime? lastEpisodeCheck, int maxEpisodesToKeep, int maxNewEpisodesToDownload, int size
 });
 
 
@@ -994,7 +994,7 @@ class _$PodcastExpandedCopyWithImpl<$Res>
 
 /// Create a copy of Media
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? libraryItemId = null,Object? metadata = null,Object? coverPath = freezed,Object? tags = null,Object? episodes = null,Object? autoDownloadEpisodes = null,Object? autoDownloadSchedule = freezed,Object? lastEpisodeCheck = null,Object? maxEpisodesToKeep = null,Object? maxNewEpisodesToDownload = null,Object? size = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? libraryItemId = null,Object? metadata = null,Object? coverPath = freezed,Object? tags = null,Object? episodes = null,Object? autoDownloadEpisodes = null,Object? autoDownloadSchedule = freezed,Object? lastEpisodeCheck = freezed,Object? maxEpisodesToKeep = null,Object? maxNewEpisodesToDownload = null,Object? size = null,}) {
   return _then(PodcastExpanded(
 libraryItemId: null == libraryItemId ? _self.libraryItemId : libraryItemId // ignore: cast_nullable_to_non_nullable
 as String,metadata: null == metadata ? _self.metadata : metadata // ignore: cast_nullable_to_non_nullable
@@ -1003,8 +1003,8 @@ as String?,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_n
 as List<String>,episodes: null == episodes ? _self._episodes : episodes // ignore: cast_nullable_to_non_nullable
 as List<PodcastEpisode>,autoDownloadEpisodes: null == autoDownloadEpisodes ? _self.autoDownloadEpisodes : autoDownloadEpisodes // ignore: cast_nullable_to_non_nullable
 as bool,autoDownloadSchedule: freezed == autoDownloadSchedule ? _self.autoDownloadSchedule : autoDownloadSchedule // ignore: cast_nullable_to_non_nullable
-as CronExpression?,lastEpisodeCheck: null == lastEpisodeCheck ? _self.lastEpisodeCheck : lastEpisodeCheck // ignore: cast_nullable_to_non_nullable
-as DateTime,maxEpisodesToKeep: null == maxEpisodesToKeep ? _self.maxEpisodesToKeep : maxEpisodesToKeep // ignore: cast_nullable_to_non_nullable
+as CronExpression?,lastEpisodeCheck: freezed == lastEpisodeCheck ? _self.lastEpisodeCheck : lastEpisodeCheck // ignore: cast_nullable_to_non_nullable
+as DateTime?,maxEpisodesToKeep: null == maxEpisodesToKeep ? _self.maxEpisodesToKeep : maxEpisodesToKeep // ignore: cast_nullable_to_non_nullable
 as int,maxNewEpisodesToDownload: null == maxNewEpisodesToDownload ? _self.maxNewEpisodesToDownload : maxNewEpisodesToDownload // ignore: cast_nullable_to_non_nullable
 as int,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
 as int,

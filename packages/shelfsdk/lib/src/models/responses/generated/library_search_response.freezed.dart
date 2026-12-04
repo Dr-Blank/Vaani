@@ -359,7 +359,7 @@ as List<Author>,
 @JsonSerializable()
 
 class PodcastLibrarySearchResponse implements LibrarySearchResponse {
-  const PodcastLibrarySearchResponse({required  List<LibraryItemSearchResult> podcast, required  List<Tag> tags, required  List<Author> authors, required  List<Series> series,  String? $type}): _podcast = podcast,_tags = tags,_authors = authors,_series = series,$type = $type ?? 'podcast';
+  const PodcastLibrarySearchResponse({required  List<LibraryItemSearchResult> podcast, required  List<Tag> tags,  List<Author> authors = const <Author>[],  List<Series> series = const <Series>[],  String? $type}): _podcast = podcast,_tags = tags,_authors = authors,_series = series,$type = $type ?? 'podcast';
   factory PodcastLibrarySearchResponse.fromJson(Map<String, dynamic> json) => _$PodcastLibrarySearchResponseFromJson(json);
 
  final  List<LibraryItemSearchResult> _podcast;
@@ -377,14 +377,14 @@ class PodcastLibrarySearchResponse implements LibrarySearchResponse {
 }
 
  final  List<Author> _authors;
-@override List<Author> get authors {
+@override@JsonKey() List<Author> get authors {
   if (_authors is EqualUnmodifiableListView) return _authors;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_authors);
 }
 
  final  List<Series> _series;
-@override List<Series> get series {
+@override@JsonKey() List<Series> get series {
   if (_series is EqualUnmodifiableListView) return _series;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_series);

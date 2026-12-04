@@ -23,8 +23,8 @@ abstract class LibrarySearchResponse with _$LibrarySearchResponse {
   const factory LibrarySearchResponse.podcast({
     required List<LibraryItemSearchResult> podcast,
     required List<Tag> tags,
-    required List<Author> authors,
-    required List<Series> series,
+    @Default(<Author>[]) List<Author> authors,
+    @Default(<Series>[]) List<Series> series,
   }) = PodcastLibrarySearchResponse;
 
   factory LibrarySearchResponse.fromJson(Map<String, dynamic> json) =>

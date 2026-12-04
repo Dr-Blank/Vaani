@@ -117,8 +117,9 @@ Podcast _$PodcastFromJson(Map<String, dynamic> json) => Podcast(
     json['autoDownloadSchedule'],
     const CronExpressionConverter().fromJson,
   ),
-  lastEpisodeCheck: const DateTimeEpochConverter().fromJson(
-    (json['lastEpisodeCheck'] as num).toInt(),
+  lastEpisodeCheck: _$JsonConverterFromJson<int, DateTime>(
+    json['lastEpisodeCheck'],
+    const DateTimeEpochConverter().fromJson,
   ),
   maxEpisodesToKeep: (json['maxEpisodesToKeep'] as num).toInt(),
   maxNewEpisodesToDownload: (json['maxNewEpisodesToDownload'] as num).toInt(),
@@ -136,8 +137,9 @@ Map<String, dynamic> _$PodcastToJson(Podcast instance) => <String, dynamic>{
     instance.autoDownloadSchedule,
     const CronExpressionConverter().toJson,
   ),
-  'lastEpisodeCheck': const DateTimeEpochConverter().toJson(
+  'lastEpisodeCheck': _$JsonConverterToJson<int, DateTime>(
     instance.lastEpisodeCheck,
+    const DateTimeEpochConverter().toJson,
   ),
   'maxEpisodesToKeep': instance.maxEpisodesToKeep,
   'maxNewEpisodesToDownload': instance.maxNewEpisodesToDownload,
@@ -166,8 +168,9 @@ PodcastMinified _$PodcastMinifiedFromJson(
     json['autoDownloadSchedule'],
     const CronExpressionConverter().fromJson,
   ),
-  lastEpisodeCheck: const DateTimeEpochConverter().fromJson(
-    (json['lastEpisodeCheck'] as num).toInt(),
+  lastEpisodeCheck: _$JsonConverterFromJson<int, DateTime>(
+    json['lastEpisodeCheck'],
+    const DateTimeEpochConverter().fromJson,
   ),
   maxEpisodesToKeep: (json['maxEpisodesToKeep'] as num).toInt(),
   maxNewEpisodesToDownload: (json['maxNewEpisodesToDownload'] as num).toInt(),
@@ -186,8 +189,9 @@ Map<String, dynamic> _$PodcastMinifiedToJson(PodcastMinified instance) =>
         instance.autoDownloadSchedule,
         const CronExpressionConverter().toJson,
       ),
-      'lastEpisodeCheck': const DateTimeEpochConverter().toJson(
+      'lastEpisodeCheck': _$JsonConverterToJson<int, DateTime>(
         instance.lastEpisodeCheck,
+        const DateTimeEpochConverter().toJson,
       ),
       'maxEpisodesToKeep': instance.maxEpisodesToKeep,
       'maxNewEpisodesToDownload': instance.maxNewEpisodesToDownload,
@@ -210,8 +214,9 @@ PodcastExpanded _$PodcastExpandedFromJson(
     json['autoDownloadSchedule'],
     const CronExpressionConverter().fromJson,
   ),
-  lastEpisodeCheck: const DateTimeEpochConverter().fromJson(
-    (json['lastEpisodeCheck'] as num).toInt(),
+  lastEpisodeCheck: _$JsonConverterFromJson<int, DateTime>(
+    json['lastEpisodeCheck'],
+    const DateTimeEpochConverter().fromJson,
   ),
   maxEpisodesToKeep: (json['maxEpisodesToKeep'] as num).toInt(),
   maxNewEpisodesToDownload: (json['maxNewEpisodesToDownload'] as num).toInt(),
@@ -231,8 +236,9 @@ Map<String, dynamic> _$PodcastExpandedToJson(PodcastExpanded instance) =>
         instance.autoDownloadSchedule,
         const CronExpressionConverter().toJson,
       ),
-      'lastEpisodeCheck': const DateTimeEpochConverter().toJson(
+      'lastEpisodeCheck': _$JsonConverterToJson<int, DateTime>(
         instance.lastEpisodeCheck,
+        const DateTimeEpochConverter().toJson,
       ),
       'maxEpisodesToKeep': instance.maxEpisodesToKeep,
       'maxNewEpisodesToDownload': instance.maxNewEpisodesToDownload,

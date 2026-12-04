@@ -39,7 +39,7 @@ PodcastEpisode _$PodcastEpisodeFromJson(
 /// @nodoc
 mixin _$PodcastEpisode {
 
- String get libraryItemId; String get id; int get index; String get season; String get episode; String get episodeType; String get title; String get subtitle; String get description; PodcastEpisodeEnclosure get enclosure; String get pubDate; AudioFile get audioFile; DateTime get publishedAt; DateTime get addedAt; DateTime get updatedAt;
+ String get libraryItemId; String get id; int? get index; String? get season; String get episode; String? get episodeType; String get title; String? get subtitle; String? get description; PodcastEpisodeEnclosure? get enclosure; String? get pubDate; AudioFile get audioFile; DateTime? get publishedAt; DateTime get addedAt; DateTime get updatedAt;
 /// Create a copy of PodcastEpisode
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -77,11 +77,11 @@ abstract mixin class $PodcastEpisodeCopyWith<$Res>  {
   factory $PodcastEpisodeCopyWith(PodcastEpisode value, $Res Function(PodcastEpisode) _then) = _$PodcastEpisodeCopyWithImpl;
 @useResult
 $Res call({
- String libraryItemId, String id, int index, String season, String episode, String episodeType, String title, String subtitle, String description, PodcastEpisodeEnclosure enclosure, String pubDate, AudioFile audioFile, DateTime publishedAt, DateTime addedAt, DateTime updatedAt
+ String libraryItemId, String id, int? index, String? season, String episode, String? episodeType, String title, String? subtitle, String? description, PodcastEpisodeEnclosure? enclosure, String? pubDate, AudioFile audioFile, DateTime? publishedAt, DateTime addedAt, DateTime updatedAt
 });
 
 
-$PodcastEpisodeEnclosureCopyWith<$Res> get enclosure;$AudioFileCopyWith<$Res> get audioFile;
+$PodcastEpisodeEnclosureCopyWith<$Res>? get enclosure;$AudioFileCopyWith<$Res> get audioFile;
 
 }
 /// @nodoc
@@ -94,22 +94,22 @@ class _$PodcastEpisodeCopyWithImpl<$Res>
 
 /// Create a copy of PodcastEpisode
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? libraryItemId = null,Object? id = null,Object? index = null,Object? season = null,Object? episode = null,Object? episodeType = null,Object? title = null,Object? subtitle = null,Object? description = null,Object? enclosure = null,Object? pubDate = null,Object? audioFile = null,Object? publishedAt = null,Object? addedAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? libraryItemId = null,Object? id = null,Object? index = freezed,Object? season = freezed,Object? episode = null,Object? episodeType = freezed,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? enclosure = freezed,Object? pubDate = freezed,Object? audioFile = null,Object? publishedAt = freezed,Object? addedAt = null,Object? updatedAt = null,}) {
   return _then(_self.copyWith(
 libraryItemId: null == libraryItemId ? _self.libraryItemId : libraryItemId // ignore: cast_nullable_to_non_nullable
 as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,index: null == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
-as int,season: null == season ? _self.season : season // ignore: cast_nullable_to_non_nullable
-as String,episode: null == episode ? _self.episode : episode // ignore: cast_nullable_to_non_nullable
-as String,episodeType: null == episodeType ? _self.episodeType : episodeType // ignore: cast_nullable_to_non_nullable
-as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,subtitle: null == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
-as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String,enclosure: null == enclosure ? _self.enclosure : enclosure // ignore: cast_nullable_to_non_nullable
-as PodcastEpisodeEnclosure,pubDate: null == pubDate ? _self.pubDate : pubDate // ignore: cast_nullable_to_non_nullable
-as String,audioFile: null == audioFile ? _self.audioFile : audioFile // ignore: cast_nullable_to_non_nullable
-as AudioFile,publishedAt: null == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,addedAt: null == addedAt ? _self.addedAt : addedAt // ignore: cast_nullable_to_non_nullable
+as String,index: freezed == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
+as int?,season: freezed == season ? _self.season : season // ignore: cast_nullable_to_non_nullable
+as String?,episode: null == episode ? _self.episode : episode // ignore: cast_nullable_to_non_nullable
+as String,episodeType: freezed == episodeType ? _self.episodeType : episodeType // ignore: cast_nullable_to_non_nullable
+as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,enclosure: freezed == enclosure ? _self.enclosure : enclosure // ignore: cast_nullable_to_non_nullable
+as PodcastEpisodeEnclosure?,pubDate: freezed == pubDate ? _self.pubDate : pubDate // ignore: cast_nullable_to_non_nullable
+as String?,audioFile: null == audioFile ? _self.audioFile : audioFile // ignore: cast_nullable_to_non_nullable
+as AudioFile,publishedAt: freezed == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,addedAt: null == addedAt ? _self.addedAt : addedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
@@ -118,9 +118,12 @@ as DateTime,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$PodcastEpisodeEnclosureCopyWith<$Res> get enclosure {
-  
-  return $PodcastEpisodeEnclosureCopyWith<$Res>(_self.enclosure, (value) {
+$PodcastEpisodeEnclosureCopyWith<$Res>? get enclosure {
+    if (_self.enclosure == null) {
+    return null;
+  }
+
+  return $PodcastEpisodeEnclosureCopyWith<$Res>(_self.enclosure!, (value) {
     return _then(_self.copyWith(enclosure: value));
   });
 }/// Create a copy of PodcastEpisode
@@ -217,7 +220,7 @@ return expanded(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String libraryItemId,  String id,  int index,  String season,  String episode,  String episodeType,  String title,  String subtitle,  String description,  PodcastEpisodeEnclosure enclosure,  String pubDate,  AudioFile audioFile,  DateTime publishedAt,  DateTime addedAt,  DateTime updatedAt)?  $default,{TResult Function( String libraryItemId,  String id,  int index,  String season,  String episode,  String episodeType,  String title,  String subtitle,  String description,  PodcastEpisodeEnclosure enclosure,  String pubDate,  AudioFile audioFile,  DateTime publishedAt,  DateTime addedAt,  DateTime updatedAt,  AudioTrack audioTrack,  Duration duration,  int size,  Media? podcast)?  expanded,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String libraryItemId,  String id,  int? index,  String? season,  String episode,  String? episodeType,  String title,  String? subtitle,  String? description,  PodcastEpisodeEnclosure? enclosure,  String? pubDate,  AudioFile audioFile,  DateTime? publishedAt,  DateTime addedAt,  DateTime updatedAt)?  $default,{TResult Function( String libraryItemId,  String id,  int? index,  String? season,  String episode,  String? episodeType,  String title,  String? subtitle,  String? description,  PodcastEpisodeEnclosure? enclosure,  String? pubDate,  AudioFile audioFile,  DateTime? publishedAt,  DateTime addedAt,  DateTime updatedAt,  AudioTrack audioTrack,  Duration duration,  int size,  Media? podcast)?  expanded,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PodcastEpisodeDefault() when $default != null:
 return $default(_that.libraryItemId,_that.id,_that.index,_that.season,_that.episode,_that.episodeType,_that.title,_that.subtitle,_that.description,_that.enclosure,_that.pubDate,_that.audioFile,_that.publishedAt,_that.addedAt,_that.updatedAt);case PodcastEpisodeExpanded() when expanded != null:
@@ -239,7 +242,7 @@ return expanded(_that.libraryItemId,_that.id,_that.index,_that.season,_that.epis
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String libraryItemId,  String id,  int index,  String season,  String episode,  String episodeType,  String title,  String subtitle,  String description,  PodcastEpisodeEnclosure enclosure,  String pubDate,  AudioFile audioFile,  DateTime publishedAt,  DateTime addedAt,  DateTime updatedAt)  $default,{required TResult Function( String libraryItemId,  String id,  int index,  String season,  String episode,  String episodeType,  String title,  String subtitle,  String description,  PodcastEpisodeEnclosure enclosure,  String pubDate,  AudioFile audioFile,  DateTime publishedAt,  DateTime addedAt,  DateTime updatedAt,  AudioTrack audioTrack,  Duration duration,  int size,  Media? podcast)  expanded,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String libraryItemId,  String id,  int? index,  String? season,  String episode,  String? episodeType,  String title,  String? subtitle,  String? description,  PodcastEpisodeEnclosure? enclosure,  String? pubDate,  AudioFile audioFile,  DateTime? publishedAt,  DateTime addedAt,  DateTime updatedAt)  $default,{required TResult Function( String libraryItemId,  String id,  int? index,  String? season,  String episode,  String? episodeType,  String title,  String? subtitle,  String? description,  PodcastEpisodeEnclosure? enclosure,  String? pubDate,  AudioFile audioFile,  DateTime? publishedAt,  DateTime addedAt,  DateTime updatedAt,  AudioTrack audioTrack,  Duration duration,  int size,  Media? podcast)  expanded,}) {final _that = this;
 switch (_that) {
 case _PodcastEpisodeDefault():
 return $default(_that.libraryItemId,_that.id,_that.index,_that.season,_that.episode,_that.episodeType,_that.title,_that.subtitle,_that.description,_that.enclosure,_that.pubDate,_that.audioFile,_that.publishedAt,_that.addedAt,_that.updatedAt);case PodcastEpisodeExpanded():
@@ -260,7 +263,7 @@ return expanded(_that.libraryItemId,_that.id,_that.index,_that.season,_that.epis
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String libraryItemId,  String id,  int index,  String season,  String episode,  String episodeType,  String title,  String subtitle,  String description,  PodcastEpisodeEnclosure enclosure,  String pubDate,  AudioFile audioFile,  DateTime publishedAt,  DateTime addedAt,  DateTime updatedAt)?  $default,{TResult? Function( String libraryItemId,  String id,  int index,  String season,  String episode,  String episodeType,  String title,  String subtitle,  String description,  PodcastEpisodeEnclosure enclosure,  String pubDate,  AudioFile audioFile,  DateTime publishedAt,  DateTime addedAt,  DateTime updatedAt,  AudioTrack audioTrack,  Duration duration,  int size,  Media? podcast)?  expanded,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String libraryItemId,  String id,  int? index,  String? season,  String episode,  String? episodeType,  String title,  String? subtitle,  String? description,  PodcastEpisodeEnclosure? enclosure,  String? pubDate,  AudioFile audioFile,  DateTime? publishedAt,  DateTime addedAt,  DateTime updatedAt)?  $default,{TResult? Function( String libraryItemId,  String id,  int? index,  String? season,  String episode,  String? episodeType,  String title,  String? subtitle,  String? description,  PodcastEpisodeEnclosure? enclosure,  String? pubDate,  AudioFile audioFile,  DateTime? publishedAt,  DateTime addedAt,  DateTime updatedAt,  AudioTrack audioTrack,  Duration duration,  int size,  Media? podcast)?  expanded,}) {final _that = this;
 switch (_that) {
 case _PodcastEpisodeDefault() when $default != null:
 return $default(_that.libraryItemId,_that.id,_that.index,_that.season,_that.episode,_that.episodeType,_that.title,_that.subtitle,_that.description,_that.enclosure,_that.pubDate,_that.audioFile,_that.publishedAt,_that.addedAt,_that.updatedAt);case PodcastEpisodeExpanded() when expanded != null:
@@ -276,22 +279,22 @@ return expanded(_that.libraryItemId,_that.id,_that.index,_that.season,_that.epis
 
 @jsonConverters
 class _PodcastEpisodeDefault extends PodcastEpisode {
-  const _PodcastEpisodeDefault({required this.libraryItemId, required this.id, required this.index, required this.season, required this.episode, required this.episodeType, required this.title, required this.subtitle, required this.description, required this.enclosure, required this.pubDate, required this.audioFile, required this.publishedAt, required this.addedAt, required this.updatedAt,  String? $type}): $type = $type ?? 'default',super._();
+  const _PodcastEpisodeDefault({required this.libraryItemId, required this.id, this.index, this.season, required this.episode, this.episodeType, required this.title, this.subtitle, this.description, this.enclosure, this.pubDate, required this.audioFile, this.publishedAt, required this.addedAt, required this.updatedAt,  String? $type}): $type = $type ?? 'default',super._();
   factory _PodcastEpisodeDefault.fromJson(Map<String, dynamic> json) => _$PodcastEpisodeDefaultFromJson(json);
 
 @override final  String libraryItemId;
 @override final  String id;
-@override final  int index;
-@override final  String season;
+@override final  int? index;
+@override final  String? season;
 @override final  String episode;
-@override final  String episodeType;
+@override final  String? episodeType;
 @override final  String title;
-@override final  String subtitle;
-@override final  String description;
-@override final  PodcastEpisodeEnclosure enclosure;
-@override final  String pubDate;
+@override final  String? subtitle;
+@override final  String? description;
+@override final  PodcastEpisodeEnclosure? enclosure;
+@override final  String? pubDate;
 @override final  AudioFile audioFile;
-@override final  DateTime publishedAt;
+@override final  DateTime? publishedAt;
 @override final  DateTime addedAt;
 @override final  DateTime updatedAt;
 
@@ -334,11 +337,11 @@ abstract mixin class _$PodcastEpisodeDefaultCopyWith<$Res> implements $PodcastEp
   factory _$PodcastEpisodeDefaultCopyWith(_PodcastEpisodeDefault value, $Res Function(_PodcastEpisodeDefault) _then) = __$PodcastEpisodeDefaultCopyWithImpl;
 @override @useResult
 $Res call({
- String libraryItemId, String id, int index, String season, String episode, String episodeType, String title, String subtitle, String description, PodcastEpisodeEnclosure enclosure, String pubDate, AudioFile audioFile, DateTime publishedAt, DateTime addedAt, DateTime updatedAt
+ String libraryItemId, String id, int? index, String? season, String episode, String? episodeType, String title, String? subtitle, String? description, PodcastEpisodeEnclosure? enclosure, String? pubDate, AudioFile audioFile, DateTime? publishedAt, DateTime addedAt, DateTime updatedAt
 });
 
 
-@override $PodcastEpisodeEnclosureCopyWith<$Res> get enclosure;@override $AudioFileCopyWith<$Res> get audioFile;
+@override $PodcastEpisodeEnclosureCopyWith<$Res>? get enclosure;@override $AudioFileCopyWith<$Res> get audioFile;
 
 }
 /// @nodoc
@@ -351,22 +354,22 @@ class __$PodcastEpisodeDefaultCopyWithImpl<$Res>
 
 /// Create a copy of PodcastEpisode
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? libraryItemId = null,Object? id = null,Object? index = null,Object? season = null,Object? episode = null,Object? episodeType = null,Object? title = null,Object? subtitle = null,Object? description = null,Object? enclosure = null,Object? pubDate = null,Object? audioFile = null,Object? publishedAt = null,Object? addedAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? libraryItemId = null,Object? id = null,Object? index = freezed,Object? season = freezed,Object? episode = null,Object? episodeType = freezed,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? enclosure = freezed,Object? pubDate = freezed,Object? audioFile = null,Object? publishedAt = freezed,Object? addedAt = null,Object? updatedAt = null,}) {
   return _then(_PodcastEpisodeDefault(
 libraryItemId: null == libraryItemId ? _self.libraryItemId : libraryItemId // ignore: cast_nullable_to_non_nullable
 as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,index: null == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
-as int,season: null == season ? _self.season : season // ignore: cast_nullable_to_non_nullable
-as String,episode: null == episode ? _self.episode : episode // ignore: cast_nullable_to_non_nullable
-as String,episodeType: null == episodeType ? _self.episodeType : episodeType // ignore: cast_nullable_to_non_nullable
-as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,subtitle: null == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
-as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String,enclosure: null == enclosure ? _self.enclosure : enclosure // ignore: cast_nullable_to_non_nullable
-as PodcastEpisodeEnclosure,pubDate: null == pubDate ? _self.pubDate : pubDate // ignore: cast_nullable_to_non_nullable
-as String,audioFile: null == audioFile ? _self.audioFile : audioFile // ignore: cast_nullable_to_non_nullable
-as AudioFile,publishedAt: null == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,addedAt: null == addedAt ? _self.addedAt : addedAt // ignore: cast_nullable_to_non_nullable
+as String,index: freezed == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
+as int?,season: freezed == season ? _self.season : season // ignore: cast_nullable_to_non_nullable
+as String?,episode: null == episode ? _self.episode : episode // ignore: cast_nullable_to_non_nullable
+as String,episodeType: freezed == episodeType ? _self.episodeType : episodeType // ignore: cast_nullable_to_non_nullable
+as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,enclosure: freezed == enclosure ? _self.enclosure : enclosure // ignore: cast_nullable_to_non_nullable
+as PodcastEpisodeEnclosure?,pubDate: freezed == pubDate ? _self.pubDate : pubDate // ignore: cast_nullable_to_non_nullable
+as String?,audioFile: null == audioFile ? _self.audioFile : audioFile // ignore: cast_nullable_to_non_nullable
+as AudioFile,publishedAt: freezed == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,addedAt: null == addedAt ? _self.addedAt : addedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
@@ -376,9 +379,12 @@ as DateTime,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$PodcastEpisodeEnclosureCopyWith<$Res> get enclosure {
-  
-  return $PodcastEpisodeEnclosureCopyWith<$Res>(_self.enclosure, (value) {
+$PodcastEpisodeEnclosureCopyWith<$Res>? get enclosure {
+    if (_self.enclosure == null) {
+    return null;
+  }
+
+  return $PodcastEpisodeEnclosureCopyWith<$Res>(_self.enclosure!, (value) {
     return _then(_self.copyWith(enclosure: value));
   });
 }/// Create a copy of PodcastEpisode
@@ -397,22 +403,22 @@ $AudioFileCopyWith<$Res> get audioFile {
 
 @jsonConverters
 class PodcastEpisodeExpanded extends PodcastEpisode {
-  const PodcastEpisodeExpanded({required this.libraryItemId, required this.id, required this.index, required this.season, required this.episode, required this.episodeType, required this.title, required this.subtitle, required this.description, required this.enclosure, required this.pubDate, required this.audioFile, required this.publishedAt, required this.addedAt, required this.updatedAt, required this.audioTrack, required this.duration, required this.size, this.podcast,  String? $type}): $type = $type ?? 'expanded',super._();
+  const PodcastEpisodeExpanded({required this.libraryItemId, required this.id, this.index, this.season, required this.episode, this.episodeType, required this.title, this.subtitle, this.description, this.enclosure, this.pubDate, required this.audioFile, this.publishedAt, required this.addedAt, required this.updatedAt, required this.audioTrack, required this.duration, required this.size, this.podcast,  String? $type}): $type = $type ?? 'expanded',super._();
   factory PodcastEpisodeExpanded.fromJson(Map<String, dynamic> json) => _$PodcastEpisodeExpandedFromJson(json);
 
 @override final  String libraryItemId;
 @override final  String id;
-@override final  int index;
-@override final  String season;
+@override final  int? index;
+@override final  String? season;
 @override final  String episode;
-@override final  String episodeType;
+@override final  String? episodeType;
 @override final  String title;
-@override final  String subtitle;
-@override final  String description;
-@override final  PodcastEpisodeEnclosure enclosure;
-@override final  String pubDate;
+@override final  String? subtitle;
+@override final  String? description;
+@override final  PodcastEpisodeEnclosure? enclosure;
+@override final  String? pubDate;
 @override final  AudioFile audioFile;
-@override final  DateTime publishedAt;
+@override final  DateTime? publishedAt;
 @override final  DateTime addedAt;
 @override final  DateTime updatedAt;
  final  AudioTrack audioTrack;
@@ -459,11 +465,11 @@ abstract mixin class $PodcastEpisodeExpandedCopyWith<$Res> implements $PodcastEp
   factory $PodcastEpisodeExpandedCopyWith(PodcastEpisodeExpanded value, $Res Function(PodcastEpisodeExpanded) _then) = _$PodcastEpisodeExpandedCopyWithImpl;
 @override @useResult
 $Res call({
- String libraryItemId, String id, int index, String season, String episode, String episodeType, String title, String subtitle, String description, PodcastEpisodeEnclosure enclosure, String pubDate, AudioFile audioFile, DateTime publishedAt, DateTime addedAt, DateTime updatedAt, AudioTrack audioTrack, Duration duration, int size, Media? podcast
+ String libraryItemId, String id, int? index, String? season, String episode, String? episodeType, String title, String? subtitle, String? description, PodcastEpisodeEnclosure? enclosure, String? pubDate, AudioFile audioFile, DateTime? publishedAt, DateTime addedAt, DateTime updatedAt, AudioTrack audioTrack, Duration duration, int size, Media? podcast
 });
 
 
-@override $PodcastEpisodeEnclosureCopyWith<$Res> get enclosure;@override $AudioFileCopyWith<$Res> get audioFile;$AudioTrackCopyWith<$Res> get audioTrack;$MediaCopyWith<$Res>? get podcast;
+@override $PodcastEpisodeEnclosureCopyWith<$Res>? get enclosure;@override $AudioFileCopyWith<$Res> get audioFile;$AudioTrackCopyWith<$Res> get audioTrack;$MediaCopyWith<$Res>? get podcast;
 
 }
 /// @nodoc
@@ -476,22 +482,22 @@ class _$PodcastEpisodeExpandedCopyWithImpl<$Res>
 
 /// Create a copy of PodcastEpisode
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? libraryItemId = null,Object? id = null,Object? index = null,Object? season = null,Object? episode = null,Object? episodeType = null,Object? title = null,Object? subtitle = null,Object? description = null,Object? enclosure = null,Object? pubDate = null,Object? audioFile = null,Object? publishedAt = null,Object? addedAt = null,Object? updatedAt = null,Object? audioTrack = null,Object? duration = null,Object? size = null,Object? podcast = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? libraryItemId = null,Object? id = null,Object? index = freezed,Object? season = freezed,Object? episode = null,Object? episodeType = freezed,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? enclosure = freezed,Object? pubDate = freezed,Object? audioFile = null,Object? publishedAt = freezed,Object? addedAt = null,Object? updatedAt = null,Object? audioTrack = null,Object? duration = null,Object? size = null,Object? podcast = freezed,}) {
   return _then(PodcastEpisodeExpanded(
 libraryItemId: null == libraryItemId ? _self.libraryItemId : libraryItemId // ignore: cast_nullable_to_non_nullable
 as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,index: null == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
-as int,season: null == season ? _self.season : season // ignore: cast_nullable_to_non_nullable
-as String,episode: null == episode ? _self.episode : episode // ignore: cast_nullable_to_non_nullable
-as String,episodeType: null == episodeType ? _self.episodeType : episodeType // ignore: cast_nullable_to_non_nullable
-as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,subtitle: null == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
-as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String,enclosure: null == enclosure ? _self.enclosure : enclosure // ignore: cast_nullable_to_non_nullable
-as PodcastEpisodeEnclosure,pubDate: null == pubDate ? _self.pubDate : pubDate // ignore: cast_nullable_to_non_nullable
-as String,audioFile: null == audioFile ? _self.audioFile : audioFile // ignore: cast_nullable_to_non_nullable
-as AudioFile,publishedAt: null == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,addedAt: null == addedAt ? _self.addedAt : addedAt // ignore: cast_nullable_to_non_nullable
+as String,index: freezed == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
+as int?,season: freezed == season ? _self.season : season // ignore: cast_nullable_to_non_nullable
+as String?,episode: null == episode ? _self.episode : episode // ignore: cast_nullable_to_non_nullable
+as String,episodeType: freezed == episodeType ? _self.episodeType : episodeType // ignore: cast_nullable_to_non_nullable
+as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,enclosure: freezed == enclosure ? _self.enclosure : enclosure // ignore: cast_nullable_to_non_nullable
+as PodcastEpisodeEnclosure?,pubDate: freezed == pubDate ? _self.pubDate : pubDate // ignore: cast_nullable_to_non_nullable
+as String?,audioFile: null == audioFile ? _self.audioFile : audioFile // ignore: cast_nullable_to_non_nullable
+as AudioFile,publishedAt: freezed == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,addedAt: null == addedAt ? _self.addedAt : addedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,audioTrack: null == audioTrack ? _self.audioTrack : audioTrack // ignore: cast_nullable_to_non_nullable
 as AudioTrack,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
@@ -505,9 +511,12 @@ as Media?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$PodcastEpisodeEnclosureCopyWith<$Res> get enclosure {
-  
-  return $PodcastEpisodeEnclosureCopyWith<$Res>(_self.enclosure, (value) {
+$PodcastEpisodeEnclosureCopyWith<$Res>? get enclosure {
+    if (_self.enclosure == null) {
+    return null;
+  }
+
+  return $PodcastEpisodeEnclosureCopyWith<$Res>(_self.enclosure!, (value) {
     return _then(_self.copyWith(enclosure: value));
   });
 }/// Create a copy of PodcastEpisode
