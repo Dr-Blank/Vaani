@@ -1,0 +1,1062 @@
+{
+  "ServerInfo": {
+    "backendKind": "audiobookshelf",
+    "url": "https://abs.example",
+    "version": "2.26.0",
+    "name": "Home",
+    "authMethods": [
+      "password",
+      "apiKey"
+    ],
+    "capabilities": [
+      "apiKeyLogin",
+      "refreshTokens",
+      "collapseSeries",
+      "batchProgressUpdate",
+      "offlineSessionSync",
+      "hideFromContinueListening",
+      "ebookProgress"
+    ]
+  },
+  "User": {
+    "id": "u_1",
+    "username": "me",
+    "type": "admin",
+    "permissions": {
+      "download": true,
+      "update": true,
+      "delete": true,
+      "upload": true,
+      "accessExplicitContent": true,
+      "accessAllLibraries": false,
+      "accessAllTags": false
+    },
+    "libraryIds": [
+      "lib_1"
+    ]
+  },
+  "Library": {
+    "id": "lib_1",
+    "name": "Books",
+    "mediaKind": "podcast",
+    "icon": "database",
+    "displayOrder": 2,
+    "settings": {
+      "hideSingleBookSeries": true
+    }
+  },
+  "LibraryFilterValues": {
+    "authors": [
+      "a"
+    ],
+    "series": [
+      "s"
+    ],
+    "narrators": [
+      "n"
+    ],
+    "genres": [
+      "g"
+    ],
+    "tags": [
+      "t"
+    ],
+    "languages": [
+      "l"
+    ],
+    "publishers": [
+      "p"
+    ]
+  },
+  "Progress": {
+    "itemId": "li_1",
+    "episodeId": "ep_1",
+    "position": 720000000,
+    "duration": 36000000000,
+    "fraction": 0.02,
+    "isFinished": true,
+    "finishedAt": "2026-12-04T10:30:00.000Z",
+    "lastUpdate": "2026-12-04T10:30:00.000Z",
+    "hideFromContinueListening": true,
+    "ebookLocation": "epubcfi(/6/4)",
+    "ebookProgress": 0.5
+  },
+  "BookDetail": {
+    "book": {
+      "id": "li_1",
+      "libraryId": "lib_1",
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "sortTitle": "Title, The",
+      "authors": [
+        {
+          "id": "au_1",
+          "name": "A"
+        },
+        {
+          "id": null,
+          "name": "No Id"
+        }
+      ],
+      "narrators": [
+        "N"
+      ],
+      "series": [
+        {
+          "id": "se_1",
+          "name": "S",
+          "sequence": "2.5"
+        }
+      ],
+      "cover": {
+        "url": "https://abs.example/api/items/li_1/cover",
+        "widthParam": "width",
+        "formatParam": "format",
+        "headers": {
+          "X-Extra": "1"
+        }
+      },
+      "duration": 36000000000,
+      "addedAt": "2026-12-04T10:30:00.000Z",
+      "updatedAt": "2026-12-04T10:30:00.000Z",
+      "genres": [
+        "Fantasy"
+      ],
+      "tags": [
+        "t"
+      ],
+      "explicit": true,
+      "hasEbook": true,
+      "collapsedSeries": {
+        "id": "se_1",
+        "name": "S",
+        "numBooks": 3
+      },
+      "progress": {
+        "itemId": "li_1",
+        "episodeId": "ep_1",
+        "position": 720000000,
+        "duration": 36000000000,
+        "fraction": 0.02,
+        "isFinished": true,
+        "finishedAt": "2026-12-04T10:30:00.000Z",
+        "lastUpdate": "2026-12-04T10:30:00.000Z",
+        "hideFromContinueListening": true,
+        "ebookLocation": "epubcfi(/6/4)",
+        "ebookProgress": 0.5
+      },
+      "kind": "book"
+    },
+    "description": "<p>d</p>",
+    "publisher": "P",
+    "publishedYear": "2020",
+    "publishedDate": "2026-12-04T10:30:00.000Z",
+    "language": "en",
+    "isbn": "978",
+    "asin": "B0",
+    "abridged": true,
+    "chapters": [
+      {
+        "index": 0,
+        "start": 0,
+        "end": 1800000000,
+        "title": "One"
+      }
+    ],
+    "tracks": [
+      {
+        "index": 1,
+        "startOffset": 0,
+        "duration": 3600000000,
+        "mimeType": "audio/mpeg",
+        "size": 1024,
+        "fileName": "a.mp3"
+      }
+    ],
+    "ebook": {
+      "format": "epub",
+      "size": 10,
+      "fileName": "b.epub"
+    },
+    "files": [
+      {
+        "fileName": "a.mp3",
+        "fileType": "audio",
+        "size": 1
+      }
+    ],
+    "kind": "book"
+  },
+  "PodcastDetail": {
+    "podcast": {
+      "id": "li_2",
+      "libraryId": "lib_2",
+      "title": "Pod",
+      "sortTitle": "Pod",
+      "authors": [
+        {
+          "id": null,
+          "name": "Host"
+        }
+      ],
+      "cover": {
+        "url": "https://abs.example/api/items/li_1/cover",
+        "widthParam": "width",
+        "formatParam": "format",
+        "headers": {
+          "X-Extra": "1"
+        }
+      },
+      "addedAt": "2026-12-04T10:30:00.000Z",
+      "updatedAt": "2026-12-04T10:30:00.000Z",
+      "genres": [
+        "News"
+      ],
+      "tags": [
+        "t"
+      ],
+      "explicit": true,
+      "numEpisodes": 7,
+      "kind": "podcast"
+    },
+    "description": "<p>d</p>",
+    "language": "en",
+    "feedUrl": "https://feed.example/rss",
+    "podcastType": "serial",
+    "autoDownload": true,
+    "episodes": [
+      {
+        "id": "ep_1",
+        "itemId": "li_2",
+        "title": "Ep",
+        "subtitle": "Sub",
+        "season": "1",
+        "episode": "2",
+        "type": "bonus",
+        "publishedAt": "2026-12-04T10:30:00.000Z",
+        "duration": 2400000000,
+        "description": "<p>d</p>",
+        "chapters": [
+          {
+            "index": 0,
+            "start": 0,
+            "end": 1800000000,
+            "title": "One"
+          }
+        ],
+        "track": {
+          "index": 1,
+          "startOffset": 0,
+          "duration": 3600000000,
+          "mimeType": "audio/mpeg",
+          "size": 1024,
+          "fileName": "a.mp3"
+        }
+      }
+    ],
+    "files": [],
+    "kind": "podcast"
+  },
+  "AuthorDetail": {
+    "author": {
+      "id": "au_1",
+      "libraryId": "lib_1",
+      "name": "A",
+      "description": "d",
+      "image": {
+        "url": "https://abs.example/api/items/li_1/cover",
+        "widthParam": "width",
+        "formatParam": "format",
+        "headers": {
+          "X-Extra": "1"
+        }
+      },
+      "numBooks": 2
+    },
+    "books": [
+      {
+        "id": "li_1",
+        "libraryId": "lib_1",
+        "title": "Title",
+        "subtitle": "Subtitle",
+        "sortTitle": "Title, The",
+        "authors": [
+          {
+            "id": "au_1",
+            "name": "A"
+          },
+          {
+            "id": null,
+            "name": "No Id"
+          }
+        ],
+        "narrators": [
+          "N"
+        ],
+        "series": [
+          {
+            "id": "se_1",
+            "name": "S",
+            "sequence": "2.5"
+          }
+        ],
+        "cover": {
+          "url": "https://abs.example/api/items/li_1/cover",
+          "widthParam": "width",
+          "formatParam": "format",
+          "headers": {
+            "X-Extra": "1"
+          }
+        },
+        "duration": 36000000000,
+        "addedAt": "2026-12-04T10:30:00.000Z",
+        "updatedAt": "2026-12-04T10:30:00.000Z",
+        "genres": [
+          "Fantasy"
+        ],
+        "tags": [
+          "t"
+        ],
+        "explicit": true,
+        "hasEbook": true,
+        "collapsedSeries": {
+          "id": "se_1",
+          "name": "S",
+          "numBooks": 3
+        },
+        "progress": {
+          "itemId": "li_1",
+          "episodeId": "ep_1",
+          "position": 720000000,
+          "duration": 36000000000,
+          "fraction": 0.02,
+          "isFinished": true,
+          "finishedAt": "2026-12-04T10:30:00.000Z",
+          "lastUpdate": "2026-12-04T10:30:00.000Z",
+          "hideFromContinueListening": true,
+          "ebookLocation": "epubcfi(/6/4)",
+          "ebookProgress": 0.5
+        },
+        "kind": "book"
+      }
+    ],
+    "series": [
+      {
+        "series": {
+          "id": "se_1",
+          "libraryId": "lib_1",
+          "name": "S",
+          "description": "d",
+          "numBooks": 3,
+          "covers": [
+            {
+              "url": "https://abs.example/api/items/li_1/cover",
+              "widthParam": "width",
+              "formatParam": "format",
+              "headers": {
+                "X-Extra": "1"
+              }
+            }
+          ]
+        },
+        "books": [
+          {
+            "id": "li_1",
+            "libraryId": "lib_1",
+            "title": "Title",
+            "subtitle": "Subtitle",
+            "sortTitle": "Title, The",
+            "authors": [
+              {
+                "id": "au_1",
+                "name": "A"
+              },
+              {
+                "id": null,
+                "name": "No Id"
+              }
+            ],
+            "narrators": [
+              "N"
+            ],
+            "series": [
+              {
+                "id": "se_1",
+                "name": "S",
+                "sequence": "2.5"
+              }
+            ],
+            "cover": {
+              "url": "https://abs.example/api/items/li_1/cover",
+              "widthParam": "width",
+              "formatParam": "format",
+              "headers": {
+                "X-Extra": "1"
+              }
+            },
+            "duration": 36000000000,
+            "addedAt": "2026-12-04T10:30:00.000Z",
+            "updatedAt": "2026-12-04T10:30:00.000Z",
+            "genres": [
+              "Fantasy"
+            ],
+            "tags": [
+              "t"
+            ],
+            "explicit": true,
+            "hasEbook": true,
+            "collapsedSeries": {
+              "id": "se_1",
+              "name": "S",
+              "numBooks": 3
+            },
+            "progress": {
+              "itemId": "li_1",
+              "episodeId": "ep_1",
+              "position": 720000000,
+              "duration": 36000000000,
+              "fraction": 0.02,
+              "isFinished": true,
+              "finishedAt": "2026-12-04T10:30:00.000Z",
+              "lastUpdate": "2026-12-04T10:30:00.000Z",
+              "hideFromContinueListening": true,
+              "ebookLocation": "epubcfi(/6/4)",
+              "ebookProgress": 0.5
+            },
+            "kind": "book"
+          }
+        ]
+      }
+    ]
+  },
+  "Collection": {
+    "id": "c_1",
+    "libraryId": "lib_1",
+    "name": "C",
+    "description": "d",
+    "cover": {
+      "url": "https://abs.example/api/items/li_1/cover",
+      "widthParam": "width",
+      "formatParam": "format",
+      "headers": {
+        "X-Extra": "1"
+      }
+    },
+    "items": [
+      {
+        "id": "li_1",
+        "libraryId": "lib_1",
+        "title": "Title",
+        "subtitle": "Subtitle",
+        "sortTitle": "Title, The",
+        "authors": [
+          {
+            "id": "au_1",
+            "name": "A"
+          },
+          {
+            "id": null,
+            "name": "No Id"
+          }
+        ],
+        "narrators": [
+          "N"
+        ],
+        "series": [
+          {
+            "id": "se_1",
+            "name": "S",
+            "sequence": "2.5"
+          }
+        ],
+        "cover": {
+          "url": "https://abs.example/api/items/li_1/cover",
+          "widthParam": "width",
+          "formatParam": "format",
+          "headers": {
+            "X-Extra": "1"
+          }
+        },
+        "duration": 36000000000,
+        "addedAt": "2026-12-04T10:30:00.000Z",
+        "updatedAt": "2026-12-04T10:30:00.000Z",
+        "genres": [
+          "Fantasy"
+        ],
+        "tags": [
+          "t"
+        ],
+        "explicit": true,
+        "hasEbook": true,
+        "collapsedSeries": {
+          "id": "se_1",
+          "name": "S",
+          "numBooks": 3
+        },
+        "progress": {
+          "itemId": "li_1",
+          "episodeId": "ep_1",
+          "position": 720000000,
+          "duration": 36000000000,
+          "fraction": 0.02,
+          "isFinished": true,
+          "finishedAt": "2026-12-04T10:30:00.000Z",
+          "lastUpdate": "2026-12-04T10:30:00.000Z",
+          "hideFromContinueListening": true,
+          "ebookLocation": "epubcfi(/6/4)",
+          "ebookProgress": 0.5
+        },
+        "kind": "book"
+      },
+      {
+        "id": "li_2",
+        "libraryId": "lib_2",
+        "title": "Pod",
+        "sortTitle": "Pod",
+        "authors": [
+          {
+            "id": null,
+            "name": "Host"
+          }
+        ],
+        "cover": {
+          "url": "https://abs.example/api/items/li_1/cover",
+          "widthParam": "width",
+          "formatParam": "format",
+          "headers": {
+            "X-Extra": "1"
+          }
+        },
+        "addedAt": "2026-12-04T10:30:00.000Z",
+        "updatedAt": "2026-12-04T10:30:00.000Z",
+        "genres": [
+          "News"
+        ],
+        "tags": [
+          "t"
+        ],
+        "explicit": true,
+        "numEpisodes": 7,
+        "kind": "podcast"
+      }
+    ],
+    "updatedAt": "2026-12-04T10:30:00.000Z"
+  },
+  "Playlist": {
+    "id": "p_1",
+    "libraryId": "lib_1",
+    "name": "P",
+    "description": "d",
+    "cover": {
+      "url": "https://abs.example/api/items/li_1/cover",
+      "widthParam": "width",
+      "formatParam": "format",
+      "headers": {
+        "X-Extra": "1"
+      }
+    },
+    "entries": [
+      {
+        "item": {
+          "id": "li_1",
+          "libraryId": "lib_1",
+          "title": "Title",
+          "subtitle": "Subtitle",
+          "sortTitle": "Title, The",
+          "authors": [
+            {
+              "id": "au_1",
+              "name": "A"
+            },
+            {
+              "id": null,
+              "name": "No Id"
+            }
+          ],
+          "narrators": [
+            "N"
+          ],
+          "series": [
+            {
+              "id": "se_1",
+              "name": "S",
+              "sequence": "2.5"
+            }
+          ],
+          "cover": {
+            "url": "https://abs.example/api/items/li_1/cover",
+            "widthParam": "width",
+            "formatParam": "format",
+            "headers": {
+              "X-Extra": "1"
+            }
+          },
+          "duration": 36000000000,
+          "addedAt": "2026-12-04T10:30:00.000Z",
+          "updatedAt": "2026-12-04T10:30:00.000Z",
+          "genres": [
+            "Fantasy"
+          ],
+          "tags": [
+            "t"
+          ],
+          "explicit": true,
+          "hasEbook": true,
+          "collapsedSeries": {
+            "id": "se_1",
+            "name": "S",
+            "numBooks": 3
+          },
+          "progress": {
+            "itemId": "li_1",
+            "episodeId": "ep_1",
+            "position": 720000000,
+            "duration": 36000000000,
+            "fraction": 0.02,
+            "isFinished": true,
+            "finishedAt": "2026-12-04T10:30:00.000Z",
+            "lastUpdate": "2026-12-04T10:30:00.000Z",
+            "hideFromContinueListening": true,
+            "ebookLocation": "epubcfi(/6/4)",
+            "ebookProgress": 0.5
+          },
+          "kind": "book"
+        },
+        "episode": null
+      },
+      {
+        "item": {
+          "id": "li_2",
+          "libraryId": "lib_2",
+          "title": "Pod",
+          "sortTitle": "Pod",
+          "authors": [
+            {
+              "id": null,
+              "name": "Host"
+            }
+          ],
+          "cover": {
+            "url": "https://abs.example/api/items/li_1/cover",
+            "widthParam": "width",
+            "formatParam": "format",
+            "headers": {
+              "X-Extra": "1"
+            }
+          },
+          "addedAt": "2026-12-04T10:30:00.000Z",
+          "updatedAt": "2026-12-04T10:30:00.000Z",
+          "genres": [
+            "News"
+          ],
+          "tags": [
+            "t"
+          ],
+          "explicit": true,
+          "numEpisodes": 7,
+          "kind": "podcast"
+        },
+        "episode": {
+          "id": "ep_1",
+          "itemId": "li_2",
+          "title": "Ep",
+          "subtitle": "Sub",
+          "season": "1",
+          "episode": "2",
+          "type": "bonus",
+          "publishedAt": "2026-12-04T10:30:00.000Z",
+          "duration": 2400000000,
+          "description": "<p>d</p>",
+          "chapters": [
+            {
+              "index": 0,
+              "start": 0,
+              "end": 1800000000,
+              "title": "One"
+            }
+          ],
+          "track": {
+            "index": 1,
+            "startOffset": 0,
+            "duration": 3600000000,
+            "mimeType": "audio/mpeg",
+            "size": 1024,
+            "fileName": "a.mp3"
+          }
+        }
+      }
+    ],
+    "updatedAt": "2026-12-04T10:30:00.000Z"
+  },
+  "Bookmark": {
+    "itemId": "li_1",
+    "time": 90000000,
+    "title": "here",
+    "createdAt": "2026-12-04T10:30:00.000Z"
+  },
+  "Shelf": {
+    "id": "e",
+    "label": "Episodes",
+    "entries": [
+      {
+        "podcast": {
+          "id": "li_2",
+          "libraryId": "lib_2",
+          "title": "Pod",
+          "sortTitle": "Pod",
+          "authors": [
+            {
+              "id": null,
+              "name": "Host"
+            }
+          ],
+          "cover": {
+            "url": "https://abs.example/api/items/li_1/cover",
+            "widthParam": "width",
+            "formatParam": "format",
+            "headers": {
+              "X-Extra": "1"
+            }
+          },
+          "addedAt": "2026-12-04T10:30:00.000Z",
+          "updatedAt": "2026-12-04T10:30:00.000Z",
+          "genres": [
+            "News"
+          ],
+          "tags": [
+            "t"
+          ],
+          "explicit": true,
+          "numEpisodes": 7,
+          "kind": "podcast"
+        },
+        "episode": {
+          "id": "ep_1",
+          "itemId": "li_2",
+          "title": "Ep",
+          "subtitle": "Sub",
+          "season": "1",
+          "episode": "2",
+          "type": "bonus",
+          "publishedAt": "2026-12-04T10:30:00.000Z",
+          "duration": 2400000000,
+          "description": "<p>d</p>",
+          "chapters": [
+            {
+              "index": 0,
+              "start": 0,
+              "end": 1800000000,
+              "title": "One"
+            }
+          ],
+          "track": {
+            "index": 1,
+            "startOffset": 0,
+            "duration": 3600000000,
+            "mimeType": "audio/mpeg",
+            "size": 1024,
+            "fileName": "a.mp3"
+          }
+        }
+      }
+    ],
+    "kind": "episodes"
+  },
+  "SearchResults": {
+    "books": [
+      {
+        "id": "li_1",
+        "libraryId": "lib_1",
+        "title": "Title",
+        "subtitle": "Subtitle",
+        "sortTitle": "Title, The",
+        "authors": [
+          {
+            "id": "au_1",
+            "name": "A"
+          },
+          {
+            "id": null,
+            "name": "No Id"
+          }
+        ],
+        "narrators": [
+          "N"
+        ],
+        "series": [
+          {
+            "id": "se_1",
+            "name": "S",
+            "sequence": "2.5"
+          }
+        ],
+        "cover": {
+          "url": "https://abs.example/api/items/li_1/cover",
+          "widthParam": "width",
+          "formatParam": "format",
+          "headers": {
+            "X-Extra": "1"
+          }
+        },
+        "duration": 36000000000,
+        "addedAt": "2026-12-04T10:30:00.000Z",
+        "updatedAt": "2026-12-04T10:30:00.000Z",
+        "genres": [
+          "Fantasy"
+        ],
+        "tags": [
+          "t"
+        ],
+        "explicit": true,
+        "hasEbook": true,
+        "collapsedSeries": {
+          "id": "se_1",
+          "name": "S",
+          "numBooks": 3
+        },
+        "progress": {
+          "itemId": "li_1",
+          "episodeId": "ep_1",
+          "position": 720000000,
+          "duration": 36000000000,
+          "fraction": 0.02,
+          "isFinished": true,
+          "finishedAt": "2026-12-04T10:30:00.000Z",
+          "lastUpdate": "2026-12-04T10:30:00.000Z",
+          "hideFromContinueListening": true,
+          "ebookLocation": "epubcfi(/6/4)",
+          "ebookProgress": 0.5
+        },
+        "kind": "book"
+      }
+    ],
+    "podcasts": [
+      {
+        "id": "li_2",
+        "libraryId": "lib_2",
+        "title": "Pod",
+        "sortTitle": "Pod",
+        "authors": [
+          {
+            "id": null,
+            "name": "Host"
+          }
+        ],
+        "cover": {
+          "url": "https://abs.example/api/items/li_1/cover",
+          "widthParam": "width",
+          "formatParam": "format",
+          "headers": {
+            "X-Extra": "1"
+          }
+        },
+        "addedAt": "2026-12-04T10:30:00.000Z",
+        "updatedAt": "2026-12-04T10:30:00.000Z",
+        "genres": [
+          "News"
+        ],
+        "tags": [
+          "t"
+        ],
+        "explicit": true,
+        "numEpisodes": 7,
+        "kind": "podcast"
+      }
+    ],
+    "authors": [
+      {
+        "id": "au_1",
+        "libraryId": "lib_1",
+        "name": "A",
+        "description": "d",
+        "image": {
+          "url": "https://abs.example/api/items/li_1/cover",
+          "widthParam": "width",
+          "formatParam": "format",
+          "headers": {
+            "X-Extra": "1"
+          }
+        },
+        "numBooks": 2
+      }
+    ],
+    "series": [
+      {
+        "series": {
+          "id": "se_1",
+          "libraryId": "lib_1",
+          "name": "S",
+          "description": "d",
+          "numBooks": 3,
+          "covers": [
+            {
+              "url": "https://abs.example/api/items/li_1/cover",
+              "widthParam": "width",
+              "formatParam": "format",
+              "headers": {
+                "X-Extra": "1"
+              }
+            }
+          ]
+        },
+        "books": [
+          {
+            "id": "li_1",
+            "libraryId": "lib_1",
+            "title": "Title",
+            "subtitle": "Subtitle",
+            "sortTitle": "Title, The",
+            "authors": [
+              {
+                "id": "au_1",
+                "name": "A"
+              },
+              {
+                "id": null,
+                "name": "No Id"
+              }
+            ],
+            "narrators": [
+              "N"
+            ],
+            "series": [
+              {
+                "id": "se_1",
+                "name": "S",
+                "sequence": "2.5"
+              }
+            ],
+            "cover": {
+              "url": "https://abs.example/api/items/li_1/cover",
+              "widthParam": "width",
+              "formatParam": "format",
+              "headers": {
+                "X-Extra": "1"
+              }
+            },
+            "duration": 36000000000,
+            "addedAt": "2026-12-04T10:30:00.000Z",
+            "updatedAt": "2026-12-04T10:30:00.000Z",
+            "genres": [
+              "Fantasy"
+            ],
+            "tags": [
+              "t"
+            ],
+            "explicit": true,
+            "hasEbook": true,
+            "collapsedSeries": {
+              "id": "se_1",
+              "name": "S",
+              "numBooks": 3
+            },
+            "progress": {
+              "itemId": "li_1",
+              "episodeId": "ep_1",
+              "position": 720000000,
+              "duration": 36000000000,
+              "fraction": 0.02,
+              "isFinished": true,
+              "finishedAt": "2026-12-04T10:30:00.000Z",
+              "lastUpdate": "2026-12-04T10:30:00.000Z",
+              "hideFromContinueListening": true,
+              "ebookLocation": "epubcfi(/6/4)",
+              "ebookProgress": 0.5
+            },
+            "kind": "book"
+          }
+        ]
+      }
+    ],
+    "narrators": [
+      {
+        "name": "N",
+        "numBooks": 4
+      }
+    ],
+    "tags": [
+      "t"
+    ],
+    "genres": [
+      "g"
+    ]
+  },
+  "PlaybackSession": {
+    "id": "play_1",
+    "itemId": "li_1",
+    "episodeId": "ep_1",
+    "tracks": [
+      {
+        "index": 1,
+        "uri": "https://abs.example/public/session/play_1/track/1",
+        "headers": {
+          "X-Extra": "1"
+        },
+        "startOffset": 0,
+        "duration": 3600000000,
+        "mimeType": "audio/mpeg"
+      }
+    ],
+    "chapters": [
+      {
+        "index": 0,
+        "start": 0,
+        "end": 1800000000,
+        "title": "One"
+      }
+    ],
+    "startPosition": 300000000,
+    "playMethod": "directPlay"
+  },
+  "DownloadFile": {
+    "uri": "https://abs.example/api/items/li_1/file/1/download",
+    "headers": {
+      "X-Extra": "1"
+    },
+    "relativePath": "disc 1/a.mp3",
+    "size": 1024
+  },
+  "ListeningStats": {
+    "totalTime": 10800000000,
+    "days": {
+      "2026-12-04": 3600000000
+    },
+    "dayOfWeek": {
+      "4": 3600000000
+    },
+    "items": [
+      {
+        "itemId": "li_1",
+        "title": "Title",
+        "timeListening": 3600000000
+      }
+    ],
+    "recentSessions": [
+      {
+        "id": "s_1",
+        "itemId": "li_1",
+        "episodeId": "ep_1",
+        "displayTitle": "Title",
+        "displayAuthor": "A",
+        "duration": 36000000000,
+        "startPosition": 0,
+        "currentPosition": 1800000000,
+        "timeListening": 1800000000,
+        "startedAt": "2026-12-04T10:30:00.000Z",
+        "updatedAt": "2026-12-04T10:30:00.000Z",
+        "playMethod": "local",
+        "deviceName": "Pixel"
+      }
+    ]
+  },
+  "PlaybackClient": {
+    "clientName": "Vaani",
+    "clientVersion": "0.1.2",
+    "deviceId": "d",
+    "manufacturer": "m",
+    "model": "x",
+    "supportedMimeTypes": [
+      "audio/mpeg"
+    ]
+  }
+}

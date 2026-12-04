@@ -6,5 +6,14 @@ environment:
   sdk: ^3.14.0
 resolution: workspace
 
+dependencies:
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.12.0
+  meta: ^1.15.0
+
 dev_dependencies:
+  build_runner: ^2.4.9
+  freezed: ^4.0.0
+  json_serializable: ^6.11.3
   lints: ^6.0.0
+  test: ^1.29.0
