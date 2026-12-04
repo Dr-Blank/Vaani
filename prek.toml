@@ -58,3 +58,29 @@ pass_filenames = false
 entry = """bash -c 'fvm=$(grep -oP "\\"flutter\\":\\s*\\"\\K[^\\"]+" .fvmrc); \
 pub=$(grep -oP "^\\s+flutter:\\s*\\K\\S+" pubspec.yaml); \
 [ "$fvm" = "$pub" ] || { echo ".fvmrc flutter=$fvm but pubspec.yaml flutter=$pub"; exit 1; }'"""
+
+# Package boundaries, see the backend abstraction plan. Only lib/app wires
+# backends; features and data reach them through vaani_domain.
+[[repos.hooks]]
+id = "no-backend-imports-in-lib"
+name = "lib/ imports backend_* only from lib/app"
+language = "pygrep"
+files = '^lib/.*\.dart$'
+exclude = '^lib/app/'
+entry = '''^\s*(import|export)\s+['"]package:backend_'''
+
+# Only backend_abs talks to shelfsdk.
+[[repos.hooks]]
+id = "no-shelfsdk-outside-backend-abs"
+name = "shelfsdk imported only by backend_abs"
+language = "pygrep"
+files = '^packages/(vaani_domain|backend_memory)/.*\.dart$'
+entry = '''^\s*(import|export)\s+['"]package:shelfsdk/'''
+
+# The domain stays pure Dart and backend-neutral.
+[[repos.hooks]]
+id = "vaani-domain-pure"
+name = "vaani_domain imports no Flutter or backend"
+language = "pygrep"
+files = '^packages/vaani_domain/.*\.dart$'
+entry = '''^\s*(import|export)\s+['"]package:(flutter|backend_|shelfsdk)'''
