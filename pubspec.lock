@@ -937,11 +937,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: feat-notifier-for-percent-dismissed
-      resolved-ref: "480f7933deaf0225ceb3a97162efca53610ba840"
+      ref: master
+      resolved-ref: "72bad321d704e8d11d14681b66e3af30b059dd4c"
       url: "https://github.com/Dr-Blank/miniplayer.git"
     source: git
-    version: "1.0.3"
+    version: "2.0.0"
   nm:
     dependency: transitive
     description:

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:vaani/features/player/view/mini_player_bottom_padding.dart';
 
 class SimpleSettingsPage extends HookConsumerWidget {
   const SimpleSettingsPage({super.key, this.title, this.sections});
@@ -43,7 +42,6 @@ class SimpleSettingsPage extends HookConsumerWidget {
             ),
           // some padding at the bottom
           const SliverPadding(padding: EdgeInsets.only(bottom: 20)),
-          SliverToBoxAdapter(child: MiniPlayerBottomPadding()),
         ],
       ),
     );

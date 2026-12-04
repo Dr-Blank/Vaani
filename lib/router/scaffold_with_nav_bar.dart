@@ -5,9 +5,11 @@ import 'package:vaani/api/library_provider.dart' show currentLibraryProvider;
 import 'package:vaani/features/explore/providers/search_controller.dart';
 import 'package:vaani/features/player/providers/player_form.dart';
 import 'package:vaani/features/player/view/audiobook_player.dart';
+import 'package:vaani/features/player/view/mini_player_bottom_padding.dart';
 import 'package:vaani/features/you/view/widgets/library_switch_chip.dart';
 import 'package:vaani/main.dart';
 import 'package:vaani/router/branch_history.dart';
+import 'package:vaani/shared/widgets/collapsing.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/shared/icons/abs_icons.dart' show AbsIcons;
 
@@ -25,9 +27,6 @@ class ScaffoldWithNavBar extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // playerExpandProgress is used to animate bottom navigation bar to opacity 0 and slide down when player is expanded
-    // final playerProgress =
-    //     useValueListenable(ref.watch(playerExpandProgressProvider));
     final playerProgress = ref.watch(playerHeightProvider);
     final playerMaxHeight = MediaQuery.of(context).size.height;
     var percentExpandedMiniPlayer =
@@ -49,13 +48,22 @@ class ScaffoldWithNavBar extends HookConsumerWidget {
         if (target != null) navigationShell.goBranch(target);
       },
       child: Scaffold(
-        body: Stack(children: [navigationShell, const AudiobookPlayer()]),
-        bottomNavigationBar: Opacity(
-          // Opacity is interpolated from 1 to 0 when player is expanded
-          opacity: 1 - percentExpandedMiniPlayer,
+        body: Stack(
+          children: [
+            MiniPlayerBottomPadding(child: navigationShell),
+            // the expanded player covers the whole screen, so it needs the
+            // system insets that Scaffold strips from its body
+            MediaQuery(
+              data: MediaQuery.of(context),
+              child: const AudiobookPlayer(),
+            ),
+          ],
+        ),
+        bottomNavigationBar: Collapsing(
+          collapsed: percentExpandedMiniPlayer,
           child: NavigationBar(
             elevation: 0.0,
-            height: bottomBarHeight * (1 - percentExpandedMiniPlayer),
+            height: bottomBarHeight.toDouble(),
 
             // TODO: get destinations from the navigationShell
             // Here, the items of BottomNavigationBar are hard coded. In a real

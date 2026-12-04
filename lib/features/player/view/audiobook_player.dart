@@ -92,7 +92,9 @@ class AudiobookPlayer extends HookConsumerWidget {
           colorScheme: imageTheme.value ?? Theme.of(context).colorScheme,
         ),
         child: Miniplayer(
-          valueNotifier: ref.watch(playerExpandProgressProvider),
+          onHeightChanged: ref.read(playerHeightProvider.notifier).setHeight,
+          onTapWhenMinimized: () => audioBookMiniplayerController
+              .animateToHeight(state: PanelState.MAX),
           onDragDown: (percentage) async {
             // preferred volume
             // set volume to 0 when dragging down

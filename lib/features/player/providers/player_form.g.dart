@@ -8,61 +8,15 @@ part of 'player_form.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The current height of the player, written by the miniplayer as it moves.
 
-@ProviderFor(playerExpandProgressNotifier)
-final playerExpandProgressProvider = PlayerExpandProgressNotifierProvider._();
-
-final class PlayerExpandProgressNotifierProvider
-    extends
-        $FunctionalProvider<
-          Raw<ValueNotifier<double>>,
-          Raw<ValueNotifier<double>>,
-          Raw<ValueNotifier<double>>
-        >
-    with $Provider<Raw<ValueNotifier<double>>> {
-  PlayerExpandProgressNotifierProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'playerExpandProgressProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$playerExpandProgressNotifierHash();
-
-  @$internal
-  @override
-  $ProviderElement<Raw<ValueNotifier<double>>> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  Raw<ValueNotifier<double>> create(Ref ref) {
-    return playerExpandProgressNotifier(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(Raw<ValueNotifier<double>> value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<Raw<ValueNotifier<double>>>(value),
-    );
-  }
-}
-
-String _$playerExpandProgressNotifierHash() =>
-    r'1ac7172d90a070f96222286edd1a176be197f378';
-
-@ProviderFor(playerHeight)
+@ProviderFor(PlayerHeight)
 final playerHeightProvider = PlayerHeightProvider._();
 
+/// The current height of the player, written by the miniplayer as it moves.
 final class PlayerHeightProvider
-    extends $FunctionalProvider<double, double, double>
-    with $Provider<double> {
+    extends $NotifierProvider<PlayerHeight, double> {
+  /// The current height of the player, written by the miniplayer as it moves.
   PlayerHeightProvider._()
     : super(
         from: null,
@@ -79,13 +33,7 @@ final class PlayerHeightProvider
 
   @$internal
   @override
-  $ProviderElement<double> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  double create(Ref ref) {
-    return playerHeight(ref);
-  }
+  PlayerHeight create() => PlayerHeight();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(double value) {
@@ -96,7 +44,27 @@ final class PlayerHeightProvider
   }
 }
 
-String _$playerHeightHash() => r'41144a733b5ffd1c872a237ed7c9ea5f450dd0d4';
+String _$playerHeightHash() => r'84e497ddecc79340ad33b3e5c3ba4963d83f36a1';
+
+/// The current height of the player, written by the miniplayer as it moves.
+
+abstract class _$PlayerHeight extends $Notifier<double> {
+  double build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<double, double>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<double, double>,
+              double,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 @ProviderFor(isPlayerActive)
 final isPlayerActiveProvider = IsPlayerActiveProvider._();

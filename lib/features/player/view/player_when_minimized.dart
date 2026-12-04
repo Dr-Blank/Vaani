@@ -7,6 +7,7 @@ import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/features/player/providers/currently_playing_provider.dart';
 import 'package:vaani/features/player/view/audiobook_player.dart';
 import 'package:vaani/router/router.dart';
+import 'package:vaani/shared/widgets/collapsing.dart';
 
 class PlayerWhenMinimized extends HookConsumerWidget {
   const PlayerWhenMinimized({
@@ -109,35 +110,39 @@ class PlayerWhenMinimized extends HookConsumerWidget {
             //     controller.animateToHeight(state: PanelState.MAX);
             //   },
             // ),
-            // rewind button
-            Opacity(
-              opacity: vanishingPercentage,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: IconButton(
-                  tooltip: 'Rewind 30 seconds',
-                  icon: const Icon(
-                    Icons.replay_30,
-                    size: AppElementSizes.iconSizeSmall,
+            // the cover grows to the full width, sliding these off screen
+            Collapsing(
+              collapsed: percentageMiniplayer,
+              axis: Axis.horizontal,
+              child: Row(
+                children: [
+                  // rewind button
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: IconButton(
+                      tooltip: 'Rewind 30 seconds',
+                      icon: const Icon(
+                        Icons.replay_30,
+                        size: AppElementSizes.iconSizeSmall,
+                      ),
+                      onPressed: () {
+                        player.seek(
+                          player.positionInBook > const Duration(seconds: 30)
+                              ? player.positionInBook -
+                                    const Duration(seconds: 30)
+                              : Duration.zero,
+                        );
+                      },
+                    ),
                   ),
-                  onPressed: () {
-                    player.seek(
-                      player.positionInBook > const Duration(seconds: 30)
-                          ? player.positionInBook - const Duration(seconds: 30)
-                          : Duration.zero,
-                    );
-                  },
-                ),
-              ),
-            ),
-            // play/pause button
-            Opacity(
-              opacity: vanishingPercentage,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: AudiobookPlayerPlayPauseButton(
-                  playPauseController: playPauseController,
-                ),
+                  // play/pause button
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: AudiobookPlayerPlayPauseButton(
+                      playPauseController: playPauseController,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

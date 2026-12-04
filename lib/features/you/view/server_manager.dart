@@ -9,8 +9,6 @@ import 'package:vaani/api/server_provider.dart'
     show ServerAlreadyExistsException, audiobookShelfServerProvider;
 import 'package:vaani/features/onboarding/view/user_login.dart'
     show UserLoginWidget;
-import 'package:vaani/features/player/view/mini_player_bottom_padding.dart'
-    show MiniPlayerBottomPadding;
 import 'package:vaani/main.dart' show appLogger;
 import 'package:vaani/router/router.dart' show Routes;
 import 'package:vaani/settings/api_settings_provider.dart'
@@ -119,7 +117,6 @@ class ServerManagerBody extends HookConsumerWidget {
             },
           ),
         ),
-        MiniPlayerBottomPadding(),
       ],
     );
   }

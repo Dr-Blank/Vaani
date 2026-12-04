@@ -6,7 +6,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/api/library_item_provider.dart';
 import 'package:vaani/features/item_viewer/view/library_item_sliver_app_bar.dart';
-import 'package:vaani/features/player/view/mini_player_bottom_padding.dart';
 import 'package:vaani/router/models/library_item_extras.dart';
 import 'package:vaani/shared/widgets/animated_theme_switcher.dart';
 import 'package:vaani/shared/widgets/expandable_description.dart';
@@ -109,8 +108,6 @@ class LibraryItemPage extends HookConsumerWidget {
               SliverToBoxAdapter(child: LibraryItemActions(id: itemId)),
               // a expandable section for book description
               SliverToBoxAdapter(child: LibraryItemDescription(id: itemId)),
-              // a padding at the bottom to make sure the last item is not hidden by mini player
-              const SliverToBoxAdapter(child: MiniPlayerBottomPadding()),
             ],
           ),
         ),

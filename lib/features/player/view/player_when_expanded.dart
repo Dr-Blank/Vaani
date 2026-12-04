@@ -7,6 +7,7 @@ import 'package:vaani/features/player/providers/player_form.dart';
 import 'package:vaani/features/player/view/audiobook_player.dart';
 import 'package:vaani/features/sleep_timer/view/sleep_timer_button.dart';
 import 'package:vaani/shared/extensions/inverse_lerp.dart';
+import 'package:vaani/shared/widgets/fill_then_overflow.dart';
 import 'package:vaani/shared/widgets/not_implemented.dart';
 
 import 'widgets/audiobook_player_seek_button.dart';
@@ -41,205 +42,214 @@ class PlayerWhenExpanded extends HookConsumerWidget {
     final currentChapter = ref.watch(currentPlayingChapterProvider);
     final currentBookMetadata = ref.watch(currentBookMetadataProvider);
 
-    return Column(
-      children: [
-        // sized box for system status bar; not needed as not full screen
-        SizedBox(height: MediaQuery.of(context).padding.top * earlyPercentage),
+    // early in the expansion the cover takes most of the height, pushing the
+    // controls off the bottom
+    return FillThenOverflow(
+      child: Column(
+        children: [
+          // sized box for system status bar; not needed as not full screen
+          SizedBox(
+            height: MediaQuery.of(context).padding.top * earlyPercentage,
+          ),
 
-        // a row with a down arrow to minimize the player, a pill shaped container to drag the player, and a cast button
-        ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: 100 * earlyPercentage),
-          child: Opacity(
+          // a row with a down arrow to minimize the player, a pill shaped container to drag the player, and a cast button
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: 100 * earlyPercentage),
+            child: Opacity(
+              opacity: earlyPercentage,
+              child: Padding(
+                padding: EdgeInsets.only(top: 8.0 * earlyPercentage),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.max,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // the down arrow
+                    IconButton(
+                      iconSize: 30,
+                      icon: const Icon(Icons.keyboard_arrow_down),
+                      tooltip: 'Minimize player',
+                      onPressed: () {
+                        // minimize the player
+                        audioBookMiniplayerController.animateToHeight(
+                          state: PanelState.MIN,
+                        );
+                      },
+                    ),
+
+                    // the cast button
+                    IconButton(
+                      icon: const Icon(Icons.cast),
+                      tooltip: 'Cast',
+                      onPressed: () {
+                        showNotImplementedToast(context);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // the image
+          Padding(
+            padding: EdgeInsets.only(
+              top: AppElementSizes.paddingLarge * earlyPercentage,
+            ),
+            child: Align(
+              alignment: Alignment.center,
+              // add a shadow to the image elevation hovering effect
+              child: Container(
+                decoration: BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: Theme.of(context).colorScheme.primary
+                          .withValues(alpha: 0.1),
+                      blurRadius: 32 * earlyPercentage,
+                      spreadRadius: 8 * earlyPercentage,
+                      // offset: Offset(0, 16 * earlyPercentage),
+                    ),
+                  ],
+                ),
+                child: SizedBox(
+                  height: imageSize,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      AppElementSizes.borderRadiusRegular * earlyPercentage,
+                    ),
+                    child: img,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // the chapter title
+          Opacity(
             opacity: earlyPercentage,
             child: Padding(
-              padding: EdgeInsets.only(top: 8.0 * earlyPercentage),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // the down arrow
-                  IconButton(
-                    iconSize: 30,
-                    icon: const Icon(Icons.keyboard_arrow_down),
-                    tooltip: 'Minimize player',
-                    onPressed: () {
-                      // minimize the player
-                      audioBookMiniplayerController.animateToHeight(
-                        state: PanelState.MIN,
-                      );
-                    },
-                  ),
-
-                  // the cast button
-                  IconButton(
-                    icon: const Icon(Icons.cast),
-                    tooltip: 'Cast',
-                    onPressed: () {
-                      showNotImplementedToast(context);
-                    },
-                  ),
-                ],
+              padding: EdgeInsets.only(
+                top: AppElementSizes.paddingRegular * 4 * earlyPercentage,
+                // horizontal: 16.0,
               ),
+              // child: SizedBox(
+              // same as the image width
+              // width: imageSize,
+              child: currentChapter == null
+                  ? const SizedBox()
+                  : Text(
+                      currentChapter.title,
+                      style: Theme.of(context).textTheme.titleLarge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+              // ),
             ),
           ),
-        ),
 
-        // the image
-        Padding(
-          padding: EdgeInsets.only(
-            top: AppElementSizes.paddingLarge * earlyPercentage,
-          ),
-          child: Align(
-            alignment: Alignment.center,
-            // add a shadow to the image elevation hovering effect
-            child: Container(
-              decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                    color: Theme.of(context).colorScheme.primary
-                        .withValues(alpha: 0.1),
-                    blurRadius: 32 * earlyPercentage,
-                    spreadRadius: 8 * earlyPercentage,
-                    // offset: Offset(0, 16 * earlyPercentage),
-                  ),
-                ],
-              ),
-              child: SizedBox(
-                height: imageSize,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(
-                    AppElementSizes.borderRadiusRegular * earlyPercentage,
-                  ),
-                  child: img,
-                ),
-              ),
-            ),
-          ),
-        ),
-
-        // the chapter title
-        Opacity(
-          opacity: earlyPercentage,
-          child: Padding(
-            padding: EdgeInsets.only(
-              top: AppElementSizes.paddingRegular * 4 * earlyPercentage,
-              // horizontal: 16.0,
-            ),
-            // child: SizedBox(
-            // same as the image width
-            // width: imageSize,
-            child: currentChapter == null
-                ? const SizedBox()
-                : Text(
-                    currentChapter.title,
-                    style: Theme.of(context).textTheme.titleLarge,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-            // ),
-          ),
-        ),
-
-        // the book name and author
-        Opacity(
-          opacity: earlyPercentage,
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: AppElementSizes.paddingRegular * earlyPercentage,
-              // horizontal: 16.0,
-            ),
-            // child: SizedBox(
-            // same as the image width
-            // width: imageSize,
-            child: Text(
-              [
-                currentBookMetadata?.title ?? '',
-                currentBookMetadata?.authorName ?? '',
-              ].join(' - '),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface
-                    .withValues(alpha: 0.7),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            // ),
-          ),
-        ),
-
-        const Spacer(),
-        // the progress bar
-        Opacity(
-          opacity: earlyPercentage,
-          child: SizedBox(
-            width: imageSize,
+          // the book name and author
+          Opacity(
+            opacity: earlyPercentage,
             child: Padding(
               padding: EdgeInsets.only(
-                top: AppElementSizes.paddingRegular * earlyPercentage,
-                left: AppElementSizes.paddingRegular * earlyPercentage,
-                right: AppElementSizes.paddingRegular * earlyPercentage,
+                bottom: AppElementSizes.paddingRegular * earlyPercentage,
+                // horizontal: 16.0,
               ),
-              child: const AudiobookChapterProgressBar(),
-            ),
-          ),
-        ),
-        const Spacer(),
-
-        // the chapter skip buttons, seek 30 seconds back and forward, and play/pause button
-        Opacity(
-          opacity: earlyPercentage,
-          child: SizedBox(
-            width: imageSize,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // previous chapter
-                const AudiobookPlayerSeekChapterButton(isForward: false),
-                // buttonSkipBackwards
-                const AudiobookPlayerSeekButton(isForward: false),
-                AudiobookPlayerPlayPauseButton(
-                  playPauseController: playPauseController,
+              // child: SizedBox(
+              // same as the image width
+              // width: imageSize,
+              child: Text(
+                [
+                  currentBookMetadata?.title ?? '',
+                  currentBookMetadata?.authorName ?? '',
+                ].join(' - '),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.7),
                 ),
-                // buttonSkipForwards
-                const AudiobookPlayerSeekButton(isForward: true),
-                // next chapter
-                const AudiobookPlayerSeekChapterButton(isForward: true),
-              ],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              // ),
             ),
           ),
-        ),
-        const Spacer(),
 
-        // speed control, sleep timer, chapter list, and settings
-        Opacity(
-          opacity: earlyPercentage,
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: AppElementSizes.paddingRegular * 4 * earlyPercentage,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                // speed control
-                const PlayerSpeedAdjustButton(),
-                // sleep timer
-                const SleepTimerButton(),
-                // chapter list
-                const ChapterSelectionButton(),
-                // settings
-                // IconButton(
-                //   icon: const Icon(Icons.more_horiz),
-                //   onPressed: () {
-                //     // show toast
-                //     showNotImplementedToast(context);
-                //   },
-                // ),
-              ],
+          const Spacer(),
+          // the progress bar
+          Opacity(
+            opacity: earlyPercentage,
+            child: SizedBox(
+              width: imageSize,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: AppElementSizes.paddingRegular * earlyPercentage,
+                  left: AppElementSizes.paddingRegular * earlyPercentage,
+                  right: AppElementSizes.paddingRegular * earlyPercentage,
+                ),
+                child: const AudiobookChapterProgressBar(),
+              ),
             ),
           ),
-        ),
-      ],
+          const Spacer(),
+
+          // the chapter skip buttons, seek 30 seconds back and forward, and play/pause button
+          Opacity(
+            opacity: earlyPercentage,
+            child: SizedBox(
+              width: imageSize,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // previous chapter
+                  const AudiobookPlayerSeekChapterButton(isForward: false),
+                  // buttonSkipBackwards
+                  const AudiobookPlayerSeekButton(isForward: false),
+                  AudiobookPlayerPlayPauseButton(
+                    playPauseController: playPauseController,
+                  ),
+                  // buttonSkipForwards
+                  const AudiobookPlayerSeekButton(isForward: true),
+                  // next chapter
+                  const AudiobookPlayerSeekChapterButton(isForward: true),
+                ],
+              ),
+            ),
+          ),
+          const Spacer(),
+
+          // speed control, sleep timer, chapter list, and settings
+          Opacity(
+            opacity: earlyPercentage,
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom:
+                    (AppElementSizes.paddingRegular * 4 +
+                        MediaQuery.paddingOf(context).bottom) *
+                    earlyPercentage,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  // speed control
+                  const PlayerSpeedAdjustButton(),
+                  // sleep timer
+                  const SleepTimerButton(),
+                  // chapter list
+                  const ChapterSelectionButton(),
+                  // settings
+                  // IconButton(
+                  //   icon: const Icon(Icons.more_horiz),
+                  //   onPressed: () {
+                  //     // show toast
+                  //     showNotImplementedToast(context);
+                  //   },
+                  // ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

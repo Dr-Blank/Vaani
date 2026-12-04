@@ -80,7 +80,7 @@ dependencies:
   miniplayer:
     git:
       url: https://github.com/Dr-Blank/miniplayer.git
-      ref: feat-notifier-for-percent-dismissed
+      ref: master
   numberpicker: ^2.1.2
   package_info_plus: ^10.2.2
   path: ^1.9.0
