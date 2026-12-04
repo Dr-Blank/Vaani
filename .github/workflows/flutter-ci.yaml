@@ -72,6 +72,19 @@ jobs:
       - name: Decode android/key.properties
         run: echo "${{ secrets.KEY_PROPERTIES }}" | base64 --decode > android/key.properties
 
+      # Reproducible builds: strip the GNU build-id from jni's libdartjni.so.
+      # IzzyOnDroid's recipe runs the same patch, so remove it only together
+      # with them. See https://github.com/Dr-Blank/Vaani/issues/100
+      # Idempotent (the pub cache is restored between runs) and a no-op if jni
+      # is no longer a dependency.
+      - name: Patch jni to omit build-id
+        run: |
+          for f in "${PUB_CACHE:-$HOME/.pub-cache}"/hosted/*/jni-*/src/CMakeLists.txt; do
+            [ -f "$f" ] || continue
+            grep -q -- '--build-id=none' "$f" || sed -i -e 's/-Wl,/-Wl,--build-id=none,/' "$f"
+          done
+        shell: bash
+
       - name: Build APKs
         run: flutter build apk --release --split-per-abi
 
