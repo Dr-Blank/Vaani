@@ -35,10 +35,34 @@
     },
     {
       "icon": { "id": "rocket", "color": "terminal.ansiGreen" },
-      "label": "Release: cut new version",
+      "label": "Release: Bump Version & Tag",
       "type": "shell",
       "command": "${workspaceFolder}/scripts/release.sh ${input:bumpType}",
-      "detail": "Check main is in sync with origin, bump version via Cider workflow, tag, trigger CI release build",
+      "detail": "Bumps pubspec.yaml, makes a signed chore(release) commit and signed vX.Y.Z tag locally. Nothing is pushed.",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      "icon": { "id": "cloud-upload", "color": "terminal.ansiGreen" },
+      "label": "Release: Push Tags to Origin",
+      "type": "shell",
+      "command": "git push --follow-tags origin main",
+      "detail": "Pushes the release commit and its tag, which triggers the CI release build.",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      "icon": { "id": "github-action", "color": "terminal.ansiYellow" },
+      "label": "Release: Remote via CI Bot",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/release-ci.sh ${input:bumpType}",
+      "detail": "No signing key at hand: Prepare Release workflow bumps and tags as github-actions[bot], then CI builds.",
       "presentation": {
         "reveal": "always",
         "panel": "dedicated"
@@ -50,9 +74,9 @@
     {
       "id": "bumpType",
       "type": "pickString",
-      "description": "Version bump type",
-      "options": ["patch", "minor", "major"],
-      "default": "patch"
+      "description": "Version part to bump, auto picks it from the commits since the last tag",
+      "options": ["auto", "patch", "minor", "major"],
+      "default": "auto"
     }
   ]
 }
