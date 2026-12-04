@@ -1,9 +1,11 @@
 import 'package:background_downloader/background_downloader.dart';
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart' as shelfsdk;
+import 'package:vaani/api/api_provider.dart';
 import 'package:vaani/api/library_item_provider.dart';
 import 'package:vaani/constants/hero_tag_conventions.dart';
 import 'package:vaani/features/downloads/providers/download_manager.dart'
@@ -14,7 +16,7 @@ import 'package:vaani/features/downloads/providers/download_manager.dart'
         isItemDownloadingProvider,
         itemDownloadProgressProvider,
         simpleDownloadManagerProvider;
-import 'package:vaani/features/item_viewer/view/library_item_page.dart';
+import 'package:vaani/features/item_viewer/view/item_cover_image.dart';
 import 'package:vaani/features/per_book_settings/providers/book_settings_provider.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/features/player/providers/player_form.dart';
@@ -35,172 +37,255 @@ class LibraryItemActions extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(libraryItemProvider(id)).value;
     if (item == null) {
-      return const SizedBox.shrink();
+      // same size as the real row, so nothing below it moves when it arrives
+      return _ActionsLayout(
+        playButton: _PlayButtonPlaceholder(id: id),
+        actions: const [
+          IconButton(onPressed: null, icon: Icon(Icons.playlist_add_rounded)),
+          IconButton(onPressed: null, icon: Icon(Icons.share_rounded)),
+          IconButton(onPressed: null, icon: Icon(Icons.download_rounded)),
+          IconButton(onPressed: null, icon: Icon(Icons.more_vert_rounded)),
+        ],
+      );
     }
     final downloadHistory = ref.watch(downloadHistoryProvider(group: item.id));
     final apiSettings = ref.watch(apiSettingsProvider);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          // play/resume button the same width as image
-          LayoutBuilder(
-            builder: (context, constraints) {
-              return SizedBox(
-                width: calculateWidth(context, constraints),
-                // a boxy button with icon and text but little rounded corner
-                child: _LibraryItemPlayButton(item: item),
-              );
-            },
-          ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return SizedBox(
-                  width: constraints.maxWidth * 0.6,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      // read list button
-                      IconButton(
-                        tooltip: 'Add to playlist',
-                        onPressed: () {
-                          showNotImplementedToast(context);
-                        },
-                        icon: const Icon(Icons.playlist_add_rounded),
-                      ),
-                      // share button
-                      IconButton(
-                        tooltip: 'Share item',
-                        onPressed: () {
-                          appLogger.fine('Sharing');
-                          var currentServerUrl =
-                              apiSettings.activeServer!.serverUrl;
-                          if (!currentServerUrl.hasScheme) {
-                            currentServerUrl = Uri.https(
-                              currentServerUrl.toString(),
-                            );
-                          }
-                          handleLaunchUrl(
-                            Uri.parse(
-                              currentServerUrl.toString() +
-                                  (Routes.libraryItem.pathParamName != null
-                                      ? Routes.libraryItem.fullPath.replaceAll(
-                                          ':${Routes.libraryItem.pathParamName!}',
-                                          item.id,
-                                        )
-                                      : Routes.libraryItem.fullPath),
+    return _ActionsLayout(
+      playButton: _LibraryItemPlayButton(item: item),
+      actions: [
+        // read list button
+        IconButton(
+          tooltip: 'Add to playlist',
+          onPressed: () {
+            showNotImplementedToast(context);
+          },
+          icon: const Icon(Icons.playlist_add_rounded),
+        ),
+        // share button
+        IconButton(
+          tooltip: 'Share item',
+          onPressed: () {
+            appLogger.fine('Sharing');
+            var currentServerUrl = apiSettings.activeServer!.serverUrl;
+            if (!currentServerUrl.hasScheme) {
+              currentServerUrl = Uri.https(currentServerUrl.toString());
+            }
+            handleLaunchUrl(
+              Uri.parse(
+                currentServerUrl.toString() +
+                    (Routes.libraryItem.pathParamName != null
+                        ? Routes.libraryItem.fullPath.replaceAll(
+                            ':${Routes.libraryItem.pathParamName!}',
+                            item.id,
+                          )
+                        : Routes.libraryItem.fullPath),
+              ),
+            );
+          },
+          icon: const Icon(Icons.share_rounded),
+        ),
+        // download button
+        LibItemDownloadButton(item: item),
+
+        // more button
+        IconButton(
+          tooltip: 'More options',
+          onPressed: () {
+            // show the bottom sheet with download history
+            showModalBottomSheet(
+              context: context,
+              builder: (context) {
+                return downloadHistory.when(
+                  data: (downloadHistory) {
+                    return Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: ListView.builder(
+                        itemCount: downloadHistory.length,
+                        itemBuilder: (context, index) {
+                          final record = downloadHistory[index];
+                          return ListTile(
+                            title: Text(record.task.filename),
+                            subtitle: Text(
+                              '${record.task.directory}/${record.task.baseDirectory}',
                             ),
-                          );
-                        },
-                        icon: const Icon(Icons.share_rounded),
-                      ),
-                      // download button
-                      LibItemDownloadButton(item: item),
-
-                      // more button
-                      IconButton(
-                        tooltip: 'More options',
-                        onPressed: () {
-                          // show the bottom sheet with download history
-                          showModalBottomSheet(
-                            context: context,
-                            builder: (context) {
-                              return downloadHistory.when(
-                                data: (downloadHistory) {
-                                  return Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: ListView.builder(
-                                      itemCount: downloadHistory.length,
-                                      itemBuilder: (context, index) {
-                                        final record = downloadHistory[index];
-                                        return ListTile(
-                                          title: Text(record.task.filename),
-                                          subtitle: Text(
-                                            '${record.task.directory}/${record.task.baseDirectory}',
-                                          ),
-                                          trailing: const Icon(
-                                            Icons.open_in_new_rounded,
-                                          ),
-                                          onLongPress: () {
-                                            // show the delete dialog
-                                            showDialog(
-                                              context: context,
-                                              builder: (context) {
-                                                return AlertDialog(
-                                                  title: const Text('Delete'),
-                                                  content: Text(
-                                                    'Are you sure you want to delete ${record.task.filename}?',
-                                                  ),
-                                                  actions: [
-                                                    TextButton(
-                                                      onPressed: () {
-                                                        // delete the file
-                                                        FileDownloader()
-                                                            .database
-                                                            .deleteRecordWithId(
-                                                              record
-                                                                  .task
-                                                                  .taskId,
-                                                            );
-                                                        Navigator.pop(context);
-                                                      },
-                                                      child: const Text('Yes'),
-                                                    ),
-                                                    TextButton(
-                                                      onPressed: () {
-                                                        Navigator.pop(context);
-                                                      },
-                                                      child: const Text('No'),
-                                                    ),
-                                                  ],
-                                                );
-                                              },
-                                            );
-                                          },
-                                          onTap: () async {
-                                            // open the file location
-                                            final didOpen =
-                                                await FileDownloader().openFile(
-                                                  task: record.task,
-                                                );
-
-                                            if (!didOpen) {
-                                              appLogger.warning(
-                                                'Failed to open file: ${record.task.filename} at ${record.task.directory}',
-                                              );
-                                              return;
-                                            }
-                                            appLogger.fine(
-                                              'Opened file: ${record.task.filename} at ${record.task.directory}',
-                                            );
-                                          },
-                                        );
-                                      },
+                            trailing: const Icon(Icons.open_in_new_rounded),
+                            onLongPress: () {
+                              // show the delete dialog
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return AlertDialog(
+                                    title: const Text('Delete'),
+                                    content: Text(
+                                      'Are you sure you want to delete ${record.task.filename}?',
                                     ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          // delete the file
+                                          FileDownloader().database
+                                              .deleteRecordWithId(
+                                                record.task.taskId,
+                                              );
+                                          Navigator.pop(context);
+                                        },
+                                        child: const Text('Yes'),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(context);
+                                        },
+                                        child: const Text('No'),
+                                      ),
+                                    ],
                                   );
                                 },
-                                loading: () => const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                                error: (error, stackTrace) =>
-                                    Center(child: Text('Error: $error')),
+                              );
+                            },
+                            onTap: () async {
+                              // open the file location
+                              final didOpen = await FileDownloader().openFile(
+                                task: record.task,
+                              );
+
+                              if (!didOpen) {
+                                appLogger.warning(
+                                  'Failed to open file: ${record.task.filename} at ${record.task.directory}',
+                                );
+                                return;
+                              }
+                              appLogger.fine(
+                                'Opened file: ${record.task.filename} at ${record.task.directory}',
                               );
                             },
                           );
                         },
-                        icon: const Icon(Icons.more_vert_rounded),
                       ),
-                    ],
-                  ),
+                    );
+                  },
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (error, stackTrace) =>
+                      Center(child: Text('Error: $error')),
                 );
               },
+            );
+          },
+          icon: const Icon(Icons.more_vert_rounded),
+        ),
+      ],
+    );
+  }
+}
+
+/// The play button sized like the cover, then the other actions on the right.
+class _ActionsLayout extends StatelessWidget {
+  const _ActionsLayout({required this.playButton, required this.actions});
+
+  final Widget playButton;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+      child: Row(
+        children: [
+          // exactly as wide as the cover above it
+          SizedBox(width: itemCoverWidth(context), child: playButton),
+          const SizedBox(width: 8),
+          Expanded(
+            // on the narrowest phones the icons shrink a little instead of
+            // overflowing
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(mainAxisSize: MainAxisSize.min, children: actions),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Text of the play button, shared by the real one and its placeholder.
+String _playButtonLabel({
+  required bool isCurrentBookSetInPlayer,
+  required bool isPlayingThisBook,
+  required bool isBookCompleted,
+  required bool hasProgress,
+}) {
+  if (isCurrentBookSetInPlayer) {
+    return isPlayingThisBook ? 'Pause' : 'Resume';
+  }
+  // short enough to fit one line in a cover-wide button at normal size
+  if (isBookCompleted) return 'Listen again';
+  if (hasProgress) return 'Continue';
+  return 'Play';
+}
+
+/// The page's main action, in the primary container colour so it stands out
+/// on dark and light themes and follows the cover colours when those are on.
+/// The placeholder uses the same colours while disabled, so the real button
+/// replaces it without a colour change.
+ButtonStyle _playButtonStyle(BuildContext context) {
+  final scheme = Theme.of(context).colorScheme;
+  return FilledButton.styleFrom(
+    backgroundColor: scheme.primaryContainer,
+    foregroundColor: scheme.onPrimaryContainer,
+    disabledBackgroundColor: scheme.primaryContainer,
+    disabledForegroundColor: scheme.onPrimaryContainer,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+  );
+}
+
+/// Disabled play button shown until the item arrives. Label and icon come
+/// from the player and the user's progress, which are usually loaded already,
+/// so the real button replaces it without changing.
+class _PlayButtonPlaceholder extends HookConsumerWidget {
+  const _PlayButtonPlaceholder({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final player = ref.watch(audiobookPlayerProvider);
+    final userMediaProgress = ref
+        .watch(meProvider)
+        .value
+        ?.mediaProgress
+        ?.firstWhereOrNull((p) => p.libraryItemId == id);
+    final isCurrentBookSetInPlayer = player.book?.libraryItemId == id;
+    final isPlayingThisBook = player.playing && isCurrentBookSetInPlayer;
+    final isBookCompleted = userMediaProgress?.isFinished ?? false;
+
+    return FilledButton.icon(
+      onPressed: null,
+      icon: Hero(
+        tag: HeroTagPrefixes.libraryItemPlayButton + id,
+        child: DynamicItemPlayIcon(
+          isCurrentBookSetInPlayer: isCurrentBookSetInPlayer,
+          isPlayingThisBook: isPlayingThisBook,
+          isBookCompleted: isBookCompleted,
+        ),
+      ),
+      // labels fit at normal size; this only shrinks them on the narrowest
+      // screens or with large system text, instead of wrapping
+      label: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          _playButtonLabel(
+            isCurrentBookSetInPlayer: isCurrentBookSetInPlayer,
+            isPlayingThisBook: isPlayingThisBook,
+            isBookCompleted: isBookCompleted,
+            hasProgress: userMediaProgress?.progress != null,
+          ),
+          maxLines: 1,
+        ),
+      ),
+      style: _playButtonStyle(context),
     );
   }
 }
@@ -409,28 +494,7 @@ class _LibraryItemPlayButton extends HookConsumerWidget {
     final userMediaProgress = item.userMediaProgress;
     final isBookCompleted = userMediaProgress?.isFinished ?? false;
 
-    String getPlayDisplayText() {
-      // if book is not set to player
-      if (!isCurrentBookSetInPlayer) {
-        // either play or resume or listen again based on the progress
-        if (isBookCompleted) {
-          return 'Listen Again';
-        }
-        // if some progress is made, then 'continue listening'
-        if (userMediaProgress?.progress != null) {
-          return 'Continue Listening';
-        }
-        return 'Start Listening';
-      } else {
-        // if book is set to player
-        if (isPlayingThisBook) {
-          return 'Pause';
-        }
-        return 'Resume';
-      }
-    }
-
-    return ElevatedButton.icon(
+    return FilledButton.icon(
       onPressed: () => libraryItemPlayButtonOnPressed(
         ref: ref,
         book: book,
@@ -444,10 +508,21 @@ class _LibraryItemPlayButton extends HookConsumerWidget {
           isBookCompleted: isBookCompleted,
         ),
       ),
-      label: Text(getPlayDisplayText()),
-      style: ElevatedButton.styleFrom(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      // labels fit at normal size; this only shrinks them on the narrowest
+      // screens or with large system text, instead of wrapping
+      label: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          _playButtonLabel(
+            isCurrentBookSetInPlayer: isCurrentBookSetInPlayer,
+            isPlayingThisBook: isPlayingThisBook,
+            isBookCompleted: isBookCompleted,
+            hasProgress: userMediaProgress?.progress != null,
+          ),
+          maxLines: 1,
+        ),
       ),
+      style: _playButtonStyle(context),
     );
   }
 }

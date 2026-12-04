@@ -1,11 +1,14 @@
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart' as shelfsdk;
+import 'package:vaani/api/api_provider.dart';
 import 'package:vaani/api/image_provider.dart';
 import 'package:vaani/api/library_item_provider.dart';
 import 'package:vaani/constants/hero_tag_conventions.dart';
+import 'package:vaani/features/item_viewer/cached_book_details.dart';
 import 'package:vaani/features/item_viewer/view/item_cover_image.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/main.dart';
@@ -32,38 +35,45 @@ class LibraryItemHeroSection extends HookConsumerWidget {
     final coverHeroTag =
         HeroTagPrefixes.bookCover + itemId + (extraMap?.heroTagSuffix ?? '');
     return SliverToBoxAdapter(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          // book cover
-          SizedBox(
-            width: itemCoverWidth(context),
-            child: Column(
-              children: [
-                Hero(
-                  tag: coverHeroTag,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: _BookCover(itemId: itemId, heroTag: coverHeroTag),
-                  ),
-                ),
-                // a progress bar
-                Padding(
-                  padding: const EdgeInsets.only(
-                    top: 8.0,
-                    right: 8.0,
-                    left: 8.0,
-                  ),
-                  child: _LibraryItemProgressIndicator(id: itemId),
-                ),
-              ],
-            ),
-          ),
-          // book details
-          _BookDetails(id: itemId, extraMap: extraMap),
-        ],
+      // anything the cached shelf data could not predict grows in smoothly
+      // instead of shoving the rest of the page down in one frame
+      child: AnimatedSize(
+        duration: 250.ms,
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: _heroRow(context, coverHeroTag),
       ),
+    );
+  }
+
+  Widget _heroRow(BuildContext context, String coverHeroTag) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        // book cover
+        SizedBox(
+          width: itemCoverWidth(context),
+          child: Column(
+            children: [
+              Hero(
+                tag: coverHeroTag,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: _BookCover(itemId: itemId, heroTag: coverHeroTag),
+                ),
+              ),
+              // a progress bar
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0, right: 8.0, left: 8.0),
+                child: _LibraryItemProgressIndicator(id: itemId),
+              ),
+            ],
+          ),
+        ),
+        // book details
+        _BookDetails(id: itemId, extraMap: extraMap),
+      ],
     );
   }
 }
@@ -80,34 +90,39 @@ class _BookDetails extends HookConsumerWidget {
 
     final itemBookMetadata =
         itemFromApi.value?.media.metadata.asBookMetadataExpanded;
+    final cached = CachedBookDetails.from(extraMap?.book);
 
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.only(left: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            _BookTitle(extraMap: extraMap, itemBookMetadata: itemBookMetadata),
+            _BookTitle(
+              extraMap: extraMap,
+              itemBookMetadata: itemBookMetadata,
+              cachedSubtitle: cached?.subtitle,
+            ),
             Container(
-              margin: const EdgeInsets.symmetric(vertical: 16),
+              margin: const EdgeInsets.only(top: 12),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   // authors info if available
                   _BookAuthors(
                     itemBookMetadata: itemBookMetadata,
-                    bookDetailsCached: extraMap?.book,
+                    cachedAuthorName: cached?.authorName,
                   ),
                   // narrators info if available
                   _BookNarrators(
                     itemBookMetadata: itemBookMetadata,
-                    bookDetailsCached: extraMap?.book,
+                    cachedNarratorName: cached?.narratorName,
                   ),
                   // series info if available
                   _BookSeries(
                     itemBookMetadata: itemBookMetadata,
-                    bookDetailsCached: extraMap?.book,
+                    cachedSeriesName: cached?.seriesName,
                   ),
                 ],
               ),
@@ -128,8 +143,22 @@ class _LibraryItemProgressIndicator extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final player = ref.watch(audiobookPlayerProvider);
     final libraryItem = ref.watch(libraryItemProvider(id)).value;
+    // the user's progress list is usually loaded already, so the bar can take
+    // its space before the item arrives instead of popping in afterwards
+    final cachedProgress = ref
+        .watch(meProvider)
+        .value
+        ?.mediaProgress
+        ?.firstWhereOrNull((p) => p.libraryItemId == id);
+
     if (libraryItem == null) {
-      return const SizedBox.shrink();
+      if (cachedProgress == null) {
+        return const SizedBox.shrink();
+      }
+      return _ProgressBar(
+        progress: cachedProgress.progress ?? 0,
+        remainingTime: cachedProgress.duration - cachedProgress.currentTime,
+      );
     }
 
     final mediaProgress = libraryItem.userMediaProgress;
@@ -153,6 +182,18 @@ class _LibraryItemProgressIndicator extends HookConsumerWidget {
           mediaProgress!.currentTime);
     }
 
+    return _ProgressBar(progress: progress, remainingTime: remainingTime);
+  }
+}
+
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar({required this.progress, required this.remainingTime});
+
+  final double progress;
+  final Duration remainingTime;
+
+  @override
+  Widget build(BuildContext context) {
     final progressInPercent = progress * 100;
 
     return Tooltip(
@@ -214,8 +255,11 @@ class _HeroSectionSubLabelWithIcon extends HookConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
       child: Row(
+        // icon stays on the first line when the text wraps
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
+            // centres the 16dp icon on the 20dp first line of titleSmall
             margin: const EdgeInsets.only(right: 8, top: 2),
             child: icon is FaIconData
                 ? FaIcon(icon, size: 16, color: color)
@@ -231,11 +275,11 @@ class _HeroSectionSubLabelWithIcon extends HookConsumerWidget {
 class _BookSeries extends StatelessWidget {
   const _BookSeries({
     required this.itemBookMetadata,
-    required this.bookDetailsCached,
+    required this.cachedSeriesName,
   });
 
   final shelfsdk.BookMetadataExpanded? itemBookMetadata;
-  final shelfsdk.BookMinified? bookDetailsCached;
+  final String? cachedSeriesName;
 
   @override
   Widget build(BuildContext context) {
@@ -243,21 +287,17 @@ class _BookSeries extends StatelessWidget {
     String generateSeriesString() {
       final series = (itemBookMetadata)?.series ?? <shelfsdk.SeriesSequence>[];
       if (series.isEmpty) {
-        return (bookDetailsCached?.metadata as shelfsdk.BookMetadataMinified?)
-                ?.seriesName ??
-            '';
+        return cachedSeriesName ?? '';
       }
       return series
-          .map((e) {
-            try {
-              e as shelfsdk.SeriesSequence;
-              final seq = e.sequence != null ? '#${e.sequence} of ' : '';
-              return '$seq${e.name}';
-            } catch (e) {
-              return '';
-            }
-          })
-          .toList()
+          .map(
+            (e) => switch (e) {
+              shelfsdk.SeriesSequence(:final name, :final sequence) =>
+                seriesLabel(name, sequence),
+              _ => '',
+            },
+          )
+          .where((label) => label.isNotEmpty)
           .join(', ');
     }
 
@@ -276,20 +316,18 @@ class _BookSeries extends StatelessWidget {
 class _BookNarrators extends StatelessWidget {
   const _BookNarrators({
     required this.itemBookMetadata,
-    required this.bookDetailsCached,
+    required this.cachedNarratorName,
   });
 
   final shelfsdk.BookMetadataExpanded? itemBookMetadata;
-  final shelfsdk.BookMinified? bookDetailsCached;
+  final String? cachedNarratorName;
 
   @override
   Widget build(BuildContext context) {
     String generateNarratorsString() {
       final narrators = (itemBookMetadata)?.narrators ?? [];
       if (narrators.isEmpty) {
-        return (bookDetailsCached?.metadata as shelfsdk.BookMetadataMinified?)
-                ?.narratorName ??
-            '';
+        return cachedNarratorName ?? '';
       }
       return narrators.join(', ');
     }
@@ -384,15 +422,33 @@ class _BookCover extends HookConsumerWidget {
   }
 }
 
+/// Title size follows the window: 32sp on a phone splits words in the narrow
+/// column beside the cover, while desktop has room for it.
+TextStyle? _titleStyle(BuildContext context) {
+  final textTheme = Theme.of(context).textTheme;
+  final width = MediaQuery.sizeOf(context).width;
+  if (width >= 1000) return textTheme.headlineLarge;
+  if (width >= 600) return textTheme.headlineMedium;
+  return textTheme.headlineSmall;
+}
+
 class _BookTitle extends StatelessWidget {
-  const _BookTitle({required this.extraMap, required this.itemBookMetadata});
+  const _BookTitle({
+    required this.extraMap,
+    required this.itemBookMetadata,
+    required this.cachedSubtitle,
+  });
 
   final LibraryItemExtras? extraMap;
   final shelfsdk.BookMetadataExpanded? itemBookMetadata;
+  final String? cachedSubtitle;
 
   @override
   Widget build(BuildContext context) {
     final themeData = Theme.of(context);
+    final subtitle = itemBookMetadata != null
+        ? itemBookMetadata?.subtitle
+        : cachedSubtitle;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -408,18 +464,23 @@ class _BookTitle extends StatelessWidget {
             // delayBefore: 500.ms,
             // pauseBetween: 150.ms,
             // numberOfReps: 3,
-            style: themeData.textTheme.headlineLarge,
+            style: _titleStyle(context),
             itemBookMetadata?.title ?? extraMap?.book?.metadata.title ?? '',
           ),
         ),
         // subtitle if available
-        itemBookMetadata?.subtitle == null
+        subtitle == null || subtitle.isEmpty
             ? const SizedBox.shrink()
-            : Text(
-                style: themeData.textTheme.titleSmall?.copyWith(
-                  color: themeData.colorScheme.onSurface.withValues(alpha: 0.8),
+            : Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  style: themeData.textTheme.titleMedium?.copyWith(
+                    color: themeData.colorScheme.onSurface.withValues(
+                      alpha: 0.8,
+                    ),
+                  ),
+                  subtitle,
                 ),
-                itemBookMetadata?.subtitle ?? '',
               ),
       ],
     );
@@ -429,11 +490,11 @@ class _BookTitle extends StatelessWidget {
 class _BookAuthors extends StatelessWidget {
   const _BookAuthors({
     required this.itemBookMetadata,
-    required this.bookDetailsCached,
+    required this.cachedAuthorName,
   });
 
   final shelfsdk.BookMetadataExpanded? itemBookMetadata;
-  final shelfsdk.BookMinified? bookDetailsCached;
+  final String? cachedAuthorName;
 
   @override
   Widget build(BuildContext context) {
@@ -441,9 +502,7 @@ class _BookAuthors extends StatelessWidget {
     String generateAuthorsString() {
       final authors = (itemBookMetadata)?.authors ?? [];
       if (authors.isEmpty) {
-        return (bookDetailsCached?.metadata.asBookMetadataMinified)
-                ?.authorName ??
-            '';
+        return cachedAuthorName ?? '';
       }
       return authors.map((e) => e.name).join(', ');
     }

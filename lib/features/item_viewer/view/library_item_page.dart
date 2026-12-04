@@ -1,10 +1,9 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/api/library_item_provider.dart';
+import 'package:vaani/features/item_viewer/cached_book_details.dart';
 import 'package:vaani/features/item_viewer/view/library_item_sliver_app_bar.dart';
 import 'package:vaani/router/models/library_item_extras.dart';
 import 'package:vaani/shared/widgets/animated_theme_switcher.dart';
@@ -25,6 +24,7 @@ class LibraryItemPage extends HookConsumerWidget {
     final additionalItemData = extra is LibraryItemExtras
         ? extra as LibraryItemExtras
         : null;
+    final cached = CachedBookDetails.from(additionalItemData?.book);
     final scrollController = useScrollController();
     final showFab = useState(false);
 
@@ -96,18 +96,26 @@ class LibraryItemPage extends HookConsumerWidget {
                 scrollController: scrollController,
               ),
               SliverPadding(
-                padding: const EdgeInsets.all(8),
+                // same 16dp inset as the sections below
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 sliver: LibraryItemHeroSection(
                   itemId: itemId,
                   extraMap: additionalItemData,
                 ),
               ),
               // a horizontal display with dividers of metadata
-              SliverToBoxAdapter(child: LibraryItemMetadata(id: itemId)),
+              SliverToBoxAdapter(
+                child: LibraryItemMetadata(id: itemId, cached: cached),
+              ),
               // a row of actions like play, download, share, etc
               SliverToBoxAdapter(child: LibraryItemActions(id: itemId)),
               // a expandable section for book description
-              SliverToBoxAdapter(child: LibraryItemDescription(id: itemId)),
+              SliverToBoxAdapter(
+                child: LibraryItemDescription(
+                  id: itemId,
+                  cachedDescription: cached?.description,
+                ),
+              ),
             ],
           ),
         ),
@@ -117,48 +125,73 @@ class LibraryItemPage extends HookConsumerWidget {
 }
 
 class LibraryItemDescription extends HookConsumerWidget {
-  const LibraryItemDescription({super.key, required this.id});
+  const LibraryItemDescription({
+    super.key,
+    required this.id,
+    this.cachedDescription,
+  });
 
   final String id;
+
+  /// Shelf copy of the description, shown until the full item arrives.
+  final String? cachedDescription;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(libraryItemProvider(id)).value;
-    if (item == null) {
-      return const SizedBox();
+    final description = item != null
+        ? item.media.metadata.description ?? 'Sorry, no description found'
+        : cachedDescription;
+    if (description == null) {
+      return const _DescriptionPlaceholder();
     }
-    return ExpandableDescription(
-      title: 'About the Book',
-      content: item.media.metadata.description ?? 'Sorry, no description found',
-    );
+    return ExpandableDescription(title: 'About the Book', content: description);
   }
 }
 
-/// Calculate the width of the book cover based on the screen size
-double calculateWidth(
-  BuildContext context,
-  BoxConstraints constraints, {
+/// Header and three blank lines laid out like [ExpandableDescription], so the
+/// real text lands where the placeholder was.
+class _DescriptionPlaceholder extends StatelessWidget {
+  const _DescriptionPlaceholder();
 
-  /// width ratio of the cover image to the available width
-  double widthRatio = 0.4,
-
-  /// height ratio of the cover image to the available height
-  double maxHeightToUse = 0.25,
-}) {
-  final availHeight = min(
-    constraints.maxHeight,
-    MediaQuery.of(context).size.height,
-  );
-  final availWidth = min(
-    constraints.maxWidth,
-    MediaQuery.of(context).size.width,
-  );
-
-  // make the width widthRatio of the available width
-  var width = availWidth * widthRatio;
-  // but never exceed more than heightRatio of height
-  if (width > availHeight * maxHeightToUse) {
-    width = availHeight * maxHeightToUse;
+  @override
+  Widget build(BuildContext context) {
+    final themeData = Theme.of(context);
+    final textTheme = themeData.textTheme;
+    final lineColor = themeData.colorScheme.onSurface.withValues(alpha: 0.08);
+    Widget line(double widthFactor) => FractionallySizedBox(
+      widthFactor: widthFactor,
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 2),
+        decoration: BoxDecoration(
+          color: lineColor,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(' ', style: textTheme.bodyMedium, maxLines: 1),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(style: textTheme.titleMedium, 'About the Book'),
+                const Icon(Icons.expand_more_rounded),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Column(children: [line(1), line(1), line(0.6)]),
+          ),
+        ],
+      ),
+    );
   }
-
-  return width;
 }
