@@ -1,0 +1,15 @@
+{
+  "id": "7f53ab3f-3fa8-44f2-89a6-6dbbaa8d0e98",
+  "username": "listener",
+  "type": "user",
+  "permissions": {
+    "download": true,
+    "update": false,
+    "delete": false,
+    "upload": false,
+    "accessExplicitContent": true,
+    "accessAllLibraries": true,
+    "accessAllTags": true
+  },
+  "libraryIds": []
+}

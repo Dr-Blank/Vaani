@@ -1,0 +1,33 @@
+{
+  "totalTime": 12000000,
+  "days": {
+    "2026-12-04": 12000000
+  },
+  "dayOfWeek": {
+    "5": 12000000
+  },
+  "items": [
+    {
+      "itemId": "099f763f-112f-4120-9020-eb1c40288022",
+      "title": "First Book",
+      "timeListening": 12000000
+    }
+  ],
+  "recentSessions": [
+    {
+      "id": "71b672af-c837-4ad2-a984-94083cbec7a1",
+      "itemId": "099f763f-112f-4120-9020-eb1c40288022",
+      "episodeId": null,
+      "displayTitle": "First Book",
+      "displayAuthor": "Ada Writer",
+      "duration": 30000000,
+      "startPosition": 12000000,
+      "currentPosition": 12000000,
+      "timeListening": 12000000,
+      "startedAt": "2026-12-04T14:34:25.538Z",
+      "updatedAt": "2026-12-04T14:34:25.589Z",
+      "playMethod": "directPlay",
+      "deviceName": null
+    }
+  ]
+}

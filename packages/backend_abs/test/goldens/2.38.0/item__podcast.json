@@ -1,0 +1,110 @@
+{
+  "podcast": {
+    "id": "f8b27728-5673-4b20-8496-f57905e54cbd",
+    "libraryId": "fe9fdf61-8c1b-45d5-85b8-31ac57cee924",
+    "title": "Quiet Cast",
+    "sortTitle": "Quiet Cast",
+    "authors": [
+      {
+        "id": null,
+        "name": "Quiet Host"
+      }
+    ],
+    "cover": null,
+    "addedAt": "2026-12-04T14:33:08.756Z",
+    "updatedAt": "2026-12-04T14:33:08.756Z",
+    "genres": [],
+    "tags": [],
+    "explicit": false,
+    "numEpisodes": 3,
+    "kind": "podcast"
+  },
+  "description": null,
+  "language": null,
+  "feedUrl": null,
+  "podcastType": null,
+  "autoDownload": false,
+  "episodes": [
+    {
+      "id": "96f6c12b-e544-4a65-9965-abb40a459033",
+      "itemId": "f8b27728-5673-4b20-8496-f57905e54cbd",
+      "title": "Episode 1",
+      "subtitle": null,
+      "season": null,
+      "episode": "1",
+      "type": null,
+      "publishedAt": null,
+      "duration": 15000000,
+      "description": null,
+      "chapters": [],
+      "track": {
+        "index": 1,
+        "startOffset": 0,
+        "duration": 15000000,
+        "mimeType": "audio/mpeg",
+        "size": 60596,
+        "fileName": "Episode 1.mp3"
+      }
+    },
+    {
+      "id": "11303f3e-822e-4716-af75-871fc9112f7e",
+      "itemId": "f8b27728-5673-4b20-8496-f57905e54cbd",
+      "title": "Episode 2",
+      "subtitle": null,
+      "season": null,
+      "episode": "2",
+      "type": null,
+      "publishedAt": null,
+      "duration": 15000000,
+      "description": null,
+      "chapters": [],
+      "track": {
+        "index": 1,
+        "startOffset": 0,
+        "duration": 15000000,
+        "mimeType": "audio/mpeg",
+        "size": 60596,
+        "fileName": "Episode 2.mp3"
+      }
+    },
+    {
+      "id": "dd8bb1d9-75b6-4de6-9751-defdeebba4e7",
+      "itemId": "f8b27728-5673-4b20-8496-f57905e54cbd",
+      "title": "Episode 3",
+      "subtitle": null,
+      "season": null,
+      "episode": "3",
+      "type": null,
+      "publishedAt": null,
+      "duration": 15000000,
+      "description": null,
+      "chapters": [],
+      "track": {
+        "index": 1,
+        "startOffset": 0,
+        "duration": 15000000,
+        "mimeType": "audio/mpeg",
+        "size": 60596,
+        "fileName": "Episode 3.mp3"
+      }
+    }
+  ],
+  "files": [
+    {
+      "fileName": "Episode 1.mp3",
+      "fileType": "audio",
+      "size": 60596
+    },
+    {
+      "fileName": "Episode 2.mp3",
+      "fileType": "audio",
+      "size": 60596
+    },
+    {
+      "fileName": "Episode 3.mp3",
+      "fileType": "audio",
+      "size": 60596
+    }
+  ],
+  "kind": "podcast"
+}

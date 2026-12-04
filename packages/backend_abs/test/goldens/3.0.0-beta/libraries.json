@@ -1,0 +1,22 @@
+[
+  {
+    "id": "80f5a654-b534-4969-8c52-35c0ab17a699",
+    "name": "Books",
+    "mediaKind": "book",
+    "icon": "database",
+    "displayOrder": 1,
+    "settings": {
+      "hideSingleBookSeries": false
+    }
+  },
+  {
+    "id": "4b97692d-5063-46fd-b324-6ddae66748bc",
+    "name": "Podcasts",
+    "mediaKind": "podcast",
+    "icon": "podcast",
+    "displayOrder": 2,
+    "settings": {
+      "hideSingleBookSeries": false
+    }
+  }
+]

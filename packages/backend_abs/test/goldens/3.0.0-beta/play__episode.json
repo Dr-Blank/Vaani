@@ -1,0 +1,18 @@
+{
+  "id": "87db3ec7-6065-4b17-9ec6-0d2029160406",
+  "itemId": "2f37bce1-08fc-4fd1-83e3-cdc6edeb90ec",
+  "episodeId": "f08bf5f9-fc9b-437e-a605-00d42a8e4acc",
+  "tracks": [
+    {
+      "index": 1,
+      "uri": "https://abs.test/public/session/87db3ec7-6065-4b17-9ec6-0d2029160406/track/1",
+      "headers": {},
+      "startOffset": 0,
+      "duration": 15000000,
+      "mimeType": "audio/mpeg"
+    }
+  ],
+  "chapters": [],
+  "startPosition": 5000000,
+  "playMethod": "directPlay"
+}

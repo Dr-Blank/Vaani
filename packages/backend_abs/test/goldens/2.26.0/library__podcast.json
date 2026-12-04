@@ -1,0 +1,21 @@
+{
+  "library": {
+    "id": "583024d1-b492-467b-b42c-9b4bb7e1601d",
+    "name": "Podcasts",
+    "mediaKind": "podcast",
+    "icon": "podcast",
+    "displayOrder": 2,
+    "settings": {
+      "hideSingleBookSeries": false
+    }
+  },
+  "filterValues": {
+    "authors": [],
+    "series": [],
+    "narrators": [],
+    "genres": [],
+    "tags": [],
+    "languages": [],
+    "publishers": []
+  }
+}

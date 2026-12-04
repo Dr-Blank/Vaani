@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:shelfsdk/audiobookshelf_api.dart';
-import 'package:shelfsdk/src/models/schemas/narrator.dart';
 import 'package:test/test.dart';
 
 typedef _Parser = Object? Function(Object? json);

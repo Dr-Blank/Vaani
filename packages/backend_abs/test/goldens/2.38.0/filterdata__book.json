@@ -1,0 +1,23 @@
+{
+  "authors": [
+    "Bo Coauthor",
+    "Ada Writer"
+  ],
+  "series": [
+    "The Test Series"
+  ],
+  "narrators": [
+    "Nora Reader"
+  ],
+  "genres": [
+    "Mystery",
+    "Fantasy"
+  ],
+  "tags": [
+    "fixture"
+  ],
+  "languages": [
+    "en"
+  ],
+  "publishers": []
+}

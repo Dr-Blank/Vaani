@@ -9,6 +9,7 @@ part of '../author.dart';
 _AuthorDefault _$AuthorDefaultFromJson(Map<String, dynamic> json) =>
     _AuthorDefault(
       id: json['id'] as String,
+      libraryId: json['libraryId'] as String?,
       asin: json['asin'] as String?,
       name: json['name'] as String,
       description: json['description'] as String?,
@@ -31,6 +32,7 @@ _AuthorDefault _$AuthorDefaultFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$AuthorDefaultToJson(_AuthorDefault instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'libraryId': instance.libraryId,
       'asin': instance.asin,
       'name': instance.name,
       'description': instance.description,
@@ -45,6 +47,7 @@ Map<String, dynamic> _$AuthorDefaultToJson(_AuthorDefault instance) =>
 AuthorMinified _$AuthorMinifiedFromJson(Map<String, dynamic> json) =>
     AuthorMinified(
       id: json['id'] as String,
+      libraryId: json['libraryId'] as String?,
       name: json['name'] as String,
       $type: json['runtimeType'] as String?,
     );
@@ -52,6 +55,7 @@ AuthorMinified _$AuthorMinifiedFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$AuthorMinifiedToJson(AuthorMinified instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'libraryId': instance.libraryId,
       'name': instance.name,
       'runtimeType': instance.$type,
     };
@@ -59,6 +63,7 @@ Map<String, dynamic> _$AuthorMinifiedToJson(AuthorMinified instance) =>
 AuthorExpanded _$AuthorExpandedFromJson(Map<String, dynamic> json) =>
     AuthorExpanded(
       id: json['id'] as String,
+      libraryId: json['libraryId'] as String?,
       asin: json['asin'] as String?,
       name: json['name'] as String,
       description: json['description'] as String?,
@@ -76,6 +81,7 @@ AuthorExpanded _$AuthorExpandedFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$AuthorExpandedToJson(AuthorExpanded instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'libraryId': instance.libraryId,
       'asin': instance.asin,
       'name': instance.name,
       'description': instance.description,

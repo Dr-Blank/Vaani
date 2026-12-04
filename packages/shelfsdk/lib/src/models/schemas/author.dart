@@ -16,6 +16,7 @@ abstract class Author with _$Author {
   @jsonConverters
   const factory Author({
     required String id,
+    String? libraryId,
     String? asin,
     required String name,
     String? description,
@@ -27,12 +28,16 @@ abstract class Author with _$Author {
   }) = _AuthorDefault;
 
   @jsonConverters
-  const factory Author.minified({required String id, required String name}) =
-      AuthorMinified;
+  const factory Author.minified({
+    required String id,
+    String? libraryId,
+    required String name,
+  }) = AuthorMinified;
 
   @jsonConverters
   const factory Author.expanded({
     required String id,
+    String? libraryId,
     String? asin,
     required String name,
     String? description,

@@ -1,0 +1,66 @@
+{
+  "user": {
+    "id": "a5d8e1fb-3be9-4bd4-8b15-acd2307deb8e",
+    "username": "listener",
+    "type": "user",
+    "permissions": {
+      "download": true,
+      "update": false,
+      "delete": false,
+      "upload": false,
+      "accessExplicitContent": true,
+      "accessAllLibraries": true,
+      "accessAllTags": true
+    },
+    "libraryIds": []
+  },
+  "progress": [
+    {
+      "itemId": "c83471e9-e0cd-4d97-8549-7cae00465087",
+      "episodeId": null,
+      "position": 12000000,
+      "duration": 30000000,
+      "fraction": 0.4,
+      "isFinished": false,
+      "finishedAt": null,
+      "lastUpdate": "2026-12-04T14:31:09.686Z",
+      "hideFromContinueListening": false,
+      "ebookLocation": null,
+      "ebookProgress": null
+    },
+    {
+      "itemId": "589930f9-9dd6-43bb-a900-796251e092c2",
+      "episodeId": null,
+      "position": 0,
+      "duration": 0,
+      "fraction": 1.0,
+      "isFinished": true,
+      "finishedAt": "2026-12-04T14:31:09.726Z",
+      "lastUpdate": "2026-12-04T14:31:09.726Z",
+      "hideFromContinueListening": false,
+      "ebookLocation": null,
+      "ebookProgress": null
+    },
+    {
+      "itemId": "8818fdf8-c8ab-4ec5-ab40-060508736961",
+      "episodeId": "e5b04ac5-36ff-4ce1-a60c-96f66168094e",
+      "position": 5000000,
+      "duration": 15000000,
+      "fraction": 0.33,
+      "isFinished": false,
+      "finishedAt": null,
+      "lastUpdate": "2026-12-04T14:31:09.760Z",
+      "hideFromContinueListening": false,
+      "ebookLocation": null,
+      "ebookProgress": null
+    }
+  ],
+  "bookmarks": [
+    {
+      "itemId": "c83471e9-e0cd-4d97-8549-7cae00465087",
+      "time": 12000000,
+      "title": "Good bit",
+      "createdAt": "2026-12-04T14:31:09.795Z"
+    }
+  ]
+}

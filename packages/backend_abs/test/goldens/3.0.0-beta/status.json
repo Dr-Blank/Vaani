@@ -1,0 +1,19 @@
+{
+  "backendKind": "audiobookshelf",
+  "url": "https://abs.test",
+  "version": "3.0.0-beta",
+  "name": null,
+  "authMethods": [
+    "password",
+    "apiKey"
+  ],
+  "capabilities": [
+    "apiKeyLogin",
+    "refreshTokens",
+    "collapseSeries",
+    "batchProgressUpdate",
+    "offlineSessionSync",
+    "hideFromContinueListening",
+    "ebookProgress"
+  ]
+}

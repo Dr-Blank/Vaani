@@ -1,0 +1,53 @@
+{
+  "id": "a5f5204c-76ed-4b3d-9557-8376e7f01022",
+  "itemId": "799b7e8c-003c-456a-9804-259520a750df",
+  "episodeId": null,
+  "tracks": [
+    {
+      "index": 1,
+      "uri": "https://abs.test/public/session/a5f5204c-76ed-4b3d-9557-8376e7f01022/track/1",
+      "headers": {},
+      "startOffset": 0,
+      "duration": 10000000,
+      "mimeType": "audio/mpeg"
+    },
+    {
+      "index": 2,
+      "uri": "https://abs.test/public/session/a5f5204c-76ed-4b3d-9557-8376e7f01022/track/2",
+      "headers": {},
+      "startOffset": 10000000,
+      "duration": 10000000,
+      "mimeType": "audio/mpeg"
+    },
+    {
+      "index": 3,
+      "uri": "https://abs.test/public/session/a5f5204c-76ed-4b3d-9557-8376e7f01022/track/3",
+      "headers": {},
+      "startOffset": 20000000,
+      "duration": 10000000,
+      "mimeType": "audio/mpeg"
+    }
+  ],
+  "chapters": [
+    {
+      "index": 0,
+      "start": 0,
+      "end": 10000000,
+      "title": "Part 1"
+    },
+    {
+      "index": 1,
+      "start": 10000000,
+      "end": 20000000,
+      "title": "Part 2"
+    },
+    {
+      "index": 2,
+      "start": 20000000,
+      "end": 30000000,
+      "title": "Part 3"
+    }
+  ],
+  "startPosition": 0,
+  "playMethod": "directPlay"
+}

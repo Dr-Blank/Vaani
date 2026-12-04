@@ -1,0 +1,128 @@
+{
+  "book": {
+    "id": "6c42dcd2-90f0-490f-b352-ddf429a43213",
+    "libraryId": "80f5a654-b534-4969-8c52-35c0ab17a699",
+    "title": "Second Book",
+    "subtitle": null,
+    "sortTitle": "Second Book",
+    "authors": [
+      {
+        "id": "8b60a088-7244-4b12-8b2f-04007e8baaf5",
+        "name": "Ada Writer"
+      }
+    ],
+    "narrators": [
+      "Nora Reader"
+    ],
+    "series": [
+      {
+        "id": "5c4184f1-c4c0-4e5a-b1df-901361150087",
+        "name": "The Test Series",
+        "sequence": "2"
+      }
+    ],
+    "cover": null,
+    "duration": 30000000,
+    "addedAt": "2026-12-04T14:34:22.391Z",
+    "updatedAt": "2026-12-04T14:34:22.391Z",
+    "genres": [
+      "Fantasy"
+    ],
+    "tags": [],
+    "explicit": false,
+    "hasEbook": false,
+    "collapsedSeries": null,
+    "progress": {
+      "itemId": "6c42dcd2-90f0-490f-b352-ddf429a43213",
+      "episodeId": null,
+      "position": 0,
+      "duration": 0,
+      "fraction": 1.0,
+      "isFinished": true,
+      "finishedAt": "2026-12-04T14:34:25.139Z",
+      "lastUpdate": "2026-12-04T14:34:25.139Z",
+      "hideFromContinueListening": false,
+      "ebookLocation": null,
+      "ebookProgress": null
+    },
+    "kind": "book"
+  },
+  "description": null,
+  "publisher": null,
+  "publishedYear": null,
+  "publishedDate": null,
+  "language": "en",
+  "isbn": null,
+  "asin": null,
+  "abridged": false,
+  "chapters": [
+    {
+      "index": 0,
+      "start": 0,
+      "end": 10000000,
+      "title": "Part 1"
+    },
+    {
+      "index": 1,
+      "start": 10000000,
+      "end": 20000000,
+      "title": "Part 2"
+    },
+    {
+      "index": 2,
+      "start": 20000000,
+      "end": 30000000,
+      "title": "Part 3"
+    }
+  ],
+  "tracks": [
+    {
+      "index": 1,
+      "startOffset": 0,
+      "duration": 10000000,
+      "mimeType": "audio/mpeg",
+      "size": 40534,
+      "fileName": "Part 01.mp3"
+    },
+    {
+      "index": 2,
+      "startOffset": 10000000,
+      "duration": 10000000,
+      "mimeType": "audio/mpeg",
+      "size": 40534,
+      "fileName": "Part 02.mp3"
+    },
+    {
+      "index": 3,
+      "startOffset": 20000000,
+      "duration": 10000000,
+      "mimeType": "audio/mpeg",
+      "size": 40534,
+      "fileName": "Part 03.mp3"
+    }
+  ],
+  "ebook": null,
+  "files": [
+    {
+      "fileName": "Part 01.mp3",
+      "fileType": "audio",
+      "size": 40534
+    },
+    {
+      "fileName": "Part 02.mp3",
+      "fileType": "audio",
+      "size": 40534
+    },
+    {
+      "fileName": "Part 03.mp3",
+      "fileType": "audio",
+      "size": 40534
+    },
+    {
+      "fileName": "metadata.json",
+      "fileType": "metadata",
+      "size": 148
+    }
+  ],
+  "kind": "book"
+}

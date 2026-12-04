@@ -43,7 +43,7 @@ Author _$AuthorFromJson(
 /// @nodoc
 mixin _$Author {
 
- String get id; String get name;
+ String get id; String? get libraryId; String get name;
 /// Create a copy of Author
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -57,20 +57,20 @@ $AuthorCopyWith<Author> get copyWith => _$AuthorCopyWithImpl<Author>(this as Aut
 @override
 bool operator ==(Object other) {
   final _this = this as Author;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Author&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Author&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.libraryId, _this.libraryId) || other.libraryId == _this.libraryId)&&(identical(other.name, _this.name) || other.name == _this.name));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Author;
-  return Object.hash(runtimeType,_this.id,_this.name);
+  return Object.hash(runtimeType,_this.id,_this.libraryId,_this.name);
 }
 
 @override
 String toString() {
   final _this = this as Author;
-  return 'Author(id: ${_this.id}, name: ${_this.name})';
+  return 'Author(id: ${_this.id}, libraryId: ${_this.libraryId}, name: ${_this.name})';
 }
 
 
@@ -81,7 +81,7 @@ abstract mixin class $AuthorCopyWith<$Res>  {
   factory $AuthorCopyWith(Author value, $Res Function(Author) _then) = _$AuthorCopyWithImpl;
 @useResult
 $Res call({
- String id, String name
+ String id, String? libraryId, String name
 });
 
 
@@ -98,10 +98,11 @@ class _$AuthorCopyWithImpl<$Res>
 
 /// Create a copy of Author
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? libraryId = freezed,Object? name = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,libraryId: freezed == libraryId ? _self.libraryId : libraryId // ignore: cast_nullable_to_non_nullable
+as String?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -193,12 +194,12 @@ return expanded(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  List<LibraryItem>? libraryItems,  List<Series>? series)?  $default,{TResult Function( String id,  String name)?  minified,TResult Function( String id,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  int numBooks)?  expanded,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? libraryId,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  List<LibraryItem>? libraryItems,  List<Series>? series)?  $default,{TResult Function( String id,  String? libraryId,  String name)?  minified,TResult Function( String id,  String? libraryId,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  int numBooks)?  expanded,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthorDefault() when $default != null:
-return $default(_that.id,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.libraryItems,_that.series);case AuthorMinified() when minified != null:
-return minified(_that.id,_that.name);case AuthorExpanded() when expanded != null:
-return expanded(_that.id,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.numBooks);case _:
+return $default(_that.id,_that.libraryId,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.libraryItems,_that.series);case AuthorMinified() when minified != null:
+return minified(_that.id,_that.libraryId,_that.name);case AuthorExpanded() when expanded != null:
+return expanded(_that.id,_that.libraryId,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.numBooks);case _:
   return orElse();
 
 }
@@ -216,12 +217,12 @@ return expanded(_that.id,_that.asin,_that.name,_that.description,_that.imagePath
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  List<LibraryItem>? libraryItems,  List<Series>? series)  $default,{required TResult Function( String id,  String name)  minified,required TResult Function( String id,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  int numBooks)  expanded,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? libraryId,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  List<LibraryItem>? libraryItems,  List<Series>? series)  $default,{required TResult Function( String id,  String? libraryId,  String name)  minified,required TResult Function( String id,  String? libraryId,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  int numBooks)  expanded,}) {final _that = this;
 switch (_that) {
 case _AuthorDefault():
-return $default(_that.id,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.libraryItems,_that.series);case AuthorMinified():
-return minified(_that.id,_that.name);case AuthorExpanded():
-return expanded(_that.id,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.numBooks);case _:
+return $default(_that.id,_that.libraryId,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.libraryItems,_that.series);case AuthorMinified():
+return minified(_that.id,_that.libraryId,_that.name);case AuthorExpanded():
+return expanded(_that.id,_that.libraryId,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.numBooks);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -238,12 +239,12 @@ return expanded(_that.id,_that.asin,_that.name,_that.description,_that.imagePath
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  List<LibraryItem>? libraryItems,  List<Series>? series)?  $default,{TResult? Function( String id,  String name)?  minified,TResult? Function( String id,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  int numBooks)?  expanded,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? libraryId,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  List<LibraryItem>? libraryItems,  List<Series>? series)?  $default,{TResult? Function( String id,  String? libraryId,  String name)?  minified,TResult? Function( String id,  String? libraryId,  String? asin,  String name,  String? description,  String? imagePath,  DateTime addedAt,  DateTime updatedAt,  int numBooks)?  expanded,}) {final _that = this;
 switch (_that) {
 case _AuthorDefault() when $default != null:
-return $default(_that.id,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.libraryItems,_that.series);case AuthorMinified() when minified != null:
-return minified(_that.id,_that.name);case AuthorExpanded() when expanded != null:
-return expanded(_that.id,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.numBooks);case _:
+return $default(_that.id,_that.libraryId,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.libraryItems,_that.series);case AuthorMinified() when minified != null:
+return minified(_that.id,_that.libraryId,_that.name);case AuthorExpanded() when expanded != null:
+return expanded(_that.id,_that.libraryId,_that.asin,_that.name,_that.description,_that.imagePath,_that.addedAt,_that.updatedAt,_that.numBooks);case _:
   return null;
 
 }
@@ -255,10 +256,11 @@ return expanded(_that.id,_that.asin,_that.name,_that.description,_that.imagePath
 
 @jsonConverters
 class _AuthorDefault extends Author {
-  const _AuthorDefault({required this.id, this.asin, required this.name, this.description, this.imagePath, required this.addedAt, required this.updatedAt,  List<LibraryItem>? libraryItems,  List<Series>? series,  String? $type}): _libraryItems = libraryItems,_series = series,$type = $type ?? 'default',super._();
+  const _AuthorDefault({required this.id, this.libraryId, this.asin, required this.name, this.description, this.imagePath, required this.addedAt, required this.updatedAt,  List<LibraryItem>? libraryItems,  List<Series>? series,  String? $type}): _libraryItems = libraryItems,_series = series,$type = $type ?? 'default',super._();
   factory _AuthorDefault.fromJson(Map<String, dynamic> json) => _$AuthorDefaultFromJson(json);
 
 @override final  String id;
+@override final  String? libraryId;
  final  String? asin;
 @override final  String name;
  final  String? description;
@@ -301,18 +303,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthorDefault&&(identical(other.id, id) || other.id == id)&&(identical(other.asin, asin) || other.asin == asin)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.imagePath, imagePath) || other.imagePath == imagePath)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.libraryItems, _libraryItems)&&const DeepCollectionEquality().equals(other.series, _series));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthorDefault&&(identical(other.id, id) || other.id == id)&&(identical(other.libraryId, libraryId) || other.libraryId == libraryId)&&(identical(other.asin, asin) || other.asin == asin)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.imagePath, imagePath) || other.imagePath == imagePath)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.libraryItems, _libraryItems)&&const DeepCollectionEquality().equals(other.series, _series));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,asin,name,description,imagePath,addedAt,updatedAt,const DeepCollectionEquality().hash(_libraryItems),const DeepCollectionEquality().hash(_series));
+    return Object.hash(runtimeType,id,libraryId,asin,name,description,imagePath,addedAt,updatedAt,const DeepCollectionEquality().hash(_libraryItems),const DeepCollectionEquality().hash(_series));
 }
 
 @override
 String toString() {
-    return 'Author(id: $id, asin: $asin, name: $name, description: $description, imagePath: $imagePath, addedAt: $addedAt, updatedAt: $updatedAt, libraryItems: $libraryItems, series: $series)';
+    return 'Author(id: $id, libraryId: $libraryId, asin: $asin, name: $name, description: $description, imagePath: $imagePath, addedAt: $addedAt, updatedAt: $updatedAt, libraryItems: $libraryItems, series: $series)';
 }
 
 
@@ -323,7 +325,7 @@ abstract mixin class _$AuthorDefaultCopyWith<$Res> implements $AuthorCopyWith<$R
   factory _$AuthorDefaultCopyWith(_AuthorDefault value, $Res Function(_AuthorDefault) _then) = __$AuthorDefaultCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String? asin, String name, String? description, String? imagePath, DateTime addedAt, DateTime updatedAt, List<LibraryItem>? libraryItems, List<Series>? series
+ String id, String? libraryId, String? asin, String name, String? description, String? imagePath, DateTime addedAt, DateTime updatedAt, List<LibraryItem>? libraryItems, List<Series>? series
 });
 
 
@@ -340,10 +342,11 @@ class __$AuthorDefaultCopyWithImpl<$Res>
 
 /// Create a copy of Author
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? asin = freezed,Object? name = null,Object? description = freezed,Object? imagePath = freezed,Object? addedAt = null,Object? updatedAt = null,Object? libraryItems = freezed,Object? series = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? libraryId = freezed,Object? asin = freezed,Object? name = null,Object? description = freezed,Object? imagePath = freezed,Object? addedAt = null,Object? updatedAt = null,Object? libraryItems = freezed,Object? series = freezed,}) {
   return _then(_AuthorDefault(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,asin: freezed == asin ? _self.asin : asin // ignore: cast_nullable_to_non_nullable
+as String,libraryId: freezed == libraryId ? _self.libraryId : libraryId // ignore: cast_nullable_to_non_nullable
+as String?,asin: freezed == asin ? _self.asin : asin // ignore: cast_nullable_to_non_nullable
 as String?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,imagePath: freezed == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable
@@ -362,10 +365,11 @@ as List<Series>?,
 
 @jsonConverters
 class AuthorMinified extends Author {
-  const AuthorMinified({required this.id, required this.name,  String? $type}): $type = $type ?? 'minified',super._();
+  const AuthorMinified({required this.id, this.libraryId, required this.name,  String? $type}): $type = $type ?? 'minified',super._();
   factory AuthorMinified.fromJson(Map<String, dynamic> json) => _$AuthorMinifiedFromJson(json);
 
 @override final  String id;
+@override final  String? libraryId;
 @override final  String name;
 
 @JsonKey(name: 'runtimeType')
@@ -385,18 +389,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthorMinified&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthorMinified&&(identical(other.id, id) || other.id == id)&&(identical(other.libraryId, libraryId) || other.libraryId == libraryId)&&(identical(other.name, name) || other.name == name));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name);
+    return Object.hash(runtimeType,id,libraryId,name);
 }
 
 @override
 String toString() {
-    return 'Author.minified(id: $id, name: $name)';
+    return 'Author.minified(id: $id, libraryId: $libraryId, name: $name)';
 }
 
 
@@ -407,7 +411,7 @@ abstract mixin class $AuthorMinifiedCopyWith<$Res> implements $AuthorCopyWith<$R
   factory $AuthorMinifiedCopyWith(AuthorMinified value, $Res Function(AuthorMinified) _then) = _$AuthorMinifiedCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name
+ String id, String? libraryId, String name
 });
 
 
@@ -424,10 +428,11 @@ class _$AuthorMinifiedCopyWithImpl<$Res>
 
 /// Create a copy of Author
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? libraryId = freezed,Object? name = null,}) {
   return _then(AuthorMinified(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,libraryId: freezed == libraryId ? _self.libraryId : libraryId // ignore: cast_nullable_to_non_nullable
+as String?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -439,10 +444,11 @@ as String,
 
 @jsonConverters
 class AuthorExpanded extends Author {
-  const AuthorExpanded({required this.id, this.asin, required this.name, this.description, this.imagePath, required this.addedAt, required this.updatedAt, required this.numBooks,  String? $type}): $type = $type ?? 'expanded',super._();
+  const AuthorExpanded({required this.id, this.libraryId, this.asin, required this.name, this.description, this.imagePath, required this.addedAt, required this.updatedAt, required this.numBooks,  String? $type}): $type = $type ?? 'expanded',super._();
   factory AuthorExpanded.fromJson(Map<String, dynamic> json) => _$AuthorExpandedFromJson(json);
 
 @override final  String id;
+@override final  String? libraryId;
  final  String? asin;
 @override final  String name;
  final  String? description;
@@ -468,18 +474,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthorExpanded&&(identical(other.id, id) || other.id == id)&&(identical(other.asin, asin) || other.asin == asin)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.imagePath, imagePath) || other.imagePath == imagePath)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.numBooks, numBooks) || other.numBooks == numBooks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthorExpanded&&(identical(other.id, id) || other.id == id)&&(identical(other.libraryId, libraryId) || other.libraryId == libraryId)&&(identical(other.asin, asin) || other.asin == asin)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.imagePath, imagePath) || other.imagePath == imagePath)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.numBooks, numBooks) || other.numBooks == numBooks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,asin,name,description,imagePath,addedAt,updatedAt,numBooks);
+    return Object.hash(runtimeType,id,libraryId,asin,name,description,imagePath,addedAt,updatedAt,numBooks);
 }
 
 @override
 String toString() {
-    return 'Author.expanded(id: $id, asin: $asin, name: $name, description: $description, imagePath: $imagePath, addedAt: $addedAt, updatedAt: $updatedAt, numBooks: $numBooks)';
+    return 'Author.expanded(id: $id, libraryId: $libraryId, asin: $asin, name: $name, description: $description, imagePath: $imagePath, addedAt: $addedAt, updatedAt: $updatedAt, numBooks: $numBooks)';
 }
 
 
@@ -490,7 +496,7 @@ abstract mixin class $AuthorExpandedCopyWith<$Res> implements $AuthorCopyWith<$R
   factory $AuthorExpandedCopyWith(AuthorExpanded value, $Res Function(AuthorExpanded) _then) = _$AuthorExpandedCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String? asin, String name, String? description, String? imagePath, DateTime addedAt, DateTime updatedAt, int numBooks
+ String id, String? libraryId, String? asin, String name, String? description, String? imagePath, DateTime addedAt, DateTime updatedAt, int numBooks
 });
 
 
@@ -507,10 +513,11 @@ class _$AuthorExpandedCopyWithImpl<$Res>
 
 /// Create a copy of Author
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? asin = freezed,Object? name = null,Object? description = freezed,Object? imagePath = freezed,Object? addedAt = null,Object? updatedAt = null,Object? numBooks = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? libraryId = freezed,Object? asin = freezed,Object? name = null,Object? description = freezed,Object? imagePath = freezed,Object? addedAt = null,Object? updatedAt = null,Object? numBooks = null,}) {
   return _then(AuthorExpanded(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,asin: freezed == asin ? _self.asin : asin // ignore: cast_nullable_to_non_nullable
+as String,libraryId: freezed == libraryId ? _self.libraryId : libraryId // ignore: cast_nullable_to_non_nullable
+as String?,asin: freezed == asin ? _self.asin : asin // ignore: cast_nullable_to_non_nullable
 as String?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,imagePath: freezed == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable

@@ -1,0 +1,104 @@
+{
+  "book": {
+    "id": "19fbcbc0-36d3-41b0-84bc-54e5c409fd3f",
+    "libraryId": "c09e7988-7b30-416a-9694-390d9a30e18a",
+    "title": "First Book",
+    "subtitle": "A Test",
+    "sortTitle": "First Book",
+    "authors": [
+      {
+        "id": "061ab35b-16dd-4778-8863-bd782e52f21d",
+        "name": "Ada Writer"
+      }
+    ],
+    "narrators": [
+      "Nora Reader"
+    ],
+    "series": [
+      {
+        "id": "2efe560d-0f33-45f3-98de-9b67c659105a",
+        "name": "The Test Series",
+        "sequence": "1"
+      }
+    ],
+    "cover": null,
+    "duration": 30000000,
+    "addedAt": "2026-12-04T14:33:07.791Z",
+    "updatedAt": "2026-12-04T14:33:07.791Z",
+    "genres": [
+      "Fantasy"
+    ],
+    "tags": [
+      "fixture"
+    ],
+    "explicit": false,
+    "hasEbook": false,
+    "collapsedSeries": null,
+    "progress": {
+      "itemId": "19fbcbc0-36d3-41b0-84bc-54e5c409fd3f",
+      "episodeId": null,
+      "position": 12000000,
+      "duration": 30000000,
+      "fraction": 0.4,
+      "isFinished": false,
+      "finishedAt": null,
+      "lastUpdate": "2026-12-04T14:33:10.343Z",
+      "hideFromContinueListening": false,
+      "ebookLocation": null,
+      "ebookProgress": null
+    },
+    "kind": "book"
+  },
+  "description": "<p>Thirty seconds of quiet.</p>",
+  "publisher": "Silence Press",
+  "publishedYear": "2020",
+  "publishedDate": null,
+  "language": "en",
+  "isbn": "9780000000001",
+  "asin": "B000000001",
+  "abridged": false,
+  "chapters": [
+    {
+      "index": 0,
+      "start": 0,
+      "end": 10000000,
+      "title": "Opening"
+    },
+    {
+      "index": 1,
+      "start": 10000000,
+      "end": 20000000,
+      "title": "Middle"
+    },
+    {
+      "index": 2,
+      "start": 20000000,
+      "end": 30000000,
+      "title": "Ending"
+    }
+  ],
+  "tracks": [
+    {
+      "index": 1,
+      "startOffset": 0,
+      "duration": 30000000,
+      "mimeType": "audio/mp4",
+      "size": 6939,
+      "fileName": "First Book.m4b"
+    }
+  ],
+  "ebook": null,
+  "files": [
+    {
+      "fileName": "First Book.m4b",
+      "fileType": "audio",
+      "size": 6939
+    },
+    {
+      "fileName": "metadata.json",
+      "fileType": "metadata",
+      "size": 351
+    }
+  ],
+  "kind": "book"
+}
