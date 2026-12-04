@@ -29,8 +29,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          submodules: recursive
 
       - name: Setup Flutter Environment
         uses: ./.github/actions/flutter-setup # Path to the composite action directory
@@ -46,6 +44,18 @@ jobs:
       - name: Run tests
         run: flutter test
 
+      # Packages without a test/ folder have nothing to run yet.
+      - name: Run package tests
+        run: |
+          for pkg in packages/*/; do
+            [ -d "${pkg}test" ] || continue
+            echo "::group::${pkg}"
+            (cd "$pkg" && dart test) || status=1
+            echo "::endgroup::"
+          done
+          exit ${status:-0}
+        shell: bash
+
   build_android:
     name: Build Android APKs
     needs: test
@@ -53,8 +63,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          submodules: recursive
       - name: Setup Flutter Environment
         uses: ./.github/actions/flutter-setup # Path to the composite action directory
         with:
@@ -112,8 +120,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          submodules: recursive
       - name: Setup Flutter Environment
         uses: ./.github/actions/flutter-setup # Path to the composite action directory
 
