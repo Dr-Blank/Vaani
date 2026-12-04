@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart' show Library;
@@ -17,18 +18,18 @@ class LibrarySwitchChip extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final apiSettings = ref.watch(apiSettingsProvider);
+    final activeLibraryId = ref.watch(
+      apiSettingsProvider.select((s) => s.activeLibraryId),
+    );
+    // The saved library may belong to another server after switching accounts.
+    final activeLibrary =
+        libraries.firstWhereOrNull((lib) => lib.id == activeLibraryId) ??
+        libraries.firstOrNull;
 
     return ActionChip(
       avatar: Icon(
-        AbsIcons.getIconByName(
-          apiSettings.activeLibraryId != null
-              ? libraries
-                    .firstWhere((lib) => lib.id == apiSettings.activeLibraryId)
-                    .icon
-              : libraries.first.icon,
-        ),
-      ), // Replace with your icon
+        AbsIcons.getIconByName(activeLibrary?.icon) ?? Icons.library_books,
+      ),
       label: const Text('Change Library'),
       // Enable only if libraries are loaded and not empty
       onPressed: libraries.isNotEmpty

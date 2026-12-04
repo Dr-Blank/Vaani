@@ -48,7 +48,12 @@ class Libraries extends _$Libraries {
   @override
   FutureOr<List<Library>> build() async {
     final api = ref.watch(authenticatedApiProvider);
-    final libraries = await api.libraries.getAll();
+    final libraries = await api.libraries.getAll(
+      onLibraryError: (json, error) => _logger.warning(
+        'Skipping library ${json['id']} (${json['name']}): failed to parse',
+        error,
+      ),
+    );
     if (libraries == null) {
       _logger.warning('Failed to fetch libraries');
       return [];
