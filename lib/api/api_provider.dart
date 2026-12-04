@@ -142,8 +142,9 @@ class PersonalizedView extends _$PersonalizedView {
 
     // ! exaggerated delay
     // await Future.delayed(const Duration(seconds: 2));
-    final res = await api.libraries.getPersonalized(
-      libraryId: apiSettings.activeLibraryId!,
+    final res = await fetchPersonalizedShelves(
+      api,
+      apiSettings.activeLibraryId!,
     );
     // debugPrint('personalizedView: ${res!.map((e) => e).toSet()}');
     // save to cache
@@ -168,6 +169,20 @@ class PersonalizedView extends _$PersonalizedView {
     // TODO: find a better way to clear the cache for only personalized view key
     return apiResponseCacheManager.emptyCache();
   }
+}
+
+/// Home shelves; a shelf or entry that fails to parse is logged and dropped.
+Future<List<Shelf>?> fetchPersonalizedShelves(
+  AudiobookshelfApi api,
+  String libraryId,
+) {
+  return api.libraries.getPersonalized(
+    libraryId: libraryId,
+    onItemError: (json, error) => _logger.warning(
+      'Skipping shelf entry ${json['id']}: failed to parse',
+      error,
+    ),
+  );
 }
 
 /// fetch continue listening audiobooks
