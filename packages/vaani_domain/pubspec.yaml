@@ -1,0 +1,10 @@
+name: vaani_domain
+description: Backend-neutral domain models and the MediaBackend port for Vaani.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+resolution: workspace
+
+dev_dependencies:
+  lints: ^6.0.0

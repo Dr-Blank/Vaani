@@ -19,8 +19,8 @@ hooks = [
     { id = "check-added-large-files", args = ["--maxkb=1024"] },
     { id = "check-case-conflict" },
     { id = "check-yaml" },
-    { id = "check-json", exclude = '^\.vscode/' },
-    { id = "check-jsonc", files = '^\.vscode/.*\.json$', types = ["json"], args = ["--allow-trailing-commas"] },
+    { id = "check-json", exclude = '(^|/)\.vscode/' },
+    { id = "check-jsonc", files = '(^|/)\.vscode/.*\.json$', types = ["json"], args = ["--allow-trailing-commas"] },
     { id = "check-toml" },
     { id = "detect-private-key" },
 ]
@@ -44,10 +44,9 @@ name = "flutter analyze"
 language = "system"
 types = ["dart"]
 pass_filenames = false
-# shelfsdk is a submodule with its own repo and checks.
 entry = """bash -c 'if command -v fvm >/dev/null 2>&1; \
-then exec fvm flutter analyze lib test; \
-else exec flutter analyze lib test; fi'"""
+then exec fvm flutter analyze lib test packages; \
+else exec flutter analyze lib test packages; fi'"""
 
 # CI reads the Flutter version from pubspec.yaml, fvm from .fvmrc: keep them equal.
 [[repos.hooks]]

@@ -1,0 +1,16 @@
+name: backend_abs
+description: Audiobookshelf implementation of the Vaani MediaBackend port.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+resolution: workspace
+
+dependencies:
+  shelfsdk:
+    path: ../shelfsdk
+  vaani_domain:
+    path: ../vaani_domain
+
+dev_dependencies:
+  lints: ^6.0.0

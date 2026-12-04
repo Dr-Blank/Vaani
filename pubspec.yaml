@@ -22,6 +22,9 @@ environment:
   sdk: ">=3.14.0 <4.0.0"
   flutter: 3.50.1
 
+workspace:
+  - packages/*
+
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
 # consider running `flutter pub upgrade --major-versions`. Alternatively,
@@ -91,7 +94,7 @@ dependencies:
   sensors_plus: ^7.1.1
   share_plus: ^13.3.1
   shelfsdk:
-    path: ./shelfsdk
+    path: packages/shelfsdk
   shimmer: ^3.0.0
   url_launcher: ^6.2.6
   vibration: ^3.1.3

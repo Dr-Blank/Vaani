@@ -26,7 +26,7 @@
       "name": "debug debug.dart",
       "request": "launch",
       "type": "dart",
-      "program": "${workspaceFolder}/shelfsdk/playground/debug.dart"
+      "program": "${workspaceFolder}/packages/shelfsdk/playground/debug.dart"
     }
   ]
 }

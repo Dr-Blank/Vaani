@@ -1,0 +1,14 @@
+name: backend_memory
+description: In-memory MediaBackend seeded from JSON, for tests and demo mode.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+resolution: workspace
+
+dependencies:
+  vaani_domain:
+    path: ../vaani_domain
+
+dev_dependencies:
+  lints: ^6.0.0
