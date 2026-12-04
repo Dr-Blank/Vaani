@@ -1,0 +1,114 @@
+{
+  "podcast": [
+    {
+      "libraryItem": {
+        "id": "f8b27728-5673-4b20-8496-f57905e54cbd",
+        "ino": "1088567",
+        "oldLibraryItemId": null,
+        "libraryId": "fe9fdf61-8c1b-45d5-85b8-31ac57cee924",
+        "folderId": "83a03497-47a3-45c6-8956-2e26183bfbd5",
+        "path": "/podcasts/Quiet Cast",
+        "relPath": "Quiet Cast",
+        "isFile": false,
+        "mtimeMs": 1796394785003,
+        "ctimeMs": 1796394785003,
+        "birthtimeMs": 1796394784839,
+        "addedAt": 1796394788756,
+        "updatedAt": 1796394788756,
+        "isMissing": false,
+        "isInvalid": false,
+        "mediaType": "podcast",
+        "media": {
+          "id": "63550d75-7390-4609-ab8e-a1965188e18c",
+          "metadata": {
+            "title": "Quiet Cast",
+            "author": "Quiet Host",
+            "description": null,
+            "releaseDate": null,
+            "genres": [],
+            "feedUrl": null,
+            "imageUrl": null,
+            "itunesPageUrl": null,
+            "itunesId": null,
+            "itunesArtistId": null,
+            "explicit": false,
+            "language": null,
+            "type": "episodic",
+            "titleIgnorePrefix": "Quiet Cast"
+          },
+          "coverPath": null,
+          "tags": [],
+          "numEpisodes": 0,
+          "autoDownloadEpisodes": false,
+          "autoDownloadSchedule": "0 * * * *",
+          "lastEpisodeCheck": null,
+          "maxEpisodesToKeep": 0,
+          "maxNewEpisodesToDownload": 3,
+          "size": 0,
+          "libraryItemId": "f8b27728-5673-4b20-8496-f57905e54cbd",
+          "episodes": []
+        },
+        "numFiles": 3,
+        "size": 181788,
+        "lastScan": 1796394788754,
+        "scanVersion": "2.38.0",
+        "libraryFiles": [
+          {
+            "ino": "1088568",
+            "metadata": {
+              "filename": "Episode 1.mp3",
+              "ext": ".mp3",
+              "path": "/podcasts/Quiet Cast/Episode 1.mp3",
+              "relPath": "Episode 1.mp3",
+              "size": 60596,
+              "mtimeMs": 1796394784904,
+              "ctimeMs": 1796394784904,
+              "birthtimeMs": 1796394784874
+            },
+            "isSupplementary": null,
+            "addedAt": 1796394788697,
+            "updatedAt": 1796394788697,
+            "fileType": "audio"
+          },
+          {
+            "ino": "1088569",
+            "metadata": {
+              "filename": "Episode 2.mp3",
+              "ext": ".mp3",
+              "path": "/podcasts/Quiet Cast/Episode 2.mp3",
+              "relPath": "Episode 2.mp3",
+              "size": 60596,
+              "mtimeMs": 1796394784965,
+              "ctimeMs": 1796394784965,
+              "birthtimeMs": 1796394784939
+            },
+            "isSupplementary": null,
+            "addedAt": 1796394788697,
+            "updatedAt": 1796394788697,
+            "fileType": "audio"
+          },
+          {
+            "ino": "1088570",
+            "metadata": {
+              "filename": "Episode 3.mp3",
+              "ext": ".mp3",
+              "path": "/podcasts/Quiet Cast/Episode 3.mp3",
+              "relPath": "Episode 3.mp3",
+              "size": 60596,
+              "mtimeMs": 1796394785027,
+              "ctimeMs": 1796394785027,
+              "birthtimeMs": 1796394785003
+            },
+            "isSupplementary": null,
+            "addedAt": 1796394788697,
+            "updatedAt": 1796394788697,
+            "fileType": "audio"
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [],
+  "genres": [],
+  "episodes": []
+}

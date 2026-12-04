@@ -1,0 +1,88 @@
+{
+  "filterdata": {
+    "authors": [
+      {
+        "id": "d3d0d097-768d-46e3-9a56-177b4f72e61e",
+        "name": "Bo Coauthor"
+      },
+      {
+        "id": "8b60a088-7244-4b12-8b2f-04007e8baaf5",
+        "name": "Ada Writer"
+      }
+    ],
+    "genres": [
+      "Mystery",
+      "Fantasy"
+    ],
+    "tags": [
+      "fixture"
+    ],
+    "series": [
+      {
+        "id": "5c4184f1-c4c0-4e5a-b1df-901361150087",
+        "name": "The Test Series"
+      }
+    ],
+    "narrators": [
+      "Nora Reader"
+    ],
+    "languages": [
+      "en"
+    ],
+    "publishers": [
+      "Silence Press"
+    ],
+    "publishedDecades": [
+      "2020"
+    ],
+    "bookCount": 0,
+    "authorCount": 0,
+    "seriesCount": 0,
+    "podcastCount": 0,
+    "numIssues": 0,
+    "loadedAt": 1796394862231
+  },
+  "issues": 0,
+  "numUserPlaylists": 0,
+  "library": {
+    "id": "80f5a654-b534-4969-8c52-35c0ab17a699",
+    "name": "Books",
+    "folders": [
+      {
+        "id": "201dab4c-bfbc-4cf7-b77a-f8d0a89a6d01",
+        "fullPath": "/audiobooks",
+        "libraryId": "80f5a654-b534-4969-8c52-35c0ab17a699",
+        "addedAt": 1796394862058
+      }
+    ],
+    "displayOrder": 1,
+    "icon": "database",
+    "mediaType": "book",
+    "provider": "audible",
+    "settings": {
+      "coverAspectRatio": 1,
+      "disableWatcher": false,
+      "autoScanCronExpression": null,
+      "skipMatchingMediaWithAsin": false,
+      "skipMatchingMediaWithIsbn": false,
+      "audiobooksOnly": false,
+      "epubsAllowScriptedContent": false,
+      "hideSingleBookSeries": false,
+      "onlyShowLaterBooksInContinueSeries": false,
+      "metadataPrecedence": [
+        "folderStructure",
+        "audioMetatags",
+        "nfoFile",
+        "txtFiles",
+        "opfFile",
+        "absMetadata"
+      ],
+      "markAsFinishedPercentComplete": null,
+      "markAsFinishedTimeRemaining": 10
+    },
+    "lastScan": 1796394862542,
+    "lastScanVersion": "3.0.0-beta",
+    "createdAt": 1796394862051,
+    "lastUpdate": 1796394862542
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "75b5a2a3-6f29-433d-b2ae-c1733c9158dc",
+  "username": "listener",
+  "email": null,
+  "type": "user",
+  "mediaProgress": [
+    {
+      "id": "cea97d6c-71fe-4324-b185-f8eae7132191",
+      "userId": "75b5a2a3-6f29-433d-b2ae-c1733c9158dc",
+      "libraryItemId": "099f763f-112f-4120-9020-eb1c40288022",
+      "episodeId": null,
+      "mediaItemId": "11f66659-68fe-4827-96cb-63fb63653017",
+      "mediaItemType": "book",
+      "duration": 30,
+      "progress": 0.4,
+      "currentTime": 12,
+      "isFinished": false,
+      "hideFromContinueListening": false,
+      "ebookLocation": null,
+      "ebookProgress": 0,
+      "lastUpdate": 1796394865082,
+      "startedAt": 1796394865081,
+      "finishedAt": null
+    },
+    {
+      "id": "bc492eb2-707e-403a-a127-784184f431c8",
+      "userId": "75b5a2a3-6f29-433d-b2ae-c1733c9158dc",
+      "libraryItemId": "6c42dcd2-90f0-490f-b352-ddf429a43213",
+      "episodeId": null,
+      "mediaItemId": "e0345aa7-fd25-42e9-8e72-e98c908a6813",
+      "mediaItemType": "book",
+      "duration": 0,
+      "progress": 1,
+      "currentTime": 0,
+      "isFinished": true,
+      "hideFromContinueListening": false,
+      "ebookLocation": null,
+      "ebookProgress": 0,
+      "lastUpdate": 1796394865139,
+      "startedAt": 1796394865139,
+      "finishedAt": 1796394865139
+    },
+    {
+      "id": "e5a66791-9651-4317-85b7-ccea27cd801c",
+      "userId": "75b5a2a3-6f29-433d-b2ae-c1733c9158dc",
+      "libraryItemId": "2f37bce1-08fc-4fd1-83e3-cdc6edeb90ec",
+      "episodeId": "f08bf5f9-fc9b-437e-a605-00d42a8e4acc",
+      "mediaItemId": "f08bf5f9-fc9b-437e-a605-00d42a8e4acc",
+      "mediaItemType": "podcastEpisode",
+      "duration": 15,
+      "progress": 0.33,
+      "currentTime": 5,
+      "isFinished": false,
+      "hideFromContinueListening": false,
+      "ebookLocation": null,
+      "ebookProgress": 0,
+      "lastUpdate": 1796394865201,
+      "startedAt": 1796394865201,
+      "finishedAt": null
+    }
+  ],
+  "seriesHideFromContinueListening": [],
+  "bookmarks": [
+    {
+      "libraryItemId": "099f763f-112f-4120-9020-eb1c40288022",
+      "time": 12,
+      "title": "Good bit",
+      "createdAt": 1796394865391
+    }
+  ],
+  "isActive": true,
+  "isLocked": false,
+  "lastSeen": null,
+  "createdAt": 1796394864581,
+  "permissions": {
+    "download": true,
+    "update": false,
+    "delete": false,
+    "upload": false,
+    "createEreader": false,
+    "accessAllLibraries": true,
+    "accessAllTags": true,
+    "accessExplicitContent": true,
+    "selectedTagsNotAccessible": false
+  },
+  "librariesAccessible": [],
+  "itemTagsSelected": [],
+  "hasOpenIDLink": false
+}

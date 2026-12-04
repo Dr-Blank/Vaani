@@ -1,0 +1,43 @@
+{
+  "authors": [
+    {
+      "id": "32957087-28e0-47a1-a50d-7f44611ff0f6",
+      "name": "Bo Coauthor"
+    },
+    {
+      "id": "061ab35b-16dd-4778-8863-bd782e52f21d",
+      "name": "Ada Writer"
+    }
+  ],
+  "genres": [
+    "Mystery",
+    "Fantasy"
+  ],
+  "tags": [
+    "fixture"
+  ],
+  "series": [
+    {
+      "id": "2efe560d-0f33-45f3-98de-9b67c659105a",
+      "name": "The Test Series"
+    }
+  ],
+  "narrators": [
+    "Nora Reader"
+  ],
+  "languages": [
+    "en"
+  ],
+  "publishers": [
+    "Silence Press"
+  ],
+  "publishedDecades": [
+    "2020"
+  ],
+  "bookCount": 0,
+  "authorCount": 0,
+  "seriesCount": 0,
+  "podcastCount": 0,
+  "numIssues": 0,
+  "loadedAt": 1796394787548
+}

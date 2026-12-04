@@ -1,0 +1,12 @@
+{
+  "app": "audiobookshelf",
+  "serverVersion": "3.0.0-beta",
+  "isInit": true,
+  "language": "en-us",
+  "authMethods": [
+    "local"
+  ],
+  "authFormData": {
+    "authLoginCustomMessage": ""
+  }
+}

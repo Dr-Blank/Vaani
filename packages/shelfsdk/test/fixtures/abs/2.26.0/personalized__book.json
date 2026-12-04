@@ -1,0 +1,503 @@
+[
+  {
+    "id": "continue-listening",
+    "label": "Continue Listening",
+    "labelStringKey": "LabelContinueListening",
+    "type": "book",
+    "entities": [
+      {
+        "id": "c83471e9-e0cd-4d97-8549-7cae00465087",
+        "ino": "1075338",
+        "oldLibraryItemId": null,
+        "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+        "folderId": "abd2d57f-c1e2-4d06-ad61-609a172e15e0",
+        "path": "/audiobooks/Ada Writer/The Test Series/First Book",
+        "relPath": "Ada Writer/The Test Series/First Book",
+        "isFile": false,
+        "mtimeMs": 1796394664244,
+        "ctimeMs": 1796394664244,
+        "birthtimeMs": 1796394664164,
+        "addedAt": 1796394667293,
+        "updatedAt": 1796394667293,
+        "isMissing": false,
+        "isInvalid": false,
+        "mediaType": "book",
+        "media": {
+          "id": "fe70fdfd-202b-465a-b059-bf6da4304aae",
+          "metadata": {
+            "title": "First Book",
+            "titleIgnorePrefix": "First Book",
+            "subtitle": "A Test",
+            "authorName": "Ada Writer",
+            "authorNameLF": "Writer, Ada",
+            "narratorName": "Nora Reader",
+            "seriesName": "The Test Series #1",
+            "genres": [
+              "Fantasy"
+            ],
+            "publishedYear": "2020",
+            "publishedDate": null,
+            "publisher": "Silence Press",
+            "description": "<p>Thirty seconds of quiet.</p>",
+            "isbn": "9780000000001",
+            "asin": "B000000001",
+            "language": "en",
+            "explicit": false,
+            "abridged": false
+          },
+          "coverPath": null,
+          "tags": [
+            "fixture"
+          ],
+          "numTracks": 1,
+          "numAudioFiles": 1,
+          "numChapters": 3,
+          "duration": 30,
+          "size": 6939
+        },
+        "numFiles": 2,
+        "size": 7290
+      }
+    ],
+    "total": 1
+  },
+  {
+    "id": "recently-added",
+    "label": "Recently Added",
+    "labelStringKey": "LabelRecentlyAdded",
+    "type": "book",
+    "entities": [
+      {
+        "id": "c83471e9-e0cd-4d97-8549-7cae00465087",
+        "ino": "1075338",
+        "oldLibraryItemId": null,
+        "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+        "folderId": "abd2d57f-c1e2-4d06-ad61-609a172e15e0",
+        "path": "/audiobooks/Ada Writer/The Test Series/First Book",
+        "relPath": "Ada Writer/The Test Series/First Book",
+        "isFile": false,
+        "mtimeMs": 1796394664244,
+        "ctimeMs": 1796394664244,
+        "birthtimeMs": 1796394664164,
+        "addedAt": 1796394667293,
+        "updatedAt": 1796394667293,
+        "isMissing": false,
+        "isInvalid": false,
+        "mediaType": "book",
+        "media": {
+          "id": "fe70fdfd-202b-465a-b059-bf6da4304aae",
+          "metadata": {
+            "title": "First Book",
+            "titleIgnorePrefix": "First Book",
+            "subtitle": "A Test",
+            "authorName": "Ada Writer",
+            "authorNameLF": "Writer, Ada",
+            "narratorName": "Nora Reader",
+            "seriesName": "The Test Series #1",
+            "genres": [
+              "Fantasy"
+            ],
+            "publishedYear": "2020",
+            "publishedDate": null,
+            "publisher": "Silence Press",
+            "description": "<p>Thirty seconds of quiet.</p>",
+            "isbn": "9780000000001",
+            "asin": "B000000001",
+            "language": "en",
+            "explicit": false,
+            "abridged": false
+          },
+          "coverPath": null,
+          "tags": [
+            "fixture"
+          ],
+          "numTracks": 1,
+          "numAudioFiles": 1,
+          "numChapters": 3,
+          "duration": 30,
+          "size": 6939
+        },
+        "numFiles": 2,
+        "size": 7290
+      },
+      {
+        "id": "589930f9-9dd6-43bb-a900-796251e092c2",
+        "ino": "1075341",
+        "oldLibraryItemId": null,
+        "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+        "folderId": "abd2d57f-c1e2-4d06-ad61-609a172e15e0",
+        "path": "/audiobooks/Ada Writer/The Test Series/Second Book",
+        "relPath": "Ada Writer/The Test Series/Second Book",
+        "isFile": false,
+        "mtimeMs": 1796394664426,
+        "ctimeMs": 1796394664426,
+        "birthtimeMs": 1796394664244,
+        "addedAt": 1796394667205,
+        "updatedAt": 1796394667205,
+        "isMissing": false,
+        "isInvalid": false,
+        "mediaType": "book",
+        "media": {
+          "id": "95874943-d399-42f6-98e3-46cb0fe8d71a",
+          "metadata": {
+            "title": "Second Book",
+            "titleIgnorePrefix": "Second Book",
+            "subtitle": null,
+            "authorName": "Ada Writer",
+            "authorNameLF": "Writer, Ada",
+            "narratorName": "Nora Reader",
+            "seriesName": "The Test Series #2",
+            "genres": [
+              "Fantasy"
+            ],
+            "publishedYear": null,
+            "publishedDate": null,
+            "publisher": null,
+            "description": null,
+            "isbn": null,
+            "asin": null,
+            "language": "en",
+            "explicit": false,
+            "abridged": false
+          },
+          "coverPath": null,
+          "tags": [],
+          "numTracks": 3,
+          "numAudioFiles": 3,
+          "numChapters": 3,
+          "duration": 30.171429,
+          "size": 121602
+        },
+        "numFiles": 4,
+        "size": 121750
+      },
+      {
+        "id": "f3ff5db7-f40e-4e5f-b3c4-f8cd44ad249b",
+        "ino": "1075347",
+        "oldLibraryItemId": null,
+        "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+        "folderId": "abd2d57f-c1e2-4d06-ad61-609a172e15e0",
+        "path": "/audiobooks/Bo Coauthor/Standalone",
+        "relPath": "Bo Coauthor/Standalone",
+        "isFile": false,
+        "mtimeMs": 1796394664505,
+        "ctimeMs": 1796394664505,
+        "birthtimeMs": 1796394664427,
+        "addedAt": 1796394667110,
+        "updatedAt": 1796394667110,
+        "isMissing": false,
+        "isInvalid": false,
+        "mediaType": "book",
+        "media": {
+          "id": "9c4b5e3a-13f9-487e-83d9-aa7e32baaa29",
+          "metadata": {
+            "title": "Standalone",
+            "titleIgnorePrefix": "Standalone",
+            "subtitle": null,
+            "authorName": "Bo Coauthor, Ada Writer",
+            "authorNameLF": "Coauthor, Bo, Writer, Ada",
+            "narratorName": "",
+            "seriesName": "",
+            "genres": [
+              "Mystery"
+            ],
+            "publishedYear": null,
+            "publishedDate": null,
+            "publisher": null,
+            "description": null,
+            "isbn": null,
+            "asin": null,
+            "language": null,
+            "explicit": true,
+            "abridged": false
+          },
+          "coverPath": null,
+          "tags": [],
+          "numTracks": 1,
+          "numAudioFiles": 1,
+          "numChapters": 0,
+          "duration": 20.062041,
+          "size": 80532
+        },
+        "numFiles": 2,
+        "size": 80633
+      }
+    ],
+    "total": 3
+  },
+  {
+    "id": "recent-series",
+    "label": "Recent Series",
+    "labelStringKey": "LabelRecentSeries",
+    "type": "series",
+    "entities": [
+      {
+        "id": "b1b78735-cb8d-47d7-87cf-019859fb149d",
+        "name": "The Test Series",
+        "nameIgnorePrefix": "Test Series, The",
+        "description": null,
+        "addedAt": 1796394667212,
+        "updatedAt": 1796394667212,
+        "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+        "books": [
+          {
+            "id": "c83471e9-e0cd-4d97-8549-7cae00465087",
+            "ino": "1075338",
+            "oldLibraryItemId": null,
+            "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+            "folderId": "abd2d57f-c1e2-4d06-ad61-609a172e15e0",
+            "path": "/audiobooks/Ada Writer/The Test Series/First Book",
+            "relPath": "Ada Writer/The Test Series/First Book",
+            "isFile": false,
+            "mtimeMs": 1796394664244,
+            "ctimeMs": 1796394664244,
+            "birthtimeMs": 1796394664164,
+            "addedAt": 1796394667293,
+            "updatedAt": 1796394667293,
+            "isMissing": false,
+            "isInvalid": false,
+            "mediaType": "book",
+            "media": {
+              "id": "fe70fdfd-202b-465a-b059-bf6da4304aae",
+              "metadata": {
+                "title": "First Book",
+                "titleIgnorePrefix": "First Book",
+                "subtitle": "A Test",
+                "authorName": "",
+                "authorNameLF": "",
+                "narratorName": "Nora Reader",
+                "seriesName": "",
+                "genres": [
+                  "Fantasy"
+                ],
+                "publishedYear": "2020",
+                "publishedDate": null,
+                "publisher": "Silence Press",
+                "description": "<p>Thirty seconds of quiet.</p>",
+                "isbn": "9780000000001",
+                "asin": "B000000001",
+                "language": "en",
+                "explicit": false,
+                "abridged": false
+              },
+              "coverPath": null,
+              "tags": [
+                "fixture"
+              ],
+              "numTracks": 1,
+              "numAudioFiles": 1,
+              "numChapters": 3,
+              "duration": 30,
+              "size": 6939
+            },
+            "numFiles": 2,
+            "size": 7290
+          },
+          {
+            "id": "589930f9-9dd6-43bb-a900-796251e092c2",
+            "ino": "1075341",
+            "oldLibraryItemId": null,
+            "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+            "folderId": "abd2d57f-c1e2-4d06-ad61-609a172e15e0",
+            "path": "/audiobooks/Ada Writer/The Test Series/Second Book",
+            "relPath": "Ada Writer/The Test Series/Second Book",
+            "isFile": false,
+            "mtimeMs": 1796394664426,
+            "ctimeMs": 1796394664426,
+            "birthtimeMs": 1796394664244,
+            "addedAt": 1796394667205,
+            "updatedAt": 1796394667205,
+            "isMissing": false,
+            "isInvalid": false,
+            "mediaType": "book",
+            "media": {
+              "id": "95874943-d399-42f6-98e3-46cb0fe8d71a",
+              "metadata": {
+                "title": "Second Book",
+                "titleIgnorePrefix": "Second Book",
+                "subtitle": null,
+                "authorName": "",
+                "authorNameLF": "",
+                "narratorName": "Nora Reader",
+                "seriesName": "",
+                "genres": [
+                  "Fantasy"
+                ],
+                "publishedYear": null,
+                "publishedDate": null,
+                "publisher": null,
+                "description": null,
+                "isbn": null,
+                "asin": null,
+                "language": "en",
+                "explicit": false,
+                "abridged": false
+              },
+              "coverPath": null,
+              "tags": [],
+              "numTracks": 3,
+              "numAudioFiles": 3,
+              "numChapters": 3,
+              "duration": 30.171429,
+              "size": 121602
+            },
+            "numFiles": 4,
+            "size": 121750
+          }
+        ]
+      }
+    ],
+    "total": 1
+  },
+  {
+    "id": "discover",
+    "label": "Discover",
+    "labelStringKey": "LabelDiscover",
+    "type": "book",
+    "entities": [
+      {
+        "id": "f3ff5db7-f40e-4e5f-b3c4-f8cd44ad249b",
+        "ino": "1075347",
+        "oldLibraryItemId": null,
+        "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+        "folderId": "abd2d57f-c1e2-4d06-ad61-609a172e15e0",
+        "path": "/audiobooks/Bo Coauthor/Standalone",
+        "relPath": "Bo Coauthor/Standalone",
+        "isFile": false,
+        "mtimeMs": 1796394664505,
+        "ctimeMs": 1796394664505,
+        "birthtimeMs": 1796394664427,
+        "addedAt": 1796394667110,
+        "updatedAt": 1796394667110,
+        "isMissing": false,
+        "isInvalid": false,
+        "mediaType": "book",
+        "media": {
+          "id": "9c4b5e3a-13f9-487e-83d9-aa7e32baaa29",
+          "metadata": {
+            "title": "Standalone",
+            "titleIgnorePrefix": "Standalone",
+            "subtitle": null,
+            "authorName": "Ada Writer, Bo Coauthor",
+            "authorNameLF": "Writer, Ada, Coauthor, Bo",
+            "narratorName": "",
+            "seriesName": "",
+            "genres": [
+              "Mystery"
+            ],
+            "publishedYear": null,
+            "publishedDate": null,
+            "publisher": null,
+            "description": null,
+            "isbn": null,
+            "asin": null,
+            "language": null,
+            "explicit": true,
+            "abridged": false
+          },
+          "coverPath": null,
+          "tags": [],
+          "numTracks": 1,
+          "numAudioFiles": 1,
+          "numChapters": 0,
+          "duration": 20.062041,
+          "size": 80532
+        },
+        "numFiles": 2,
+        "size": 80633
+      }
+    ],
+    "total": 1
+  },
+  {
+    "id": "listen-again",
+    "label": "Listen Again",
+    "labelStringKey": "LabelListenAgain",
+    "type": "book",
+    "entities": [
+      {
+        "id": "589930f9-9dd6-43bb-a900-796251e092c2",
+        "ino": "1075341",
+        "oldLibraryItemId": null,
+        "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+        "folderId": "abd2d57f-c1e2-4d06-ad61-609a172e15e0",
+        "path": "/audiobooks/Ada Writer/The Test Series/Second Book",
+        "relPath": "Ada Writer/The Test Series/Second Book",
+        "isFile": false,
+        "mtimeMs": 1796394664426,
+        "ctimeMs": 1796394664426,
+        "birthtimeMs": 1796394664244,
+        "addedAt": 1796394667205,
+        "updatedAt": 1796394667205,
+        "isMissing": false,
+        "isInvalid": false,
+        "mediaType": "book",
+        "media": {
+          "id": "95874943-d399-42f6-98e3-46cb0fe8d71a",
+          "metadata": {
+            "title": "Second Book",
+            "titleIgnorePrefix": "Second Book",
+            "subtitle": null,
+            "authorName": "Ada Writer",
+            "authorNameLF": "Writer, Ada",
+            "narratorName": "Nora Reader",
+            "seriesName": "The Test Series #2",
+            "genres": [
+              "Fantasy"
+            ],
+            "publishedYear": null,
+            "publishedDate": null,
+            "publisher": null,
+            "description": null,
+            "isbn": null,
+            "asin": null,
+            "language": "en",
+            "explicit": false,
+            "abridged": false
+          },
+          "coverPath": null,
+          "tags": [],
+          "numTracks": 3,
+          "numAudioFiles": 3,
+          "numChapters": 3,
+          "duration": 30.171429,
+          "size": 121602
+        },
+        "numFiles": 4,
+        "size": 121750
+      }
+    ],
+    "total": 1
+  },
+  {
+    "id": "newest-authors",
+    "label": "Newest Authors",
+    "labelStringKey": "LabelNewestAuthors",
+    "type": "authors",
+    "entities": [
+      {
+        "id": "efea4627-b8db-4b86-aabf-d3a5f1bc1377",
+        "asin": null,
+        "name": "Bo Coauthor",
+        "description": null,
+        "imagePath": null,
+        "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+        "addedAt": 1796394667122,
+        "updatedAt": 1796394667122,
+        "numBooks": 1
+      },
+      {
+        "id": "e0859a02-4bae-43cd-8e5e-990f5ae7223d",
+        "asin": null,
+        "name": "Ada Writer",
+        "description": null,
+        "imagePath": null,
+        "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+        "addedAt": 1796394667122,
+        "updatedAt": 1796394667122,
+        "numBooks": 3
+      }
+    ],
+    "total": 2
+  }
+]
