@@ -1,0 +1,192 @@
+{
+  "id": "e71d62e2-a565-42f6-97db-c2d180853d82",
+  "ino": "1088564",
+  "oldLibraryItemId": null,
+  "libraryId": "c09e7988-7b30-416a-9694-390d9a30e18a",
+  "folderId": "98156854-8e6b-4207-a390-6e8646152770",
+  "path": "/audiobooks/Bo Coauthor/Standalone",
+  "relPath": "Bo Coauthor/Standalone",
+  "isFile": false,
+  "mtimeMs": 1796394784838,
+  "ctimeMs": 1796394784838,
+  "birthtimeMs": 1796394784750,
+  "addedAt": 1796394787613,
+  "updatedAt": 1796394787613,
+  "isMissing": false,
+  "isInvalid": false,
+  "mediaType": "book",
+  "media": {
+    "id": "bcab4080-b63a-4733-bc6e-900bb7fa618c",
+    "metadata": {
+      "title": "Standalone",
+      "subtitle": null,
+      "authors": [
+        {
+          "id": "32957087-28e0-47a1-a50d-7f44611ff0f6",
+          "name": "Bo Coauthor"
+        },
+        {
+          "id": "061ab35b-16dd-4778-8863-bd782e52f21d",
+          "name": "Ada Writer"
+        }
+      ],
+      "narrators": [],
+      "series": [],
+      "genres": [
+        "Mystery"
+      ],
+      "publishedYear": null,
+      "publishedDate": null,
+      "publisher": null,
+      "description": null,
+      "isbn": null,
+      "asin": null,
+      "language": null,
+      "explicit": true,
+      "abridged": false,
+      "titleIgnorePrefix": "Standalone",
+      "authorName": "Bo Coauthor, Ada Writer",
+      "authorNameLF": "Coauthor, Bo, Writer, Ada",
+      "narratorName": "",
+      "seriesName": "",
+      "descriptionPlain": null
+    },
+    "coverPath": null,
+    "tags": [],
+    "numTracks": 1,
+    "numAudioFiles": 1,
+    "numChapters": 0,
+    "duration": 20,
+    "size": 80532,
+    "libraryItemId": "e71d62e2-a565-42f6-97db-c2d180853d82",
+    "audioFiles": [
+      {
+        "index": 1,
+        "ino": "1088565",
+        "metadata": {
+          "filename": "Standalone.mp3",
+          "ext": ".mp3",
+          "path": "/audiobooks/Bo Coauthor/Standalone/Standalone.mp3",
+          "relPath": "Standalone.mp3",
+          "size": 80532,
+          "mtimeMs": 1796394784832,
+          "ctimeMs": 1796394784832,
+          "birthtimeMs": 1796394784788
+        },
+        "addedAt": 1796394787607,
+        "updatedAt": 1796394787607,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": null,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 20,
+        "bitRate": 32000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+          "tagArtist": "Bo Coauthor, Ada Writer",
+          "tagTitle": "Standalone",
+          "tagEncoder": "Lavf62.12.103"
+        },
+        "mimeType": "audio/mpeg"
+      }
+    ],
+    "chapters": [],
+    "ebookFile": null,
+    "tracks": [
+      {
+        "index": 1,
+        "ino": "1088565",
+        "metadata": {
+          "filename": "Standalone.mp3",
+          "ext": ".mp3",
+          "path": "/audiobooks/Bo Coauthor/Standalone/Standalone.mp3",
+          "relPath": "Standalone.mp3",
+          "size": 80532,
+          "mtimeMs": 1796394784832,
+          "ctimeMs": 1796394784832,
+          "birthtimeMs": 1796394784788
+        },
+        "addedAt": 1796394787607,
+        "updatedAt": 1796394787607,
+        "trackNumFromMeta": null,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": null,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 20,
+        "bitRate": 32000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+          "tagArtist": "Bo Coauthor, Ada Writer",
+          "tagTitle": "Standalone",
+          "tagEncoder": "Lavf62.12.103"
+        },
+        "mimeType": "audio/mpeg",
+        "title": "Standalone.mp3",
+        "startOffset": 0,
+        "contentUrl": "/api/items/e71d62e2-a565-42f6-97db-c2d180853d82/file/1088565"
+      }
+    ]
+  },
+  "numFiles": 2,
+  "size": 80633,
+  "lastScan": 1796394787611,
+  "scanVersion": "2.38.0",
+  "libraryFiles": [
+    {
+      "ino": "1088565",
+      "metadata": {
+        "filename": "Standalone.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Bo Coauthor/Standalone/Standalone.mp3",
+        "relPath": "Standalone.mp3",
+        "size": 80532,
+        "mtimeMs": 1796394784832,
+        "ctimeMs": 1796394784832,
+        "birthtimeMs": 1796394784788
+      },
+      "isSupplementary": null,
+      "addedAt": 1796394787558,
+      "updatedAt": 1796394787558,
+      "fileType": "audio"
+    },
+    {
+      "ino": "1088566",
+      "metadata": {
+        "filename": "metadata.json",
+        "ext": ".json",
+        "path": "/audiobooks/Bo Coauthor/Standalone/metadata.json",
+        "relPath": "metadata.json",
+        "size": 101,
+        "mtimeMs": 1796394784838,
+        "ctimeMs": 1796394784838,
+        "birthtimeMs": 1796394784838
+      },
+      "isSupplementary": null,
+      "addedAt": 1796394787558,
+      "updatedAt": 1796394787558,
+      "fileType": "metadata"
+    }
+  ],
+  "userMediaProgress": null,
+  "rssFeed": null
+}

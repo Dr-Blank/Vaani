@@ -1,0 +1,28 @@
+{
+  "authors": [
+    {
+      "id": "d3d0d097-768d-46e3-9a56-177b4f72e61e",
+      "asin": null,
+      "name": "Bo Coauthor",
+      "description": null,
+      "imagePath": null,
+      "libraryId": "80f5a654-b534-4969-8c52-35c0ab17a699",
+      "addedAt": 1796394862307,
+      "updatedAt": 1796394862307,
+      "numBooks": 1,
+      "lastFirst": "Coauthor, Bo"
+    },
+    {
+      "id": "8b60a088-7244-4b12-8b2f-04007e8baaf5",
+      "asin": null,
+      "name": "Ada Writer",
+      "description": null,
+      "imagePath": null,
+      "libraryId": "80f5a654-b534-4969-8c52-35c0ab17a699",
+      "addedAt": 1796394862307,
+      "updatedAt": 1796394862307,
+      "numBooks": 3,
+      "lastFirst": "Writer, Ada"
+    }
+  ]
+}

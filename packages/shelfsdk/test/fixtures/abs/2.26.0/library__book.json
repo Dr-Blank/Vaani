@@ -1,0 +1,89 @@
+{
+  "filterdata": {
+    "authors": [
+      {
+        "id": "efea4627-b8db-4b86-aabf-d3a5f1bc1377",
+        "name": "Bo Coauthor"
+      },
+      {
+        "id": "e0859a02-4bae-43cd-8e5e-990f5ae7223d",
+        "name": "Ada Writer"
+      }
+    ],
+    "genres": [
+      "Mystery",
+      "Fantasy"
+    ],
+    "tags": [
+      "fixture"
+    ],
+    "series": [
+      {
+        "id": "b1b78735-cb8d-47d7-87cf-019859fb149d",
+        "name": "The Test Series"
+      }
+    ],
+    "narrators": [
+      "Nora Reader"
+    ],
+    "languages": [
+      "en"
+    ],
+    "publishers": [
+      "Silence Press"
+    ],
+    "publishedDecades": [
+      "2020"
+    ],
+    "bookCount": 0,
+    "authorCount": 0,
+    "seriesCount": 0,
+    "podcastCount": 0,
+    "numIssues": 0,
+    "loadedAt": 1796394667040
+  },
+  "issues": 0,
+  "numUserPlaylists": 0,
+  "customMetadataProviders": [],
+  "library": {
+    "id": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+    "name": "Books",
+    "folders": [
+      {
+        "id": "abd2d57f-c1e2-4d06-ad61-609a172e15e0",
+        "fullPath": "/audiobooks",
+        "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+        "addedAt": 1796394666894
+      }
+    ],
+    "displayOrder": 1,
+    "icon": "database",
+    "mediaType": "book",
+    "provider": "audible",
+    "settings": {
+      "coverAspectRatio": 1,
+      "disableWatcher": false,
+      "autoScanCronExpression": null,
+      "skipMatchingMediaWithAsin": false,
+      "skipMatchingMediaWithIsbn": false,
+      "audiobooksOnly": false,
+      "epubsAllowScriptedContent": false,
+      "hideSingleBookSeries": false,
+      "onlyShowLaterBooksInContinueSeries": false,
+      "metadataPrecedence": [
+        "folderStructure",
+        "audioMetatags",
+        "nfoFile",
+        "txtFiles",
+        "opfFile",
+        "absMetadata"
+      ],
+      "markAsFinishedPercentComplete": null,
+      "markAsFinishedTimeRemaining": 10
+    },
+    "lastScan": 1796394667322,
+    "lastScanVersion": "2.26.0",
+    "createdAt": 1796394666887,
+    "lastUpdate": 1796394667322
+  }
+}

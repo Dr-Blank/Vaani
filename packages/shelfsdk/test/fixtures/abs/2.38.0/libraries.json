@@ -1,0 +1,73 @@
+{
+  "libraries": [
+    {
+      "id": "c09e7988-7b30-416a-9694-390d9a30e18a",
+      "name": "Books",
+      "folders": [
+        {
+          "id": "98156854-8e6b-4207-a390-6e8646152770",
+          "fullPath": "/audiobooks",
+          "libraryId": "c09e7988-7b30-416a-9694-390d9a30e18a",
+          "addedAt": 1796394787405
+        }
+      ],
+      "displayOrder": 1,
+      "icon": "database",
+      "mediaType": "book",
+      "provider": "audible",
+      "settings": {
+        "coverAspectRatio": 1,
+        "disableWatcher": false,
+        "autoScanCronExpression": null,
+        "skipMatchingMediaWithAsin": false,
+        "skipMatchingMediaWithIsbn": false,
+        "audiobooksOnly": false,
+        "epubsAllowScriptedContent": false,
+        "hideSingleBookSeries": false,
+        "onlyShowLaterBooksInContinueSeries": false,
+        "metadataPrecedence": [
+          "folderStructure",
+          "audioMetatags",
+          "nfoFile",
+          "txtFiles",
+          "opfFile",
+          "absMetadata"
+        ],
+        "markAsFinishedPercentComplete": null,
+        "markAsFinishedTimeRemaining": 10
+      },
+      "lastScan": 1796394787823,
+      "lastScanVersion": "2.38.0",
+      "createdAt": 1796394787397,
+      "lastUpdate": 1796394787823
+    },
+    {
+      "id": "fe9fdf61-8c1b-45d5-85b8-31ac57cee924",
+      "name": "Podcasts",
+      "folders": [
+        {
+          "id": "83a03497-47a3-45c6-8956-2e26183bfbd5",
+          "fullPath": "/podcasts",
+          "libraryId": "fe9fdf61-8c1b-45d5-85b8-31ac57cee924",
+          "addedAt": 1796394787462
+        }
+      ],
+      "displayOrder": 2,
+      "icon": "podcast",
+      "mediaType": "podcast",
+      "provider": "itunes",
+      "settings": {
+        "coverAspectRatio": 1,
+        "disableWatcher": false,
+        "autoScanCronExpression": null,
+        "podcastSearchRegion": "us",
+        "markAsFinishedPercentComplete": null,
+        "markAsFinishedTimeRemaining": 10
+      },
+      "lastScan": 1796394788794,
+      "lastScanVersion": "2.38.0",
+      "createdAt": 1796394787455,
+      "lastUpdate": 1796394788794
+    }
+  ]
+}

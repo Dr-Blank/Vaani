@@ -1,0 +1,440 @@
+{
+  "id": "799b7e8c-003c-456a-9804-259520a750df",
+  "ino": "1088558",
+  "oldLibraryItemId": null,
+  "libraryId": "c09e7988-7b30-416a-9694-390d9a30e18a",
+  "folderId": "98156854-8e6b-4207-a390-6e8646152770",
+  "path": "/audiobooks/Ada Writer/The Test Series/Second Book",
+  "relPath": "Ada Writer/The Test Series/Second Book",
+  "isFile": false,
+  "mtimeMs": 1796394784749,
+  "ctimeMs": 1796394784749,
+  "birthtimeMs": 1796394784573,
+  "addedAt": 1796394787710,
+  "updatedAt": 1796394787710,
+  "isMissing": false,
+  "isInvalid": false,
+  "mediaType": "book",
+  "media": {
+    "id": "11c7e512-52a4-4349-afdd-3da16b002957",
+    "metadata": {
+      "title": "Second Book",
+      "subtitle": null,
+      "authors": [
+        {
+          "id": "061ab35b-16dd-4778-8863-bd782e52f21d",
+          "name": "Ada Writer"
+        }
+      ],
+      "narrators": [
+        "Nora Reader"
+      ],
+      "series": [
+        {
+          "id": "2efe560d-0f33-45f3-98de-9b67c659105a",
+          "name": "The Test Series",
+          "sequence": "2"
+        }
+      ],
+      "genres": [
+        "Fantasy"
+      ],
+      "publishedYear": null,
+      "publishedDate": null,
+      "publisher": null,
+      "description": null,
+      "isbn": null,
+      "asin": null,
+      "language": "en",
+      "explicit": false,
+      "abridged": false,
+      "titleIgnorePrefix": "Second Book",
+      "authorName": "Ada Writer",
+      "authorNameLF": "Writer, Ada",
+      "narratorName": "Nora Reader",
+      "seriesName": "The Test Series #2",
+      "descriptionPlain": null
+    },
+    "coverPath": null,
+    "tags": [],
+    "numTracks": 3,
+    "numAudioFiles": 3,
+    "numChapters": 3,
+    "duration": 30,
+    "size": 121602,
+    "libraryItemId": "799b7e8c-003c-456a-9804-259520a750df",
+    "audioFiles": [
+      {
+        "index": 1,
+        "ino": "1088559",
+        "metadata": {
+          "filename": "Part 01.mp3",
+          "ext": ".mp3",
+          "path": "/audiobooks/Ada Writer/The Test Series/Second Book/Part 01.mp3",
+          "relPath": "Part 01.mp3",
+          "size": 40534,
+          "mtimeMs": 1796394784625,
+          "ctimeMs": 1796394784625,
+          "birthtimeMs": 1796394784605
+        },
+        "addedAt": 1796394787701,
+        "updatedAt": 1796394787701,
+        "trackNumFromMeta": 1,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 1,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 10,
+        "bitRate": 32000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+          "tagAlbum": "Second Book",
+          "tagArtist": "Ada Writer",
+          "tagTitle": "Part 1",
+          "tagTrack": "1/3",
+          "tagEncoder": "Lavf62.12.103"
+        },
+        "mimeType": "audio/mpeg"
+      },
+      {
+        "index": 2,
+        "ino": "1088560",
+        "metadata": {
+          "filename": "Part 02.mp3",
+          "ext": ".mp3",
+          "path": "/audiobooks/Ada Writer/The Test Series/Second Book/Part 02.mp3",
+          "relPath": "Part 02.mp3",
+          "size": 40534,
+          "mtimeMs": 1796394784681,
+          "ctimeMs": 1796394784681,
+          "birthtimeMs": 1796394784662
+        },
+        "addedAt": 1796394787701,
+        "updatedAt": 1796394787701,
+        "trackNumFromMeta": 2,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 2,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 10,
+        "bitRate": 32000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+          "tagAlbum": "Second Book",
+          "tagArtist": "Ada Writer",
+          "tagTitle": "Part 2",
+          "tagTrack": "2/3",
+          "tagEncoder": "Lavf62.12.103"
+        },
+        "mimeType": "audio/mpeg"
+      },
+      {
+        "index": 3,
+        "ino": "1088561",
+        "metadata": {
+          "filename": "Part 03.mp3",
+          "ext": ".mp3",
+          "path": "/audiobooks/Ada Writer/The Test Series/Second Book/Part 03.mp3",
+          "relPath": "Part 03.mp3",
+          "size": 40534,
+          "mtimeMs": 1796394784745,
+          "ctimeMs": 1796394784745,
+          "birthtimeMs": 1796394784723
+        },
+        "addedAt": 1796394787701,
+        "updatedAt": 1796394787701,
+        "trackNumFromMeta": 3,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 3,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 10,
+        "bitRate": 32000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+          "tagAlbum": "Second Book",
+          "tagArtist": "Ada Writer",
+          "tagTitle": "Part 3",
+          "tagTrack": "3/3",
+          "tagEncoder": "Lavf62.12.103"
+        },
+        "mimeType": "audio/mpeg"
+      }
+    ],
+    "chapters": [
+      {
+        "id": 0,
+        "start": 0,
+        "end": 10,
+        "title": "Part 1"
+      },
+      {
+        "id": 1,
+        "start": 10,
+        "end": 20,
+        "title": "Part 2"
+      },
+      {
+        "id": 2,
+        "start": 20,
+        "end": 30,
+        "title": "Part 3"
+      }
+    ],
+    "ebookFile": null,
+    "tracks": [
+      {
+        "index": 1,
+        "ino": "1088559",
+        "metadata": {
+          "filename": "Part 01.mp3",
+          "ext": ".mp3",
+          "path": "/audiobooks/Ada Writer/The Test Series/Second Book/Part 01.mp3",
+          "relPath": "Part 01.mp3",
+          "size": 40534,
+          "mtimeMs": 1796394784625,
+          "ctimeMs": 1796394784625,
+          "birthtimeMs": 1796394784605
+        },
+        "addedAt": 1796394787701,
+        "updatedAt": 1796394787701,
+        "trackNumFromMeta": 1,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 1,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 10,
+        "bitRate": 32000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+          "tagAlbum": "Second Book",
+          "tagArtist": "Ada Writer",
+          "tagTitle": "Part 1",
+          "tagTrack": "1/3",
+          "tagEncoder": "Lavf62.12.103"
+        },
+        "mimeType": "audio/mpeg",
+        "title": "Part 01.mp3",
+        "startOffset": 0,
+        "contentUrl": "/api/items/799b7e8c-003c-456a-9804-259520a750df/file/1088559"
+      },
+      {
+        "index": 2,
+        "ino": "1088560",
+        "metadata": {
+          "filename": "Part 02.mp3",
+          "ext": ".mp3",
+          "path": "/audiobooks/Ada Writer/The Test Series/Second Book/Part 02.mp3",
+          "relPath": "Part 02.mp3",
+          "size": 40534,
+          "mtimeMs": 1796394784681,
+          "ctimeMs": 1796394784681,
+          "birthtimeMs": 1796394784662
+        },
+        "addedAt": 1796394787701,
+        "updatedAt": 1796394787701,
+        "trackNumFromMeta": 2,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 2,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 10,
+        "bitRate": 32000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+          "tagAlbum": "Second Book",
+          "tagArtist": "Ada Writer",
+          "tagTitle": "Part 2",
+          "tagTrack": "2/3",
+          "tagEncoder": "Lavf62.12.103"
+        },
+        "mimeType": "audio/mpeg",
+        "title": "Part 02.mp3",
+        "startOffset": 10,
+        "contentUrl": "/api/items/799b7e8c-003c-456a-9804-259520a750df/file/1088560"
+      },
+      {
+        "index": 3,
+        "ino": "1088561",
+        "metadata": {
+          "filename": "Part 03.mp3",
+          "ext": ".mp3",
+          "path": "/audiobooks/Ada Writer/The Test Series/Second Book/Part 03.mp3",
+          "relPath": "Part 03.mp3",
+          "size": 40534,
+          "mtimeMs": 1796394784745,
+          "ctimeMs": 1796394784745,
+          "birthtimeMs": 1796394784723
+        },
+        "addedAt": 1796394787701,
+        "updatedAt": 1796394787701,
+        "trackNumFromMeta": 3,
+        "discNumFromMeta": null,
+        "trackNumFromFilename": 3,
+        "discNumFromFilename": null,
+        "manuallyVerified": false,
+        "exclude": false,
+        "error": null,
+        "format": "MP2/3 (MPEG audio layer 2/3)",
+        "duration": 10,
+        "bitRate": 32000,
+        "language": null,
+        "codec": "mp3",
+        "timeBase": "1/14112000",
+        "channels": 1,
+        "channelLayout": "mono",
+        "chapters": [],
+        "embeddedCoverArt": null,
+        "metaTags": {
+          "tagAlbum": "Second Book",
+          "tagArtist": "Ada Writer",
+          "tagTitle": "Part 3",
+          "tagTrack": "3/3",
+          "tagEncoder": "Lavf62.12.103"
+        },
+        "mimeType": "audio/mpeg",
+        "title": "Part 03.mp3",
+        "startOffset": 20,
+        "contentUrl": "/api/items/799b7e8c-003c-456a-9804-259520a750df/file/1088561"
+      }
+    ]
+  },
+  "numFiles": 4,
+  "size": 121750,
+  "lastScan": 1796394787709,
+  "scanVersion": "2.38.0",
+  "libraryFiles": [
+    {
+      "ino": "1088559",
+      "metadata": {
+        "filename": "Part 01.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Ada Writer/The Test Series/Second Book/Part 01.mp3",
+        "relPath": "Part 01.mp3",
+        "size": 40534,
+        "mtimeMs": 1796394784625,
+        "ctimeMs": 1796394784625,
+        "birthtimeMs": 1796394784605
+      },
+      "isSupplementary": null,
+      "addedAt": 1796394787562,
+      "updatedAt": 1796394787562,
+      "fileType": "audio"
+    },
+    {
+      "ino": "1088560",
+      "metadata": {
+        "filename": "Part 02.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Ada Writer/The Test Series/Second Book/Part 02.mp3",
+        "relPath": "Part 02.mp3",
+        "size": 40534,
+        "mtimeMs": 1796394784681,
+        "ctimeMs": 1796394784681,
+        "birthtimeMs": 1796394784662
+      },
+      "isSupplementary": null,
+      "addedAt": 1796394787562,
+      "updatedAt": 1796394787562,
+      "fileType": "audio"
+    },
+    {
+      "ino": "1088561",
+      "metadata": {
+        "filename": "Part 03.mp3",
+        "ext": ".mp3",
+        "path": "/audiobooks/Ada Writer/The Test Series/Second Book/Part 03.mp3",
+        "relPath": "Part 03.mp3",
+        "size": 40534,
+        "mtimeMs": 1796394784745,
+        "ctimeMs": 1796394784745,
+        "birthtimeMs": 1796394784723
+      },
+      "isSupplementary": null,
+      "addedAt": 1796394787562,
+      "updatedAt": 1796394787562,
+      "fileType": "audio"
+    },
+    {
+      "ino": "1088562",
+      "metadata": {
+        "filename": "metadata.json",
+        "ext": ".json",
+        "path": "/audiobooks/Ada Writer/The Test Series/Second Book/metadata.json",
+        "relPath": "metadata.json",
+        "size": 148,
+        "mtimeMs": 1796394784750,
+        "ctimeMs": 1796394784750,
+        "birthtimeMs": 1796394784749
+      },
+      "isSupplementary": null,
+      "addedAt": 1796394787562,
+      "updatedAt": 1796394787562,
+      "fileType": "metadata"
+    }
+  ],
+  "userMediaProgress": {
+    "id": "ff58c399-2108-477d-a64d-b35244ecc112",
+    "userId": "7f53ab3f-3fa8-44f2-89a6-6dbbaa8d0e98",
+    "libraryItemId": "799b7e8c-003c-456a-9804-259520a750df",
+    "episodeId": null,
+    "mediaItemId": "11c7e512-52a4-4349-afdd-3da16b002957",
+    "mediaItemType": "book",
+    "duration": 0,
+    "progress": 1,
+    "currentTime": 0,
+    "isFinished": true,
+    "hideFromContinueListening": false,
+    "ebookLocation": null,
+    "ebookProgress": 0,
+    "lastUpdate": 1796394790419,
+    "startedAt": 1796394790419,
+    "finishedAt": 1796394790419
+  },
+  "rssFeed": null
+}

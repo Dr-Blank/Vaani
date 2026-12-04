@@ -1,0 +1,118 @@
+{
+  "totalTime": 12,
+  "items": {
+    "099f763f-112f-4120-9020-eb1c40288022": {
+      "id": "099f763f-112f-4120-9020-eb1c40288022",
+      "timeListening": 12,
+      "mediaMetadata": {
+        "title": "First Book",
+        "subtitle": "A Test",
+        "authors": [
+          {
+            "id": "8b60a088-7244-4b12-8b2f-04007e8baaf5",
+            "name": "Ada Writer"
+          }
+        ],
+        "narrators": [
+          "Nora Reader"
+        ],
+        "series": [
+          {
+            "id": "5c4184f1-c4c0-4e5a-b1df-901361150087",
+            "name": "The Test Series",
+            "sequence": "1"
+          }
+        ],
+        "genres": [
+          "Fantasy"
+        ],
+        "publishedYear": "2020",
+        "publishedDate": null,
+        "publisher": "Silence Press",
+        "description": "<p>Thirty seconds of quiet.</p>",
+        "isbn": "9780000000001",
+        "asin": "B000000001",
+        "language": "en",
+        "explicit": false,
+        "abridged": false
+      }
+    }
+  },
+  "days": {
+    "2026-12-04": 12
+  },
+  "dayOfWeek": {
+    "Friday": 12
+  },
+  "today": 12,
+  "recentSessions": [
+    {
+      "id": "71b672af-c837-4ad2-a984-94083cbec7a1",
+      "userId": "75b5a2a3-6f29-433d-b2ae-c1733c9158dc",
+      "libraryId": "80f5a654-b534-4969-8c52-35c0ab17a699",
+      "libraryItemId": "099f763f-112f-4120-9020-eb1c40288022",
+      "bookId": "11f66659-68fe-4827-96cb-63fb63653017",
+      "episodeId": null,
+      "mediaType": "book",
+      "mediaMetadata": {
+        "title": "First Book",
+        "subtitle": "A Test",
+        "authors": [
+          {
+            "id": "8b60a088-7244-4b12-8b2f-04007e8baaf5",
+            "name": "Ada Writer"
+          }
+        ],
+        "narrators": [
+          "Nora Reader"
+        ],
+        "series": [
+          {
+            "id": "5c4184f1-c4c0-4e5a-b1df-901361150087",
+            "name": "The Test Series",
+            "sequence": "1"
+          }
+        ],
+        "genres": [
+          "Fantasy"
+        ],
+        "publishedYear": "2020",
+        "publishedDate": null,
+        "publisher": "Silence Press",
+        "description": "<p>Thirty seconds of quiet.</p>",
+        "isbn": "9780000000001",
+        "asin": "B000000001",
+        "language": "en",
+        "explicit": false,
+        "abridged": false
+      },
+      "chapters": [],
+      "displayTitle": "First Book",
+      "displayAuthor": "Ada Writer",
+      "coverPath": null,
+      "duration": 30,
+      "playMethod": 0,
+      "mediaPlayer": "fixture",
+      "deviceInfo": {
+        "id": "8f6b1f62-e5aa-4fcd-87d0-1e78f363c7ac",
+        "userId": "75b5a2a3-6f29-433d-b2ae-c1733c9158dc",
+        "deviceId": "fixture",
+        "ipAddress": "::ffff:0.0.0.0",
+        "clientVersion": "0.0.0",
+        "manufacturer": "",
+        "model": "",
+        "sdkVersion": "",
+        "clientName": "Vaani",
+        "deviceName": ""
+      },
+      "serverVersion": "3.0.0-beta",
+      "date": "2026-12-04",
+      "dayOfWeek": "Friday",
+      "timeListening": 12,
+      "startTime": 12,
+      "currentTime": 12,
+      "startedAt": 1796394865538,
+      "updatedAt": 1796394865589
+    }
+  ]
+}

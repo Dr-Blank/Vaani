@@ -1,0 +1,418 @@
+{
+  "id": "230d323b-549f-4170-9c7b-b1f68c0c4e6f",
+  "userId": "75b5a2a3-6f29-433d-b2ae-c1733c9158dc",
+  "libraryId": "80f5a654-b534-4969-8c52-35c0ab17a699",
+  "libraryItemId": "099f763f-112f-4120-9020-eb1c40288022",
+  "bookId": "11f66659-68fe-4827-96cb-63fb63653017",
+  "episodeId": null,
+  "mediaType": "book",
+  "mediaMetadata": {
+    "title": "First Book",
+    "subtitle": "A Test",
+    "authors": [
+      {
+        "id": "8b60a088-7244-4b12-8b2f-04007e8baaf5",
+        "name": "Ada Writer"
+      }
+    ],
+    "narrators": [
+      "Nora Reader"
+    ],
+    "series": [
+      {
+        "id": "5c4184f1-c4c0-4e5a-b1df-901361150087",
+        "name": "The Test Series",
+        "sequence": "1"
+      }
+    ],
+    "genres": [
+      "Fantasy"
+    ],
+    "publishedYear": "2020",
+    "publishedDate": null,
+    "publisher": "Silence Press",
+    "description": "<p>Thirty seconds of quiet.</p>",
+    "isbn": "9780000000001",
+    "asin": "B000000001",
+    "language": "en",
+    "explicit": false,
+    "abridged": false
+  },
+  "chapters": [
+    {
+      "start": 0,
+      "end": 10,
+      "title": "Opening",
+      "id": 0
+    },
+    {
+      "start": 10,
+      "end": 20,
+      "title": "Middle",
+      "id": 1
+    },
+    {
+      "start": 20,
+      "end": 30,
+      "title": "Ending",
+      "id": 2
+    }
+  ],
+  "displayTitle": "First Book",
+  "displayAuthor": "Ada Writer",
+  "coverPath": null,
+  "duration": 30,
+  "playMethod": 0,
+  "mediaPlayer": "fixture",
+  "deviceInfo": {
+    "id": "8f6b1f62-e5aa-4fcd-87d0-1e78f363c7ac",
+    "userId": "75b5a2a3-6f29-433d-b2ae-c1733c9158dc",
+    "deviceId": "fixture",
+    "ipAddress": "::ffff:0.0.0.0",
+    "clientVersion": "0.0.0",
+    "manufacturer": "",
+    "model": "",
+    "sdkVersion": "",
+    "clientName": "Vaani",
+    "deviceName": ""
+  },
+  "serverVersion": "3.0.0-beta",
+  "date": "2026-12-04",
+  "dayOfWeek": "Friday",
+  "timeListening": 0,
+  "startTime": 12,
+  "currentTime": 12,
+  "startedAt": 1796394869065,
+  "updatedAt": 1796394869065,
+  "audioTracks": [
+    {
+      "index": 1,
+      "ino": "1104318",
+      "metadata": {
+        "filename": "First Book.m4b",
+        "ext": ".m4b",
+        "path": "/audiobooks/Ada Writer/The Test Series/First Book/First Book.m4b",
+        "relPath": "First Book.m4b",
+        "size": 6939,
+        "mtimeMs": 1796394858306,
+        "ctimeMs": 1796394858306,
+        "birthtimeMs": 1796394858280
+      },
+      "addedAt": 1796394862507,
+      "updatedAt": 1796394862507,
+      "trackNumFromMeta": null,
+      "discNumFromMeta": null,
+      "trackNumFromFilename": null,
+      "discNumFromFilename": null,
+      "manuallyVerified": false,
+      "exclude": false,
+      "error": null,
+      "format": "QuickTime / MOV",
+      "duration": 30,
+      "bitRate": 702,
+      "language": "und",
+      "codec": "aac",
+      "timeBase": "1/22050",
+      "channels": 1,
+      "channelLayout": "mono",
+      "chapters": [
+        {
+          "start": 0,
+          "end": 10,
+          "title": "Opening",
+          "id": 0
+        },
+        {
+          "start": 10,
+          "end": 20,
+          "title": "Middle",
+          "id": 1
+        },
+        {
+          "start": 20,
+          "end": 30,
+          "title": "Ending",
+          "id": 2
+        }
+      ],
+      "embeddedCoverArt": null,
+      "metaTags": {
+        "tagAlbum": "First Book",
+        "tagArtist": "Ada Writer",
+        "tagGenre": "Fantasy",
+        "tagTitle": "First Book",
+        "tagAlbumArtist": "Ada Writer",
+        "tagDate": "2020",
+        "tagComposer": "Nora Reader",
+        "tagEncoder": "Lavf62.12.103"
+      },
+      "mimeType": "audio/mp4",
+      "title": "First Book.m4b",
+      "startOffset": 0,
+      "contentUrl": "/api/items/099f763f-112f-4120-9020-eb1c40288022/file/1104318"
+    }
+  ],
+  "libraryItem": {
+    "id": "099f763f-112f-4120-9020-eb1c40288022",
+    "ino": "1104331",
+    "oldLibraryItemId": null,
+    "libraryId": "80f5a654-b534-4969-8c52-35c0ab17a699",
+    "folderId": "201dab4c-bfbc-4cf7-b77a-f8d0a89a6d01",
+    "path": "/audiobooks/Ada Writer/The Test Series/First Book",
+    "relPath": "Ada Writer/The Test Series/First Book",
+    "isFile": false,
+    "mtimeMs": 1796394858311,
+    "ctimeMs": 1796394858311,
+    "birthtimeMs": 1796394858244,
+    "addedAt": 1796394862512,
+    "updatedAt": 1796394862512,
+    "isMissing": false,
+    "isInvalid": false,
+    "mediaType": "book",
+    "media": {
+      "id": "11f66659-68fe-4827-96cb-63fb63653017",
+      "metadata": {
+        "title": "First Book",
+        "subtitle": "A Test",
+        "authors": [
+          {
+            "id": "8b60a088-7244-4b12-8b2f-04007e8baaf5",
+            "name": "Ada Writer"
+          }
+        ],
+        "narrators": [
+          "Nora Reader"
+        ],
+        "series": [
+          {
+            "id": "5c4184f1-c4c0-4e5a-b1df-901361150087",
+            "name": "The Test Series",
+            "sequence": "1"
+          }
+        ],
+        "genres": [
+          "Fantasy"
+        ],
+        "publishedYear": "2020",
+        "publishedDate": null,
+        "publisher": "Silence Press",
+        "description": "<p>Thirty seconds of quiet.</p>",
+        "isbn": "9780000000001",
+        "asin": "B000000001",
+        "language": "en",
+        "explicit": false,
+        "abridged": false,
+        "titleIgnorePrefix": "First Book",
+        "authorName": "Ada Writer",
+        "authorNameLF": "Writer, Ada",
+        "narratorName": "Nora Reader",
+        "seriesName": "The Test Series #1",
+        "descriptionPlain": "Thirty seconds of quiet."
+      },
+      "coverPath": null,
+      "tags": [
+        "fixture"
+      ],
+      "numTracks": 1,
+      "numAudioFiles": 1,
+      "numChapters": 3,
+      "duration": 30,
+      "size": 6939,
+      "libraryItemId": "099f763f-112f-4120-9020-eb1c40288022",
+      "audioFiles": [
+        {
+          "index": 1,
+          "ino": "1104318",
+          "metadata": {
+            "filename": "First Book.m4b",
+            "ext": ".m4b",
+            "path": "/audiobooks/Ada Writer/The Test Series/First Book/First Book.m4b",
+            "relPath": "First Book.m4b",
+            "size": 6939,
+            "mtimeMs": 1796394858306,
+            "ctimeMs": 1796394858306,
+            "birthtimeMs": 1796394858280
+          },
+          "addedAt": 1796394862507,
+          "updatedAt": 1796394862507,
+          "trackNumFromMeta": null,
+          "discNumFromMeta": null,
+          "trackNumFromFilename": null,
+          "discNumFromFilename": null,
+          "manuallyVerified": false,
+          "exclude": false,
+          "error": null,
+          "format": "QuickTime / MOV",
+          "duration": 30,
+          "bitRate": 702,
+          "language": "und",
+          "codec": "aac",
+          "timeBase": "1/22050",
+          "channels": 1,
+          "channelLayout": "mono",
+          "chapters": [
+            {
+              "start": 0,
+              "end": 10,
+              "title": "Opening",
+              "id": 0
+            },
+            {
+              "start": 10,
+              "end": 20,
+              "title": "Middle",
+              "id": 1
+            },
+            {
+              "start": 20,
+              "end": 30,
+              "title": "Ending",
+              "id": 2
+            }
+          ],
+          "embeddedCoverArt": null,
+          "metaTags": {
+            "tagAlbum": "First Book",
+            "tagArtist": "Ada Writer",
+            "tagGenre": "Fantasy",
+            "tagTitle": "First Book",
+            "tagAlbumArtist": "Ada Writer",
+            "tagDate": "2020",
+            "tagComposer": "Nora Reader",
+            "tagEncoder": "Lavf62.12.103"
+          },
+          "mimeType": "audio/mp4"
+        }
+      ],
+      "chapters": [
+        {
+          "start": 0,
+          "end": 10,
+          "title": "Opening",
+          "id": 0
+        },
+        {
+          "start": 10,
+          "end": 20,
+          "title": "Middle",
+          "id": 1
+        },
+        {
+          "start": 20,
+          "end": 30,
+          "title": "Ending",
+          "id": 2
+        }
+      ],
+      "ebookFile": null,
+      "tracks": [
+        {
+          "index": 1,
+          "ino": "1104318",
+          "metadata": {
+            "filename": "First Book.m4b",
+            "ext": ".m4b",
+            "path": "/audiobooks/Ada Writer/The Test Series/First Book/First Book.m4b",
+            "relPath": "First Book.m4b",
+            "size": 6939,
+            "mtimeMs": 1796394858306,
+            "ctimeMs": 1796394858306,
+            "birthtimeMs": 1796394858280
+          },
+          "addedAt": 1796394862507,
+          "updatedAt": 1796394862507,
+          "trackNumFromMeta": null,
+          "discNumFromMeta": null,
+          "trackNumFromFilename": null,
+          "discNumFromFilename": null,
+          "manuallyVerified": false,
+          "exclude": false,
+          "error": null,
+          "format": "QuickTime / MOV",
+          "duration": 30,
+          "bitRate": 702,
+          "language": "und",
+          "codec": "aac",
+          "timeBase": "1/22050",
+          "channels": 1,
+          "channelLayout": "mono",
+          "chapters": [
+            {
+              "start": 0,
+              "end": 10,
+              "title": "Opening",
+              "id": 0
+            },
+            {
+              "start": 10,
+              "end": 20,
+              "title": "Middle",
+              "id": 1
+            },
+            {
+              "start": 20,
+              "end": 30,
+              "title": "Ending",
+              "id": 2
+            }
+          ],
+          "embeddedCoverArt": null,
+          "metaTags": {
+            "tagAlbum": "First Book",
+            "tagArtist": "Ada Writer",
+            "tagGenre": "Fantasy",
+            "tagTitle": "First Book",
+            "tagAlbumArtist": "Ada Writer",
+            "tagDate": "2020",
+            "tagComposer": "Nora Reader",
+            "tagEncoder": "Lavf62.12.103"
+          },
+          "mimeType": "audio/mp4",
+          "title": "First Book.m4b",
+          "startOffset": 0,
+          "contentUrl": "/api/items/099f763f-112f-4120-9020-eb1c40288022/file/1104318"
+        }
+      ]
+    },
+    "numFiles": 2,
+    "size": 7290,
+    "lastScan": 1796394862511,
+    "scanVersion": "3.0.0-beta",
+    "libraryFiles": [
+      {
+        "ino": "1104318",
+        "metadata": {
+          "filename": "First Book.m4b",
+          "ext": ".m4b",
+          "path": "/audiobooks/Ada Writer/The Test Series/First Book/First Book.m4b",
+          "relPath": "First Book.m4b",
+          "size": 6939,
+          "mtimeMs": 1796394858306,
+          "ctimeMs": 1796394858306,
+          "birthtimeMs": 1796394858280
+        },
+        "isSupplementary": null,
+        "addedAt": 1796394862246,
+        "updatedAt": 1796394862246,
+        "fileType": "audio"
+      },
+      {
+        "ino": "1104322",
+        "metadata": {
+          "filename": "metadata.json",
+          "ext": ".json",
+          "path": "/audiobooks/Ada Writer/The Test Series/First Book/metadata.json",
+          "relPath": "metadata.json",
+          "size": 351,
+          "mtimeMs": 1796394858311,
+          "ctimeMs": 1796394858311,
+          "birthtimeMs": 1796394858311
+        },
+        "isSupplementary": null,
+        "addedAt": 1796394862246,
+        "updatedAt": 1796394862246,
+        "fileType": "metadata"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "b1b78735-cb8d-47d7-87cf-019859fb149d",
+  "name": "The Test Series",
+  "nameIgnorePrefix": "Test Series, The",
+  "description": null,
+  "addedAt": 1796394667212,
+  "updatedAt": 1796394667212,
+  "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+  "progress": {
+    "libraryItemIds": [
+      "c83471e9-e0cd-4d97-8549-7cae00465087",
+      "589930f9-9dd6-43bb-a900-796251e092c2"
+    ],
+    "libraryItemIdsFinished": [
+      "589930f9-9dd6-43bb-a900-796251e092c2"
+    ],
+    "isFinished": false
+  }
+}

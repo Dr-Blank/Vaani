@@ -1,0 +1,125 @@
+{
+  "results": [
+    {
+      "id": "b1b78735-cb8d-47d7-87cf-019859fb149d",
+      "name": "The Test Series",
+      "nameIgnorePrefix": "Test Series, The",
+      "description": null,
+      "addedAt": 1796394667212,
+      "updatedAt": 1796394667212,
+      "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+      "books": [
+        {
+          "id": "c83471e9-e0cd-4d97-8549-7cae00465087",
+          "ino": "1075338",
+          "oldLibraryItemId": null,
+          "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+          "folderId": "abd2d57f-c1e2-4d06-ad61-609a172e15e0",
+          "path": "/audiobooks/Ada Writer/The Test Series/First Book",
+          "relPath": "Ada Writer/The Test Series/First Book",
+          "isFile": false,
+          "mtimeMs": 1796394664244,
+          "ctimeMs": 1796394664244,
+          "birthtimeMs": 1796394664164,
+          "addedAt": 1796394667293,
+          "updatedAt": 1796394667293,
+          "isMissing": false,
+          "isInvalid": false,
+          "mediaType": "book",
+          "media": {
+            "id": "fe70fdfd-202b-465a-b059-bf6da4304aae",
+            "metadata": {
+              "title": "First Book",
+              "titleIgnorePrefix": "First Book",
+              "subtitle": "A Test",
+              "authorName": "Ada Writer",
+              "authorNameLF": "Writer, Ada",
+              "narratorName": "Nora Reader",
+              "seriesName": "The Test Series #1",
+              "genres": [
+                "Fantasy"
+              ],
+              "publishedYear": "2020",
+              "publishedDate": null,
+              "publisher": "Silence Press",
+              "description": "<p>Thirty seconds of quiet.</p>",
+              "isbn": "9780000000001",
+              "asin": "B000000001",
+              "language": "en",
+              "explicit": false,
+              "abridged": false
+            },
+            "coverPath": null,
+            "tags": [
+              "fixture"
+            ],
+            "numTracks": 1,
+            "numAudioFiles": 1,
+            "numChapters": 3,
+            "duration": 30,
+            "size": 6939
+          },
+          "numFiles": 2,
+          "size": 7290
+        },
+        {
+          "id": "589930f9-9dd6-43bb-a900-796251e092c2",
+          "ino": "1075341",
+          "oldLibraryItemId": null,
+          "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+          "folderId": "abd2d57f-c1e2-4d06-ad61-609a172e15e0",
+          "path": "/audiobooks/Ada Writer/The Test Series/Second Book",
+          "relPath": "Ada Writer/The Test Series/Second Book",
+          "isFile": false,
+          "mtimeMs": 1796394664426,
+          "ctimeMs": 1796394664426,
+          "birthtimeMs": 1796394664244,
+          "addedAt": 1796394667205,
+          "updatedAt": 1796394667205,
+          "isMissing": false,
+          "isInvalid": false,
+          "mediaType": "book",
+          "media": {
+            "id": "95874943-d399-42f6-98e3-46cb0fe8d71a",
+            "metadata": {
+              "title": "Second Book",
+              "titleIgnorePrefix": "Second Book",
+              "subtitle": null,
+              "authorName": "Ada Writer",
+              "authorNameLF": "Writer, Ada",
+              "narratorName": "Nora Reader",
+              "seriesName": "The Test Series #2",
+              "genres": [
+                "Fantasy"
+              ],
+              "publishedYear": null,
+              "publishedDate": null,
+              "publisher": null,
+              "description": null,
+              "isbn": null,
+              "asin": null,
+              "language": "en",
+              "explicit": false,
+              "abridged": false
+            },
+            "coverPath": null,
+            "tags": [],
+            "numTracks": 3,
+            "numAudioFiles": 3,
+            "numChapters": 3,
+            "duration": 30.171429,
+            "size": 121602
+          },
+          "numFiles": 4,
+          "size": 121750
+        }
+      ]
+    }
+  ],
+  "total": 1,
+  "limit": 10,
+  "page": 0,
+  "sortDesc": false,
+  "minified": false,
+  "include": ""
+}
