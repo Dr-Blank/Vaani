@@ -2,8 +2,10 @@ name: PR Title
 
 # PRs are squash-merged, so the PR title becomes the commit on main that
 # git-cliff reads for release notes. Enforce Conventional Commits format.
+# pull_request, not pull_request_target: GitHub blocks the latter on public
+# repos by default, and this check only reads the title.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
