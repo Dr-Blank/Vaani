@@ -9,12 +9,16 @@ enum ImageFormat { jpeg, webp }
 
 /// An image the server can scale. Holds no credentials: the image loader adds
 /// auth when it fetches, so snapshots stay safe to persist.
+///
+/// Holds a path, not a URL, so a saved snapshot keeps working when the
+/// account's server URL changes (LAN address ↔ public domain).
 @freezed
 abstract class ImageRef with _$ImageRef {
   const ImageRef._();
 
   const factory ImageRef({
-    required Uri url,
+    /// Relative to the server URL, without a leading `/`.
+    required String path,
 
     /// Query parameter the server reads for width, if it can resize.
     String? widthParam,
@@ -27,13 +31,22 @@ abstract class ImageRef with _$ImageRef {
   factory ImageRef.fromJson(Map<String, dynamic> json) =>
       _$ImageRefFromJson(json);
 
-  Uri uri({int? width, ImageFormat? format}) {
-    final extra = {
+  /// The image's URL on [server], which may sit under a reverse-proxy
+  /// subpath. The server's own query and fragment are dropped.
+  Uri resolve(Uri server, {int? width, ImageFormat? format}) {
+    final root = server.path.endsWith('/') ? server.path : '${server.path}/';
+    final query = {
       if (width != null && widthParam != null) widthParam!: '$width',
       if (format != null && formatParam != null) formatParam!: format.name,
     };
-    if (extra.isEmpty) return url;
-    return url.replace(queryParameters: {...url.queryParameters, ...extra});
+    return Uri(
+      scheme: server.scheme,
+      userInfo: server.userInfo.isEmpty ? null : server.userInfo,
+      host: server.host,
+      port: server.hasPort ? server.port : null,
+      path: '$root$path',
+      queryParameters: query.isEmpty ? null : query,
+    );
   }
 }
 

@@ -114,6 +114,20 @@ void main() {
     );
   });
 
+  test('cover resolves against whichever server URL the account has', () async {
+    final backend = await _backend();
+    final cover = backend.items.cover(const ItemId('li_1'));
+
+    expect(
+      cover.resolve(Uri.parse('https://abs.test'), width: 400).toString(),
+      'https://abs.test/api/items/li_1/cover?width=400',
+    );
+    expect(
+      cover.resolve(Uri.parse('http://10.0.0.2:8080/abs/')).toString(),
+      'http://10.0.0.2:8080/abs/api/items/li_1/cover',
+    );
+  });
+
   group('errors', () {
     test('401 is UnauthorizedException', () async {
       final backend = await _backend({

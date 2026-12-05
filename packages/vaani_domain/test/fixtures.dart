@@ -5,7 +5,7 @@ import 'package:vaani_domain/vaani_domain.dart';
 final t0 = DateTime.utc(2026, 12, 4, 10, 30);
 
 final cover = ImageRef(
-  url: Uri.parse('https://abs.example/api/items/li_1/cover'),
+  path: 'api/items/li_1/cover',
   widthParam: 'width',
   formatParam: 'format',
   headers: {'X-Extra': '1'},

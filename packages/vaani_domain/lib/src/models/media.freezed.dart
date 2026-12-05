@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ImageRef {
 
- Uri get url;/// Query parameter the server reads for width, if it can resize.
+/// Relative to the server URL, without a leading `/`.
+ String get path;/// Query parameter the server reads for width, if it can resize.
  String? get widthParam;/// Query parameter the server reads for output format, if it can convert.
  String? get formatParam; Map<String, String> get headers;
 /// Create a copy of ImageRef
@@ -32,20 +33,20 @@ $ImageRefCopyWith<ImageRef> get copyWith => _$ImageRefCopyWithImpl<ImageRef>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as ImageRef;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageRef&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.widthParam, _this.widthParam) || other.widthParam == _this.widthParam)&&(identical(other.formatParam, _this.formatParam) || other.formatParam == _this.formatParam)&&const DeepCollectionEquality().equals(other.headers, _this.headers));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageRef&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.widthParam, _this.widthParam) || other.widthParam == _this.widthParam)&&(identical(other.formatParam, _this.formatParam) || other.formatParam == _this.formatParam)&&const DeepCollectionEquality().equals(other.headers, _this.headers));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ImageRef;
-  return Object.hash(runtimeType,_this.url,_this.widthParam,_this.formatParam,const DeepCollectionEquality().hash(_this.headers));
+  return Object.hash(runtimeType,_this.path,_this.widthParam,_this.formatParam,const DeepCollectionEquality().hash(_this.headers));
 }
 
 @override
 String toString() {
   final _this = this as ImageRef;
-  return 'ImageRef(url: ${_this.url}, widthParam: ${_this.widthParam}, formatParam: ${_this.formatParam}, headers: ${_this.headers})';
+  return 'ImageRef(path: ${_this.path}, widthParam: ${_this.widthParam}, formatParam: ${_this.formatParam}, headers: ${_this.headers})';
 }
 
 
@@ -56,7 +57,7 @@ abstract mixin class $ImageRefCopyWith<$Res>  {
   factory $ImageRefCopyWith(ImageRef value, $Res Function(ImageRef) _then) = _$ImageRefCopyWithImpl;
 @useResult
 $Res call({
- Uri url, String? widthParam, String? formatParam, Map<String, String> headers
+ String path, String? widthParam, String? formatParam, Map<String, String> headers
 });
 
 
@@ -73,10 +74,10 @@ class _$ImageRefCopyWithImpl<$Res>
 
 /// Create a copy of ImageRef
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? url = null,Object? widthParam = freezed,Object? formatParam = freezed,Object? headers = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? path = null,Object? widthParam = freezed,Object? formatParam = freezed,Object? headers = null,}) {
   return _then(ImageRef(
-url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
-as Uri,widthParam: freezed == widthParam ? _self.widthParam : widthParam // ignore: cast_nullable_to_non_nullable
+path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String,widthParam: freezed == widthParam ? _self.widthParam : widthParam // ignore: cast_nullable_to_non_nullable
 as String?,formatParam: freezed == formatParam ? _self.formatParam : formatParam // ignore: cast_nullable_to_non_nullable
 as String?,headers: null == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,
@@ -164,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Uri url,  String? widthParam,  String? formatParam,  Map<String, String> headers)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String path,  String? widthParam,  String? formatParam,  Map<String, String> headers)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ImageRef() when $default != null:
-return $default(_that.url,_that.widthParam,_that.formatParam,_that.headers);case _:
+return $default(_that.path,_that.widthParam,_that.formatParam,_that.headers);case _:
   return orElse();
 
 }
@@ -185,10 +186,10 @@ return $default(_that.url,_that.widthParam,_that.formatParam,_that.headers);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Uri url,  String? widthParam,  String? formatParam,  Map<String, String> headers)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String path,  String? widthParam,  String? formatParam,  Map<String, String> headers)  $default,) {final _that = this;
 switch (_that) {
 case _ImageRef():
-return $default(_that.url,_that.widthParam,_that.formatParam,_that.headers);case _:
+return $default(_that.path,_that.widthParam,_that.formatParam,_that.headers);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +206,10 @@ return $default(_that.url,_that.widthParam,_that.formatParam,_that.headers);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Uri url,  String? widthParam,  String? formatParam,  Map<String, String> headers)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String path,  String? widthParam,  String? formatParam,  Map<String, String> headers)?  $default,) {final _that = this;
 switch (_that) {
 case _ImageRef() when $default != null:
-return $default(_that.url,_that.widthParam,_that.formatParam,_that.headers);case _:
+return $default(_that.path,_that.widthParam,_that.formatParam,_that.headers);case _:
   return null;
 
 }
@@ -220,10 +221,11 @@ return $default(_that.url,_that.widthParam,_that.formatParam,_that.headers);case
 @JsonSerializable()
 
 class _ImageRef extends ImageRef {
-  const _ImageRef({required this.url, this.widthParam, this.formatParam,  Map<String, String> headers = const {}}): _headers = headers,super._();
+  const _ImageRef({required this.path, this.widthParam, this.formatParam,  Map<String, String> headers = const {}}): _headers = headers,super._();
   factory _ImageRef.fromJson(Map<String, dynamic> json) => _$ImageRefFromJson(json);
 
-@override final  Uri url;
+/// Relative to the server URL, without a leading `/`.
+@override final  String path;
 /// Query parameter the server reads for width, if it can resize.
 @override final  String? widthParam;
 /// Query parameter the server reads for output format, if it can convert.
@@ -249,18 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageRef&&(identical(other.url, url) || other.url == url)&&(identical(other.widthParam, widthParam) || other.widthParam == widthParam)&&(identical(other.formatParam, formatParam) || other.formatParam == formatParam)&&const DeepCollectionEquality().equals(other.headers, _headers));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageRef&&(identical(other.path, path) || other.path == path)&&(identical(other.widthParam, widthParam) || other.widthParam == widthParam)&&(identical(other.formatParam, formatParam) || other.formatParam == formatParam)&&const DeepCollectionEquality().equals(other.headers, _headers));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,url,widthParam,formatParam,const DeepCollectionEquality().hash(_headers));
+    return Object.hash(runtimeType,path,widthParam,formatParam,const DeepCollectionEquality().hash(_headers));
 }
 
 @override
 String toString() {
-    return 'ImageRef(url: $url, widthParam: $widthParam, formatParam: $formatParam, headers: $headers)';
+    return 'ImageRef(path: $path, widthParam: $widthParam, formatParam: $formatParam, headers: $headers)';
 }
 
 
@@ -271,7 +273,7 @@ abstract mixin class _$ImageRefCopyWith<$Res> implements $ImageRefCopyWith<$Res>
   factory _$ImageRefCopyWith(_ImageRef value, $Res Function(_ImageRef) _then) = __$ImageRefCopyWithImpl;
 @override @useResult
 $Res call({
- Uri url, String? widthParam, String? formatParam, Map<String, String> headers
+ String path, String? widthParam, String? formatParam, Map<String, String> headers
 });
 
 
@@ -288,10 +290,10 @@ class __$ImageRefCopyWithImpl<$Res>
 
 /// Create a copy of ImageRef
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? url = null,Object? widthParam = freezed,Object? formatParam = freezed,Object? headers = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? path = null,Object? widthParam = freezed,Object? formatParam = freezed,Object? headers = null,}) {
   return _then(_ImageRef(
-url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
-as Uri,widthParam: freezed == widthParam ? _self.widthParam : widthParam // ignore: cast_nullable_to_non_nullable
+path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String,widthParam: freezed == widthParam ? _self.widthParam : widthParam // ignore: cast_nullable_to_non_nullable
 as String?,formatParam: freezed == formatParam ? _self.formatParam : formatParam // ignore: cast_nullable_to_non_nullable
 as String?,headers: null == headers ? _self._headers : headers // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,

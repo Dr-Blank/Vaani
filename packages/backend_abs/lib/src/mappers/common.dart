@@ -22,13 +22,13 @@ class AbsUrls {
   );
 
   ImageRef itemCover(String itemId) => ImageRef(
-    url: resolve('/api/items/$itemId/cover'),
+    path: 'api/items/$itemId/cover',
     widthParam: 'width',
     formatParam: 'format',
   );
 
   ImageRef authorImage(String authorId) => ImageRef(
-    url: resolve('/api/authors/$authorId/image'),
+    path: 'api/authors/$authorId/image',
     widthParam: 'width',
     formatParam: 'format',
   );
