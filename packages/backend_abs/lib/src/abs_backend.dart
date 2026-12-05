@@ -36,6 +36,28 @@ final class AbsBackend implements MediaBackend {
     };
   }
 
+  /// The server at [baseUrl], or null when it is not Audiobookshelf. Throws
+  /// [TooOldException] for servers below 2.26.0, [NetworkException] when
+  /// nothing answers and [ServerException] for a 5xx, which says nothing
+  /// about what runs behind it.
+  static Future<ServerInfo?> probe(Uri baseUrl, {http.Client? client}) async {
+    final api = abs.AudiobookshelfApi(baseUrl: baseUrl, client: client);
+    try {
+      final status = await absCall(
+        (onResponse) => api.server.status(responseErrorHandler: onResponse),
+      );
+      if (status.app != 'audiobookshelf') return null;
+      return mapServerInfo(AbsUrls(api.baseUrl), status);
+    } on NotFoundException {
+      return null;
+    } on ServerException catch (e) {
+      if (e.status >= 500) rethrow;
+      return null;
+    } finally {
+      if (client == null) api.dispose();
+    }
+  }
+
   /// Signs in with a username and password. Throws [TooOldException] for
   /// servers below 2.26.0 before sending the password, and
   /// [UnauthorizedException] when the server refuses it.

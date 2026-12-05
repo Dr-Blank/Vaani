@@ -27,6 +27,8 @@ final decoders = <String, Object Function(Json)>{
   'DownloadFile': DownloadFile.fromJson,
   'ListeningStats': ListeningStats.fromJson,
   'PlaybackClient': PlaybackClient.fromJson,
+  'TokenCredentials': Credentials.fromJson,
+  'ApiKeyCredentials': Credentials.fromJson,
 };
 
 Json encode(Object model) =>

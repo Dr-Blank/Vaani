@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and below. Keep in step with data_extraction_rules.xml.
+     The database key stays in the Keystore, which is never backed up, so a
+     restored database or secure-storage file could not be read. -->
+<full-backup-content>
+    <exclude domain="file" path="vaani.db" />
+    <exclude domain="file" path="vaani.db-wal" />
+    <exclude domain="file" path="vaani.db-shm" />
+    <exclude domain="file" path="vaani.db-journal" />
+    <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+</full-backup-content>

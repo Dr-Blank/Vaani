@@ -294,4 +294,9 @@ final persisted = <String, Object>{
     model: 'x',
     supportedMimeTypes: ['audio/mpeg'],
   ),
+  'TokenCredentials': const Credentials.tokens(
+    accessToken: 'access',
+    refreshToken: 'refresh',
+  ),
+  'ApiKeyCredentials': const Credentials.apiKey('key'),
 };

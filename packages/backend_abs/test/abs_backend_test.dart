@@ -114,6 +114,50 @@ void main() {
     );
   });
 
+  group('probe', () {
+    Future<ServerInfo?> probe(http.Response Function() status) =>
+        AbsBackend.probe(
+          Uri.parse('https://abs.test'),
+          client: MockClient((request) async {
+            expect(request.url.path, '/status');
+            return status();
+          }),
+        );
+
+    test('recognises an Audiobookshelf server', () async {
+      final info = await probe(() => _ok(_json('status')));
+
+      expect(info?.backendKind, BackendKind.audiobookshelf);
+      expect(info?.version, _version);
+    });
+
+    test('is null for another app answering /status', () async {
+      expect(
+        await probe(() => _ok({..._json('status'), 'app': 'jellyfin'})),
+        isNull,
+      );
+    });
+
+    test('is null when /status is missing or not JSON', () async {
+      expect(await probe(() => http.Response('nope', 404)), isNull);
+      expect(await probe(() => http.Response('<html>', 200)), isNull);
+    });
+
+    test('a 5xx is an error, not a verdict on the server', () {
+      expect(
+        probe(() => http.Response('Bad Gateway', 502)),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test('refuses servers older than 2.26.0', () {
+      expect(
+        probe(() => _ok({..._json('status'), 'serverVersion': '2.25.0'})),
+        throwsA(isA<TooOldException>()),
+      );
+    });
+  });
+
   test('cover resolves against whichever server URL the account has', () async {
     final backend = await _backend();
     final cover = backend.items.cover(const ItemId('li_1'));
