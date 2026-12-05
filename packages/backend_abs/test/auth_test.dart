@@ -49,6 +49,9 @@ class _Server {
           200,
         );
       case '/login':
+        if (request.headers['x-return-tokens'] != 'true') {
+          return http.Response('legacy login not expected', 400);
+        }
         final body = jsonDecode(request.body) as Map;
         if (body['password'] != 'pw') return http.Response('no', 401);
         final login = _json('login');
@@ -126,6 +129,7 @@ void main() {
         ),
         throwsA(isA<UnauthorizedException>()),
       );
+      expect(server.count('/login'), 1);
       expect(server.count('/auth/refresh'), 0);
     });
   });
@@ -148,6 +152,31 @@ void main() {
         accessToken: server.valid,
         refreshToken: 'r1',
       );
+      expect(reported, [renewed]);
+      expect(backend.credentials, renewed);
+    });
+
+    // An app restart more than an hour after the last request.
+    test('at open is renewed and the new pair is reported', () async {
+      final server = _Server();
+      final stored = Credentials.tokens(
+        accessToken: server.issue('expired', const Duration(hours: -1)),
+        refreshToken: 'r0',
+      );
+      final reported = <Credentials>[];
+
+      final backend = await AbsBackend.open(
+        _base,
+        stored,
+        onCredentialsChanged: reported.add,
+        client: server.client,
+      );
+
+      final renewed = Credentials.tokens(
+        accessToken: server.valid,
+        refreshToken: 'r1',
+      );
+      expect(server.count('/auth/refresh'), 1);
       expect(reported, [renewed]);
       expect(backend.credentials, renewed);
     });
@@ -207,6 +236,7 @@ void main() {
         backend.auth.requestHeaders(),
         throwsA(isA<UnauthorizedException>()),
       );
+      expect(server.count('/auth/refresh'), 1);
     });
   });
 
@@ -224,6 +254,7 @@ void main() {
         backend.libraries.list(),
         throwsA(isA<UnauthorizedException>()),
       );
+      expect(server.count('/api/libraries'), 1);
       expect(server.count('/auth/refresh'), 0);
       expect(backend.credentials, isA<ApiKeyCredentials>());
     });

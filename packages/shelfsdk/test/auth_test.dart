@@ -36,14 +36,12 @@ class _Server {
           }),
           200,
         );
-      case '/api/me':
+      case '/api/me' || '/logout':
         return request.headers['authorization'] == 'Bearer $valid'
             ? http.Response('{}', 200)
             : http.Response('Unauthorized', 401);
       case '/login':
         return http.Response('Unauthorized', 401);
-      case '/logout':
-        return http.Response('', 200);
     }
     return http.Response('not found', 404);
   });
@@ -88,6 +86,7 @@ void main() {
         );
 
         expect(response, isNotNull);
+        expect((sent.method, sent.url.path), ('POST', '/login'));
         expect(sent.headers['x-return-tokens'], 'true');
         expect(api.token, 'access');
         expect(api.refreshToken, 'refresh');
@@ -141,6 +140,7 @@ void main() {
       final response = await api.login(username: 'u', password: 'wrong');
 
       expect(response, isNull);
+      expect(server.requests.map((r) => r.url.path), ['/login']);
       expect(server.refreshCalls, 0);
     });
   });
@@ -198,7 +198,7 @@ void main() {
       final response = await _me(api);
 
       expect(response.statusCode, 401);
-      expect(server.refreshCalls, 0);
+      expect(server.requests.map((r) => r.url.path), ['/api/me']);
     });
   });
 
@@ -212,5 +212,32 @@ void main() {
     expect(logout.headers['x-refresh-token'], 'r0');
     expect(api.token, isNull);
     expect(api.refreshToken, isNull);
+  });
+
+  test('logout after a renewal names the renewed refresh token', () async {
+    final server = _Server();
+    final api = server.api();
+
+    await api.server.logout();
+
+    final logouts = server.requests.where((r) => r.url.path == '/logout');
+    expect(logouts.map((r) => r.headers['x-refresh-token']), ['r0', 'r1']);
+    expect(api.token, isNull);
+  });
+
+  test('a refresh does not overwrite tokens set while it ran', () async {
+    final server = _Server()..holdRefresh = Completer();
+    final api = server.api();
+
+    final refreshing = api.refresh();
+    await pumpEventQueue();
+    api
+      ..token = 'other-user'
+      ..refreshToken = 'other-refresh';
+    server.holdRefresh!.complete();
+    await refreshing;
+
+    expect(api.token, 'other-user');
+    expect(api.refreshToken, 'other-refresh');
   });
 }

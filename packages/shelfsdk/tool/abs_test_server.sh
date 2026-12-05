@@ -9,6 +9,8 @@
 #     tool/abs_test_server.sh up 2.26.0
 # Media lives in Docker volumes, not bind mounts, so a remote daemon works too.
 # The port binds to localhost unless ABS_BIND says otherwise.
+# ACCESS_TOKEN_EXPIRY (seconds), if set, is passed to the server, e.g. 60 to
+# check that clients survive token expiry.
 #
 # Users are fixed and public: root/root (admin) and listener/listener. The
 # server is disposable and holds only generated silence.
@@ -120,6 +122,7 @@ done
 '
 
 docker run -d --rm --name "$name" "${labels[@]}" -p "$bind::80" \
+  ${ACCESS_TOKEN_EXPIRY:+-e "ACCESS_TOKEN_EXPIRY=$ACCESS_TOKEN_EXPIRY"} \
   -v "$name-books:/audiobooks:ro" -v "$name-podcasts:/podcasts:ro" \
   "$image" >/dev/null
 port=$(docker port "$name" 80/tcp | head -1 | sed 's/.*://')

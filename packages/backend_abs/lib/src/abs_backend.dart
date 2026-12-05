@@ -47,22 +47,38 @@ final class AbsBackend implements MediaBackend {
     http.Client? client,
   }) async {
     final api = abs.AudiobookshelfApi(baseUrl: baseUrl, client: client);
-    final server = await _serverInfo(api);
-    final login = await absCall(
-      (onResponse) => api.server.login(
-        username: username,
-        password: password,
-        returnTokens: true,
-        responseErrorHandler: onResponse,
-      ),
-    );
-    return AbsBackend._(
-      api,
-      server,
-      mapUser(login.user),
-      _credentialsOf(api),
-      onCredentialsChanged,
-    );
+    return _disposeOnError(api, client, () async {
+      final server = await _serverInfo(api);
+      final login = await absCall(
+        (onResponse) => api.server.login(
+          username: username,
+          password: password,
+          returnTokens: true,
+          responseErrorHandler: onResponse,
+        ),
+      );
+      return AbsBackend._(
+        api,
+        server,
+        mapUser(login.user),
+        _credentialsOf(api),
+        onCredentialsChanged,
+      );
+    });
+  }
+
+  /// Frees [api] if [build] fails, unless the caller owns its [client].
+  static Future<AbsBackend> _disposeOnError(
+    abs.AudiobookshelfApi api,
+    http.Client? client,
+    Future<AbsBackend> Function() build,
+  ) async {
+    try {
+      return await build();
+    } catch (_) {
+      if (client == null) api.dispose();
+      rethrow;
+    }
   }
 
   /// Opens a backend with stored [credentials], or an API key the user
@@ -86,10 +102,14 @@ final class AbsBackend implements MediaBackend {
       },
       client: client,
     );
-    return connect(
+    return _disposeOnError(
       api,
-      credentials: credentials,
-      onCredentialsChanged: onCredentialsChanged,
+      client,
+      () => connect(
+        api,
+        credentials: credentials,
+        onCredentialsChanged: onCredentialsChanged,
+      ),
     );
   }
 
@@ -101,6 +121,12 @@ final class AbsBackend implements MediaBackend {
     Credentials? credentials,
     CredentialsChanged? onCredentialsChanged,
   }) async {
+    // The first request may already renew a stored, expired access token.
+    var current = credentials ?? _credentialsOf(api);
+    api.onTokensChanged = (access, refresh) {
+      current = Credentials.tokens(accessToken: access, refreshToken: refresh);
+      onCredentialsChanged?.call(current);
+    };
     final server = await _serverInfo(api);
     final user = await absCall(
       (onResponse) => api.me.getUser(responseErrorHandler: onResponse),
@@ -109,7 +135,7 @@ final class AbsBackend implements MediaBackend {
       api,
       server,
       mapUser(user),
-      credentials ?? _credentialsOf(api),
+      current,
       onCredentialsChanged,
     );
   }

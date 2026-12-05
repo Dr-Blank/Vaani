@@ -414,7 +414,10 @@ class AudiobookshelfApi {
         queryParameters: queryParameters,
         jsonObject: jsonObject,
         formData: formData,
-        headers: headers,
+        // Logout names the refresh token; it was just renewed.
+        headers: headers != null && headers.containsKey('x-refresh-token')
+            ? {...headers, 'x-refresh-token': refreshToken!}
+            : headers,
         requiresAuth: requiresAuth,
         followRedirects: followRedirects,
         cookie: cookie,
@@ -446,6 +449,8 @@ class AudiobookshelfApi {
       headers: {'x-refresh-token': current},
     );
     if (response.statusCode != 200) return false;
+    // A sign-in while this ran replaced the pair; keep the newer one.
+    if (refreshToken != current) return true;
     final user = (json.decode(response.body) as Map<String, dynamic>)['user'];
     if (user case {
       'accessToken': final String access,
