@@ -45,11 +45,7 @@ final _parsers = <String, _Parser>{
 };
 
 /// `version/fixture` → skip reason.
-const _knownFailures = {
-  '3.0.0-beta/login': 'v3 drops user.token; token auth is phase 0',
-  '3.0.0-beta/authorize': 'v3 drops user.token; token auth is phase 0',
-  '3.0.0-beta/me': 'v3 drops user.token; token auth is phase 0',
-};
+const _knownFailures = <String, String>{};
 
 void main() {
   final versions =

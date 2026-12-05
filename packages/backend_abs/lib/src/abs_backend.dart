@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:http/http.dart' as http;
 import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
 import 'package:vaani_domain/vaani_domain.dart';
 
 import 'call.dart';
+import 'jwt.dart';
 import 'mappers/common.dart';
 import 'mappers/home.dart';
 import 'mappers/item.dart';
@@ -17,27 +19,155 @@ import 'mappers/sessions.dart';
 /// [MediaBackend] for Audiobookshelf, on top of shelfsdk. Implements every
 /// optional API: ABS is the reference backend.
 final class AbsBackend implements MediaBackend {
-  AbsBackend._(this._api, this.server, User user)
-    : _urls = AbsUrls(_api.baseUrl),
-      _user = user;
+  AbsBackend._(
+    this._api,
+    this.server,
+    User user,
+    this._credentials,
+    this._onCredentialsChanged,
+  ) : _urls = AbsUrls(_api.baseUrl),
+      _user = user {
+    _api.onTokensChanged = (access, refresh) {
+      _credentials = Credentials.tokens(
+        accessToken: access,
+        refreshToken: refresh,
+      );
+      _onCredentialsChanged?.call(_credentials);
+    };
+  }
 
-  /// Builds a backend for an [api] that is already signed in. Throws
-  /// [TooOldException] for servers below 2.26.0.
-  static Future<AbsBackend> connect(abs.AudiobookshelfApi api) async {
-    final urls = AbsUrls(api.baseUrl);
-    final status = await absCall(
-      (onResponse) => api.server.status(responseErrorHandler: onResponse),
+  /// Signs in with a username and password. Throws [TooOldException] for
+  /// servers below 2.26.0 before sending the password, and
+  /// [UnauthorizedException] when the server refuses it.
+  static Future<AbsBackend> signIn(
+    Uri baseUrl, {
+    required String username,
+    required String password,
+    CredentialsChanged? onCredentialsChanged,
+    http.Client? client,
+  }) async {
+    final api = abs.AudiobookshelfApi(baseUrl: baseUrl, client: client);
+    return _disposeOnError(api, client, () async {
+      final server = await _serverInfo(api);
+      final login = await absCall(
+        (onResponse) => api.server.login(
+          username: username,
+          password: password,
+          returnTokens: true,
+          responseErrorHandler: onResponse,
+        ),
+      );
+      return AbsBackend._(
+        api,
+        server,
+        mapUser(login.user),
+        _credentialsOf(api),
+        onCredentialsChanged,
+      );
+    });
+  }
+
+  /// Frees [api] if [build] fails, unless the caller owns its [client].
+  static Future<AbsBackend> _disposeOnError(
+    abs.AudiobookshelfApi api,
+    http.Client? client,
+    Future<AbsBackend> Function() build,
+  ) async {
+    try {
+      return await build();
+    } catch (_) {
+      if (client == null) api.dispose();
+      rethrow;
+    }
+  }
+
+  /// Opens a backend with stored [credentials], or an API key the user
+  /// entered. Renewed tokens are reported through [onCredentialsChanged].
+  static Future<AbsBackend> open(
+    Uri baseUrl,
+    Credentials credentials, {
+    CredentialsChanged? onCredentialsChanged,
+    http.Client? client,
+  }) {
+    final api = abs.AudiobookshelfApi(
+      baseUrl: baseUrl,
+      token: switch (credentials) {
+        TokenCredentials(:final accessToken) => accessToken,
+        ApiKeyCredentials(:final key) => key,
+        LegacyTokenCredentials(:final token) => token,
+      },
+      refreshToken: switch (credentials) {
+        TokenCredentials(:final refreshToken) => refreshToken,
+        _ => null,
+      },
+      client: client,
     );
-    final server = mapServerInfo(urls, status);
+    return _disposeOnError(
+      api,
+      client,
+      () => connect(
+        api,
+        credentials: credentials,
+        onCredentialsChanged: onCredentialsChanged,
+      ),
+    );
+  }
+
+  /// Builds a backend for an [api] that is already signed in, e.g. after the
+  /// OIDC callback. [credentials] defaults to what [api] holds. Throws
+  /// [TooOldException] for servers below 2.26.0.
+  static Future<AbsBackend> connect(
+    abs.AudiobookshelfApi api, {
+    Credentials? credentials,
+    CredentialsChanged? onCredentialsChanged,
+  }) async {
+    // The first request may already renew a stored, expired access token.
+    var current = credentials ?? _credentialsOf(api);
+    api.onTokensChanged = (access, refresh) {
+      current = Credentials.tokens(accessToken: access, refreshToken: refresh);
+      onCredentialsChanged?.call(current);
+    };
+    final server = await _serverInfo(api);
     final user = await absCall(
       (onResponse) => api.me.getUser(responseErrorHandler: onResponse),
     );
-    return AbsBackend._(api, server, mapUser(user));
+    return AbsBackend._(
+      api,
+      server,
+      mapUser(user),
+      current,
+      onCredentialsChanged,
+    );
   }
+
+  static Future<ServerInfo> _serverInfo(abs.AudiobookshelfApi api) async =>
+      mapServerInfo(
+        AbsUrls(api.baseUrl),
+        await absCall(
+          (onResponse) => api.server.status(responseErrorHandler: onResponse),
+        ),
+      );
+
+  /// A token without a refresh token is taken for an API key: legacy tokens
+  /// only come from storage, through [open].
+  static Credentials _credentialsOf(abs.AudiobookshelfApi api) =>
+      switch ((api.token, api.refreshToken)) {
+        (final access?, final refresh?) => Credentials.tokens(
+          accessToken: access,
+          refreshToken: refresh,
+        ),
+        (final key?, null) => Credentials.apiKey(key),
+        (null, _) => throw const UnauthorizedException('no token'),
+      };
 
   final abs.AudiobookshelfApi _api;
   final AbsUrls _urls;
   User _user;
+  Credentials _credentials;
+  final CredentialsChanged? _onCredentialsChanged;
+
+  /// What to store for this account. Changes when tokens are renewed.
+  Credentials get credentials => _credentials;
 
   /// Feed episodes from the last [PodcastApi.checkNewEpisodes], by podcast and
   /// the id given to them there; downloading needs their enclosures.
@@ -142,6 +272,26 @@ final class _Auth implements AuthApi {
 
   @override
   Future<User> refreshUser() async => _b._user = mapUser(await _b._me());
+
+  /// Renews an access token this close to expiry before handing it out.
+  static const _renewWithin = Duration(minutes: 1);
+
+  @override
+  Future<Map<String, String>> requestHeaders() async {
+    final api = _b._api;
+    final token = api.token;
+    if (token == null) throw const UnauthorizedException('signed out');
+    final expiry = jwtExpiry(token);
+    if (api.refreshToken != null &&
+        expiry != null &&
+        expiry.difference(DateTime.now().toUtc()) < _renewWithin) {
+      final renewed = await absCallOrNull<bool>((_) => api.refresh());
+      if (renewed != true) {
+        throw const UnauthorizedException('refresh token refused');
+      }
+    }
+    return _b._authHeaders;
+  }
 
   @override
   Future<void> logout() => absCallOrNull(
