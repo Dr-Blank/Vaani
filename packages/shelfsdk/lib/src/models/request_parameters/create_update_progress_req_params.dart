@@ -12,6 +12,8 @@ class CreateUpdateProgressReqParams {
   final bool? hideFromContinueListening;
   final DateTime? finishedAt;
   final DateTime? startedAt;
+  final String? ebookLocation;
+  final double? ebookProgress;
 
   /// See [Create/Update Media Progress](https://api.audiobookshelf.org/#create-update-media-progress)
   const CreateUpdateProgressReqParams({
@@ -22,6 +24,8 @@ class CreateUpdateProgressReqParams {
     this.hideFromContinueListening,
     this.finishedAt,
     this.startedAt,
+    this.ebookLocation,
+    this.ebookProgress,
   });
 
   Map<String, dynamic>? toJson() =>

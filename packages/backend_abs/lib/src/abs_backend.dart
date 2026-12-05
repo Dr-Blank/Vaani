@@ -39,9 +39,9 @@ final class AbsBackend implements MediaBackend {
   final AbsUrls _urls;
   User _user;
 
-  /// Feed episodes from the last [PodcastApi.checkNewEpisodes], by the id
-  /// given to them there; downloading needs their enclosures.
-  final _feedEpisodes = <EpisodeId, abs.PodcastFeedEpisode>{};
+  /// Feed episodes from the last [PodcastApi.checkNewEpisodes], by podcast and
+  /// the id given to them there; downloading needs their enclosures.
+  final _feedEpisodes = <(ItemId, EpisodeId), abs.PodcastFeedEpisode>{};
 
   StreamController<BackendEvent>? _events;
 
@@ -97,9 +97,11 @@ final class AbsBackend implements MediaBackend {
 
   @override
   Future<void> close() async {
-    await _events?.close();
     _api.socket.dispose();
     _api.client.close();
+    // Completes only once every listener takes the done event; a paused one
+    // never does.
+    unawaited(_events?.close());
   }
 
   Future<abs.User> _me() => absCall(
@@ -376,7 +378,7 @@ final class _Playback implements PlaybackApi {
         DownloadFile(
           uri: _b._urls.fileDownload(item.value, file.ino),
           headers: _b._authHeaders,
-          relativePath: file.metadata.relPath,
+          relativePath: itemRelativePath(file.metadata.relPath),
           size: file.metadata.size,
         ),
     ];
@@ -737,7 +739,7 @@ final class _Podcasts implements PodcastApi {
       ),
     );
     for (final episode in episodes) {
-      _b._feedEpisodes[feedEpisodeId(episode)] = episode;
+      _b._feedEpisodes[(podcast, feedEpisodeId(episode))] = episode;
     }
     return [for (final episode in episodes) mapFeedEpisode(podcast, episode)];
   }
@@ -750,7 +752,7 @@ final class _Podcasts implements PodcastApi {
           libraryItemId: podcast.value,
           parameters: [
             for (final episode in episodes)
-              if (_b._feedEpisodes[episode.id] case final feed?)
+              if (_b._feedEpisodes[(podcast, episode.id)] case final feed?)
                 abs.DownloadPodcastEpisodesReqParams(
                   season: feed.season,
                   episode: feed.episode,
@@ -789,7 +791,7 @@ final class _Ebooks implements EbookApi {
     return DownloadFile(
       uri: _b._urls.ebook(item.value),
       headers: _b._authHeaders,
-      relativePath: ebook.metadata.relPath,
+      relativePath: itemRelativePath(ebook.metadata.relPath),
       size: ebook.metadata.size,
     );
   }
@@ -876,11 +878,13 @@ final class _Events implements EventsApi {
           forward(stream, (_) => const LibrariesChanged());
         }
       },
-      onCancel: () async {
-        for (final subscription in subscriptions) {
-          await subscription.cancel();
-        }
+      onCancel: () {
+        // A new listener may subscribe before these finish cancelling.
+        final cancelling = [...subscriptions];
         subscriptions.clear();
+        for (final subscription in cancelling) {
+          unawaited(subscription.cancel());
+        }
       },
     );
     return controller;

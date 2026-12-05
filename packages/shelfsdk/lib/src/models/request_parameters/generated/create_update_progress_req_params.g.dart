@@ -28,6 +28,8 @@ Map<String, dynamic> _$CreateUpdateProgressReqParamsToJson(
     instance.startedAt,
     const DateTimeEpochConverter().toJson,
   ),
+  'ebookLocation': ?instance.ebookLocation,
+  'ebookProgress': ?instance.ebookProgress,
 };
 
 Json? _$JsonConverterToJson<Json, Value>(

@@ -39,7 +39,7 @@ MediaProgress _$MediaProgressFromJson(
 /// @nodoc
 mixin _$MediaProgress {
 
- String get id; String get libraryItemId; String? get episodeId; Duration get duration; double? get progress; Duration get currentTime; bool get isFinished; bool get hideFromContinueListening; DateTime get lastUpdate; DateTime get startedAt; DateTime? get finishedAt;
+ String get id; String get libraryItemId; String? get episodeId; Duration get duration; double? get progress; Duration get currentTime; bool get isFinished; bool get hideFromContinueListening; DateTime get lastUpdate; DateTime get startedAt; DateTime? get finishedAt; String? get ebookLocation; double? get ebookProgress;
 /// Create a copy of MediaProgress
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -53,20 +53,20 @@ $MediaProgressCopyWith<MediaProgress> get copyWith => _$MediaProgressCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as MediaProgress;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MediaProgress&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.libraryItemId, _this.libraryItemId) || other.libraryItemId == _this.libraryItemId)&&(identical(other.episodeId, _this.episodeId) || other.episodeId == _this.episodeId)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.progress, _this.progress) || other.progress == _this.progress)&&(identical(other.currentTime, _this.currentTime) || other.currentTime == _this.currentTime)&&(identical(other.isFinished, _this.isFinished) || other.isFinished == _this.isFinished)&&(identical(other.hideFromContinueListening, _this.hideFromContinueListening) || other.hideFromContinueListening == _this.hideFromContinueListening)&&(identical(other.lastUpdate, _this.lastUpdate) || other.lastUpdate == _this.lastUpdate)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.finishedAt, _this.finishedAt) || other.finishedAt == _this.finishedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MediaProgress&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.libraryItemId, _this.libraryItemId) || other.libraryItemId == _this.libraryItemId)&&(identical(other.episodeId, _this.episodeId) || other.episodeId == _this.episodeId)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.progress, _this.progress) || other.progress == _this.progress)&&(identical(other.currentTime, _this.currentTime) || other.currentTime == _this.currentTime)&&(identical(other.isFinished, _this.isFinished) || other.isFinished == _this.isFinished)&&(identical(other.hideFromContinueListening, _this.hideFromContinueListening) || other.hideFromContinueListening == _this.hideFromContinueListening)&&(identical(other.lastUpdate, _this.lastUpdate) || other.lastUpdate == _this.lastUpdate)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.finishedAt, _this.finishedAt) || other.finishedAt == _this.finishedAt)&&(identical(other.ebookLocation, _this.ebookLocation) || other.ebookLocation == _this.ebookLocation)&&(identical(other.ebookProgress, _this.ebookProgress) || other.ebookProgress == _this.ebookProgress));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MediaProgress;
-  return Object.hash(runtimeType,_this.id,_this.libraryItemId,_this.episodeId,_this.duration,_this.progress,_this.currentTime,_this.isFinished,_this.hideFromContinueListening,_this.lastUpdate,_this.startedAt,_this.finishedAt);
+  return Object.hash(runtimeType,_this.id,_this.libraryItemId,_this.episodeId,_this.duration,_this.progress,_this.currentTime,_this.isFinished,_this.hideFromContinueListening,_this.lastUpdate,_this.startedAt,_this.finishedAt,_this.ebookLocation,_this.ebookProgress);
 }
 
 @override
 String toString() {
   final _this = this as MediaProgress;
-  return 'MediaProgress(id: ${_this.id}, libraryItemId: ${_this.libraryItemId}, episodeId: ${_this.episodeId}, duration: ${_this.duration}, progress: ${_this.progress}, currentTime: ${_this.currentTime}, isFinished: ${_this.isFinished}, hideFromContinueListening: ${_this.hideFromContinueListening}, lastUpdate: ${_this.lastUpdate}, startedAt: ${_this.startedAt}, finishedAt: ${_this.finishedAt})';
+  return 'MediaProgress(id: ${_this.id}, libraryItemId: ${_this.libraryItemId}, episodeId: ${_this.episodeId}, duration: ${_this.duration}, progress: ${_this.progress}, currentTime: ${_this.currentTime}, isFinished: ${_this.isFinished}, hideFromContinueListening: ${_this.hideFromContinueListening}, lastUpdate: ${_this.lastUpdate}, startedAt: ${_this.startedAt}, finishedAt: ${_this.finishedAt}, ebookLocation: ${_this.ebookLocation}, ebookProgress: ${_this.ebookProgress})';
 }
 
 
@@ -77,7 +77,7 @@ abstract mixin class $MediaProgressCopyWith<$Res>  {
   factory $MediaProgressCopyWith(MediaProgress value, $Res Function(MediaProgress) _then) = _$MediaProgressCopyWithImpl;
 @useResult
 $Res call({
- String id, String libraryItemId, String? episodeId, Duration duration, double? progress, Duration currentTime, bool isFinished, bool hideFromContinueListening, DateTime lastUpdate, DateTime startedAt, DateTime? finishedAt
+ String id, String libraryItemId, String? episodeId, Duration duration, double? progress, Duration currentTime, bool isFinished, bool hideFromContinueListening, DateTime lastUpdate, DateTime startedAt, DateTime? finishedAt, String? ebookLocation, double? ebookProgress
 });
 
 
@@ -94,7 +94,7 @@ class _$MediaProgressCopyWithImpl<$Res>
 
 /// Create a copy of MediaProgress
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? libraryItemId = null,Object? episodeId = freezed,Object? duration = null,Object? progress = freezed,Object? currentTime = null,Object? isFinished = null,Object? hideFromContinueListening = null,Object? lastUpdate = null,Object? startedAt = null,Object? finishedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? libraryItemId = null,Object? episodeId = freezed,Object? duration = null,Object? progress = freezed,Object? currentTime = null,Object? isFinished = null,Object? hideFromContinueListening = null,Object? lastUpdate = null,Object? startedAt = null,Object? finishedAt = freezed,Object? ebookLocation = freezed,Object? ebookProgress = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,libraryItemId: null == libraryItemId ? _self.libraryItemId : libraryItemId // ignore: cast_nullable_to_non_nullable
@@ -107,7 +107,9 @@ as bool,hideFromContinueListening: null == hideFromContinueListening ? _self.hid
 as bool,lastUpdate: null == lastUpdate ? _self.lastUpdate : lastUpdate // ignore: cast_nullable_to_non_nullable
 as DateTime,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,finishedAt: freezed == finishedAt ? _self.finishedAt : finishedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,ebookLocation: freezed == ebookLocation ? _self.ebookLocation : ebookLocation // ignore: cast_nullable_to_non_nullable
+as String?,ebookProgress: freezed == ebookProgress ? _self.ebookProgress : ebookProgress // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 
@@ -195,11 +197,11 @@ return withMedia(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt)?  $default,{TResult Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt,  Media media,  PodcastEpisode? episode)?  withMedia,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt,  String? ebookLocation,  double? ebookProgress)?  $default,{TResult Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt,  String? ebookLocation,  double? ebookProgress,  Media media,  PodcastEpisode? episode)?  withMedia,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MediaProgressDefault() when $default != null:
-return $default(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt);case MediaProgressWithMedia() when withMedia != null:
-return withMedia(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt,_that.media,_that.episode);case _:
+return $default(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt,_that.ebookLocation,_that.ebookProgress);case MediaProgressWithMedia() when withMedia != null:
+return withMedia(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt,_that.ebookLocation,_that.ebookProgress,_that.media,_that.episode);case _:
   return orElse();
 
 }
@@ -217,11 +219,11 @@ return withMedia(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt)  $default,{required TResult Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt,  Media media,  PodcastEpisode? episode)  withMedia,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt,  String? ebookLocation,  double? ebookProgress)  $default,{required TResult Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt,  String? ebookLocation,  double? ebookProgress,  Media media,  PodcastEpisode? episode)  withMedia,}) {final _that = this;
 switch (_that) {
 case _MediaProgressDefault():
-return $default(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt);case MediaProgressWithMedia():
-return withMedia(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt,_that.media,_that.episode);case _:
+return $default(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt,_that.ebookLocation,_that.ebookProgress);case MediaProgressWithMedia():
+return withMedia(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt,_that.ebookLocation,_that.ebookProgress,_that.media,_that.episode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -238,11 +240,11 @@ return withMedia(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt)?  $default,{TResult? Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt,  Media media,  PodcastEpisode? episode)?  withMedia,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt,  String? ebookLocation,  double? ebookProgress)?  $default,{TResult? Function( String id,  String libraryItemId,  String? episodeId,  Duration duration,  double? progress,  Duration currentTime,  bool isFinished,  bool hideFromContinueListening,  DateTime lastUpdate,  DateTime startedAt,  DateTime? finishedAt,  String? ebookLocation,  double? ebookProgress,  Media media,  PodcastEpisode? episode)?  withMedia,}) {final _that = this;
 switch (_that) {
 case _MediaProgressDefault() when $default != null:
-return $default(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt);case MediaProgressWithMedia() when withMedia != null:
-return withMedia(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt,_that.media,_that.episode);case _:
+return $default(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt,_that.ebookLocation,_that.ebookProgress);case MediaProgressWithMedia() when withMedia != null:
+return withMedia(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_that.progress,_that.currentTime,_that.isFinished,_that.hideFromContinueListening,_that.lastUpdate,_that.startedAt,_that.finishedAt,_that.ebookLocation,_that.ebookProgress,_that.media,_that.episode);case _:
   return null;
 
 }
@@ -254,7 +256,7 @@ return withMedia(_that.id,_that.libraryItemId,_that.episodeId,_that.duration,_th
 
 @jsonConverters
 class _MediaProgressDefault extends MediaProgress {
-  const _MediaProgressDefault({required this.id, required this.libraryItemId, this.episodeId, required this.duration, this.progress, required this.currentTime, required this.isFinished, required this.hideFromContinueListening, required this.lastUpdate, required this.startedAt, this.finishedAt,  String? $type}): $type = $type ?? 'default',super._();
+  const _MediaProgressDefault({required this.id, required this.libraryItemId, this.episodeId, required this.duration, this.progress, required this.currentTime, required this.isFinished, required this.hideFromContinueListening, required this.lastUpdate, required this.startedAt, this.finishedAt, this.ebookLocation, this.ebookProgress,  String? $type}): $type = $type ?? 'default',super._();
   factory _MediaProgressDefault.fromJson(Map<String, dynamic> json) => _$MediaProgressDefaultFromJson(json);
 
 @override final  String id;
@@ -268,6 +270,8 @@ class _MediaProgressDefault extends MediaProgress {
 @override final  DateTime lastUpdate;
 @override final  DateTime startedAt;
 @override final  DateTime? finishedAt;
+@override final  String? ebookLocation;
+@override final  double? ebookProgress;
 
 @JsonKey(name: 'runtimeType')
 final String $type;
@@ -286,18 +290,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MediaProgressDefault&&(identical(other.id, id) || other.id == id)&&(identical(other.libraryItemId, libraryItemId) || other.libraryItemId == libraryItemId)&&(identical(other.episodeId, episodeId) || other.episodeId == episodeId)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.currentTime, currentTime) || other.currentTime == currentTime)&&(identical(other.isFinished, isFinished) || other.isFinished == isFinished)&&(identical(other.hideFromContinueListening, hideFromContinueListening) || other.hideFromContinueListening == hideFromContinueListening)&&(identical(other.lastUpdate, lastUpdate) || other.lastUpdate == lastUpdate)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.finishedAt, finishedAt) || other.finishedAt == finishedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MediaProgressDefault&&(identical(other.id, id) || other.id == id)&&(identical(other.libraryItemId, libraryItemId) || other.libraryItemId == libraryItemId)&&(identical(other.episodeId, episodeId) || other.episodeId == episodeId)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.currentTime, currentTime) || other.currentTime == currentTime)&&(identical(other.isFinished, isFinished) || other.isFinished == isFinished)&&(identical(other.hideFromContinueListening, hideFromContinueListening) || other.hideFromContinueListening == hideFromContinueListening)&&(identical(other.lastUpdate, lastUpdate) || other.lastUpdate == lastUpdate)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.finishedAt, finishedAt) || other.finishedAt == finishedAt)&&(identical(other.ebookLocation, ebookLocation) || other.ebookLocation == ebookLocation)&&(identical(other.ebookProgress, ebookProgress) || other.ebookProgress == ebookProgress));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,libraryItemId,episodeId,duration,progress,currentTime,isFinished,hideFromContinueListening,lastUpdate,startedAt,finishedAt);
+    return Object.hash(runtimeType,id,libraryItemId,episodeId,duration,progress,currentTime,isFinished,hideFromContinueListening,lastUpdate,startedAt,finishedAt,ebookLocation,ebookProgress);
 }
 
 @override
 String toString() {
-    return 'MediaProgress(id: $id, libraryItemId: $libraryItemId, episodeId: $episodeId, duration: $duration, progress: $progress, currentTime: $currentTime, isFinished: $isFinished, hideFromContinueListening: $hideFromContinueListening, lastUpdate: $lastUpdate, startedAt: $startedAt, finishedAt: $finishedAt)';
+    return 'MediaProgress(id: $id, libraryItemId: $libraryItemId, episodeId: $episodeId, duration: $duration, progress: $progress, currentTime: $currentTime, isFinished: $isFinished, hideFromContinueListening: $hideFromContinueListening, lastUpdate: $lastUpdate, startedAt: $startedAt, finishedAt: $finishedAt, ebookLocation: $ebookLocation, ebookProgress: $ebookProgress)';
 }
 
 
@@ -308,7 +312,7 @@ abstract mixin class _$MediaProgressDefaultCopyWith<$Res> implements $MediaProgr
   factory _$MediaProgressDefaultCopyWith(_MediaProgressDefault value, $Res Function(_MediaProgressDefault) _then) = __$MediaProgressDefaultCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String libraryItemId, String? episodeId, Duration duration, double? progress, Duration currentTime, bool isFinished, bool hideFromContinueListening, DateTime lastUpdate, DateTime startedAt, DateTime? finishedAt
+ String id, String libraryItemId, String? episodeId, Duration duration, double? progress, Duration currentTime, bool isFinished, bool hideFromContinueListening, DateTime lastUpdate, DateTime startedAt, DateTime? finishedAt, String? ebookLocation, double? ebookProgress
 });
 
 
@@ -325,7 +329,7 @@ class __$MediaProgressDefaultCopyWithImpl<$Res>
 
 /// Create a copy of MediaProgress
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? libraryItemId = null,Object? episodeId = freezed,Object? duration = null,Object? progress = freezed,Object? currentTime = null,Object? isFinished = null,Object? hideFromContinueListening = null,Object? lastUpdate = null,Object? startedAt = null,Object? finishedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? libraryItemId = null,Object? episodeId = freezed,Object? duration = null,Object? progress = freezed,Object? currentTime = null,Object? isFinished = null,Object? hideFromContinueListening = null,Object? lastUpdate = null,Object? startedAt = null,Object? finishedAt = freezed,Object? ebookLocation = freezed,Object? ebookProgress = freezed,}) {
   return _then(_MediaProgressDefault(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,libraryItemId: null == libraryItemId ? _self.libraryItemId : libraryItemId // ignore: cast_nullable_to_non_nullable
@@ -338,7 +342,9 @@ as bool,hideFromContinueListening: null == hideFromContinueListening ? _self.hid
 as bool,lastUpdate: null == lastUpdate ? _self.lastUpdate : lastUpdate // ignore: cast_nullable_to_non_nullable
 as DateTime,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,finishedAt: freezed == finishedAt ? _self.finishedAt : finishedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,ebookLocation: freezed == ebookLocation ? _self.ebookLocation : ebookLocation // ignore: cast_nullable_to_non_nullable
+as String?,ebookProgress: freezed == ebookProgress ? _self.ebookProgress : ebookProgress // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 
@@ -349,7 +355,7 @@ as DateTime?,
 
 @jsonConverters
 class MediaProgressWithMedia extends MediaProgress {
-  const MediaProgressWithMedia({required this.id, required this.libraryItemId, this.episodeId, required this.duration, this.progress, required this.currentTime, required this.isFinished, required this.hideFromContinueListening, required this.lastUpdate, required this.startedAt, this.finishedAt, required this.media, this.episode,  String? $type}): $type = $type ?? 'withMedia',super._();
+  const MediaProgressWithMedia({required this.id, required this.libraryItemId, this.episodeId, required this.duration, this.progress, required this.currentTime, required this.isFinished, required this.hideFromContinueListening, required this.lastUpdate, required this.startedAt, this.finishedAt, this.ebookLocation, this.ebookProgress, required this.media, this.episode,  String? $type}): $type = $type ?? 'withMedia',super._();
   factory MediaProgressWithMedia.fromJson(Map<String, dynamic> json) => _$MediaProgressWithMediaFromJson(json);
 
 @override final  String id;
@@ -363,6 +369,8 @@ class MediaProgressWithMedia extends MediaProgress {
 @override final  DateTime lastUpdate;
 @override final  DateTime startedAt;
 @override final  DateTime? finishedAt;
+@override final  String? ebookLocation;
+@override final  double? ebookProgress;
  final  Media media;
  final  PodcastEpisode? episode;
 
@@ -383,18 +391,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is MediaProgressWithMedia&&(identical(other.id, id) || other.id == id)&&(identical(other.libraryItemId, libraryItemId) || other.libraryItemId == libraryItemId)&&(identical(other.episodeId, episodeId) || other.episodeId == episodeId)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.currentTime, currentTime) || other.currentTime == currentTime)&&(identical(other.isFinished, isFinished) || other.isFinished == isFinished)&&(identical(other.hideFromContinueListening, hideFromContinueListening) || other.hideFromContinueListening == hideFromContinueListening)&&(identical(other.lastUpdate, lastUpdate) || other.lastUpdate == lastUpdate)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.finishedAt, finishedAt) || other.finishedAt == finishedAt)&&(identical(other.media, media) || other.media == media)&&(identical(other.episode, episode) || other.episode == episode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MediaProgressWithMedia&&(identical(other.id, id) || other.id == id)&&(identical(other.libraryItemId, libraryItemId) || other.libraryItemId == libraryItemId)&&(identical(other.episodeId, episodeId) || other.episodeId == episodeId)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.currentTime, currentTime) || other.currentTime == currentTime)&&(identical(other.isFinished, isFinished) || other.isFinished == isFinished)&&(identical(other.hideFromContinueListening, hideFromContinueListening) || other.hideFromContinueListening == hideFromContinueListening)&&(identical(other.lastUpdate, lastUpdate) || other.lastUpdate == lastUpdate)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.finishedAt, finishedAt) || other.finishedAt == finishedAt)&&(identical(other.ebookLocation, ebookLocation) || other.ebookLocation == ebookLocation)&&(identical(other.ebookProgress, ebookProgress) || other.ebookProgress == ebookProgress)&&(identical(other.media, media) || other.media == media)&&(identical(other.episode, episode) || other.episode == episode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,libraryItemId,episodeId,duration,progress,currentTime,isFinished,hideFromContinueListening,lastUpdate,startedAt,finishedAt,media,episode);
+    return Object.hash(runtimeType,id,libraryItemId,episodeId,duration,progress,currentTime,isFinished,hideFromContinueListening,lastUpdate,startedAt,finishedAt,ebookLocation,ebookProgress,media,episode);
 }
 
 @override
 String toString() {
-    return 'MediaProgress.withMedia(id: $id, libraryItemId: $libraryItemId, episodeId: $episodeId, duration: $duration, progress: $progress, currentTime: $currentTime, isFinished: $isFinished, hideFromContinueListening: $hideFromContinueListening, lastUpdate: $lastUpdate, startedAt: $startedAt, finishedAt: $finishedAt, media: $media, episode: $episode)';
+    return 'MediaProgress.withMedia(id: $id, libraryItemId: $libraryItemId, episodeId: $episodeId, duration: $duration, progress: $progress, currentTime: $currentTime, isFinished: $isFinished, hideFromContinueListening: $hideFromContinueListening, lastUpdate: $lastUpdate, startedAt: $startedAt, finishedAt: $finishedAt, ebookLocation: $ebookLocation, ebookProgress: $ebookProgress, media: $media, episode: $episode)';
 }
 
 
@@ -405,7 +413,7 @@ abstract mixin class $MediaProgressWithMediaCopyWith<$Res> implements $MediaProg
   factory $MediaProgressWithMediaCopyWith(MediaProgressWithMedia value, $Res Function(MediaProgressWithMedia) _then) = _$MediaProgressWithMediaCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String libraryItemId, String? episodeId, Duration duration, double? progress, Duration currentTime, bool isFinished, bool hideFromContinueListening, DateTime lastUpdate, DateTime startedAt, DateTime? finishedAt, Media media, PodcastEpisode? episode
+ String id, String libraryItemId, String? episodeId, Duration duration, double? progress, Duration currentTime, bool isFinished, bool hideFromContinueListening, DateTime lastUpdate, DateTime startedAt, DateTime? finishedAt, String? ebookLocation, double? ebookProgress, Media media, PodcastEpisode? episode
 });
 
 
@@ -422,7 +430,7 @@ class _$MediaProgressWithMediaCopyWithImpl<$Res>
 
 /// Create a copy of MediaProgress
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? libraryItemId = null,Object? episodeId = freezed,Object? duration = null,Object? progress = freezed,Object? currentTime = null,Object? isFinished = null,Object? hideFromContinueListening = null,Object? lastUpdate = null,Object? startedAt = null,Object? finishedAt = freezed,Object? media = null,Object? episode = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? libraryItemId = null,Object? episodeId = freezed,Object? duration = null,Object? progress = freezed,Object? currentTime = null,Object? isFinished = null,Object? hideFromContinueListening = null,Object? lastUpdate = null,Object? startedAt = null,Object? finishedAt = freezed,Object? ebookLocation = freezed,Object? ebookProgress = freezed,Object? media = null,Object? episode = freezed,}) {
   return _then(MediaProgressWithMedia(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,libraryItemId: null == libraryItemId ? _self.libraryItemId : libraryItemId // ignore: cast_nullable_to_non_nullable
@@ -435,7 +443,9 @@ as bool,hideFromContinueListening: null == hideFromContinueListening ? _self.hid
 as bool,lastUpdate: null == lastUpdate ? _self.lastUpdate : lastUpdate // ignore: cast_nullable_to_non_nullable
 as DateTime,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,finishedAt: freezed == finishedAt ? _self.finishedAt : finishedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,media: null == media ? _self.media : media // ignore: cast_nullable_to_non_nullable
+as DateTime?,ebookLocation: freezed == ebookLocation ? _self.ebookLocation : ebookLocation // ignore: cast_nullable_to_non_nullable
+as String?,ebookProgress: freezed == ebookProgress ? _self.ebookProgress : ebookProgress // ignore: cast_nullable_to_non_nullable
+as double?,media: null == media ? _self.media : media // ignore: cast_nullable_to_non_nullable
 as Media,episode: freezed == episode ? _self.episode : episode // ignore: cast_nullable_to_non_nullable
 as PodcastEpisode?,
   ));

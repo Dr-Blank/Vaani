@@ -53,6 +53,8 @@ Future<T?> absCallOrNull<T>(
       status: 200,
       message: 'unreadable ${e.className}.${e.key}: ${e.message}',
     );
+  } on FormatException catch (e) {
+    throw ServerException(status: 200, message: 'not JSON: ${e.message}');
   } on http.ClientException catch (e) {
     throw NetworkException(e.message, e);
   } on TimeoutException catch (e) {

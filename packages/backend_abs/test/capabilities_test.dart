@@ -59,5 +59,15 @@ void main() {
       expect(() => checkAbsVersion(null), throwsA(isA<TooOldException>()));
       expect(() => checkAbsVersion('dev'), throwsA(isA<TooOldException>()));
     });
+
+    test('rejects a version with trailing junk', () {
+      for (final version in ['2.26.0junk', '2.26.0-', '2.26.0-beta junk']) {
+        expect(
+          () => checkAbsVersion(version),
+          throwsA(isA<TooOldException>()),
+          reason: version,
+        );
+      }
+    });
   });
 }

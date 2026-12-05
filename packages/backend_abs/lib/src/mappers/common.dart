@@ -43,6 +43,19 @@ class AbsUrls {
   Uri ebook(String itemId) => resolve('/api/items/$itemId/ebook');
 }
 
+/// Returns [path] if it stays inside the item's folder; the app writes
+/// downloads there, so a server path must not climb out of it.
+String itemRelativePath(String path) {
+  final segments = path.split(RegExp(r'[/\\]'));
+  if (path.isEmpty ||
+      segments.first.isEmpty ||
+      RegExp('^[A-Za-z]:').hasMatch(segments.first) ||
+      segments.contains('..')) {
+    throw ServerException(status: 200, message: 'unsafe file path: $path');
+  }
+  return path;
+}
+
 DateTime utc(DateTime time) => time.toUtc();
 
 DateTime? utcOrNull(DateTime? time) => time?.toUtc();

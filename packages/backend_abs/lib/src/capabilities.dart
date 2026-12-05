@@ -17,7 +17,7 @@ final class AbsVersion implements Comparable<AbsVersion> {
     );
   }
 
-  static final _pattern = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)(?:-([\w.]+))?');
+  static final _pattern = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)(?:-([\w.]+))?$');
 
   final int major;
   final int minor;

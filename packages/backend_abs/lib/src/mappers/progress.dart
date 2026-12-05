@@ -16,6 +16,8 @@ Progress mapProgress(abs.MediaProgress progress) => Progress(
   finishedAt: utcOrNull(progress.finishedAt),
   lastUpdate: utc(progress.lastUpdate),
   hideFromContinueListening: progress.hideFromContinueListening,
+  ebookLocation: nonEmpty(progress.ebookLocation),
+  ebookProgress: progress.ebookProgress,
 );
 
 abs.CreateUpdateProgressReqParams progressRequest(Progress progress) =>
@@ -26,4 +28,6 @@ abs.CreateUpdateProgressReqParams progressRequest(Progress progress) =>
       isFinished: progress.isFinished,
       hideFromContinueListening: progress.hideFromContinueListening,
       finishedAt: progress.finishedAt,
+      ebookLocation: progress.ebookLocation,
+      ebookProgress: progress.ebookProgress,
     );
