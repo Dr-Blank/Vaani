@@ -1,5 +1,13 @@
 include: package:lints/recommended.yaml
 
+analyzer:
+  exclude:
+    - '**.freezed.dart'
+    - '**.g.dart'
+  errors:
+    # freezed reads json annotations placed on factory constructor parameters.
+    invalid_annotation_target: ignore
+
 linter:
   rules:
     require_trailing_commas: true
