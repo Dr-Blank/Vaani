@@ -1,0 +1,55 @@
+[
+  {
+    "id": "3572eec6-c321-4512-8a8f-13fffd4a2e36",
+    "libraryId": "583024d1-b492-467b-b42c-9b4bb7e1601d",
+    "name": "Queue",
+    "description": null,
+    "cover": null,
+    "entries": [
+      {
+        "item": {
+          "id": "8818fdf8-c8ab-4ec5-ab40-060508736961",
+          "libraryId": "583024d1-b492-467b-b42c-9b4bb7e1601d",
+          "title": "Quiet Cast",
+          "sortTitle": "Quiet Cast",
+          "authors": [
+            {
+              "id": null,
+              "name": "Quiet Host"
+            }
+          ],
+          "cover": null,
+          "addedAt": "2026-12-04T14:31:08.251Z",
+          "updatedAt": "2026-12-04T14:31:08.251Z",
+          "genres": [],
+          "tags": [],
+          "explicit": false,
+          "numEpisodes": 0,
+          "kind": "podcast"
+        },
+        "episode": {
+          "id": "e5b04ac5-36ff-4ce1-a60c-96f66168094e",
+          "itemId": "8818fdf8-c8ab-4ec5-ab40-060508736961",
+          "title": "Episode 1",
+          "subtitle": null,
+          "season": null,
+          "episode": "1",
+          "type": null,
+          "publishedAt": null,
+          "duration": 15072653,
+          "description": null,
+          "chapters": [],
+          "track": {
+            "index": 1,
+            "startOffset": 0,
+            "duration": 15072653,
+            "mimeType": "audio/mpeg",
+            "size": 60596,
+            "fileName": "Episode 1.mp3"
+          }
+        }
+      }
+    ],
+    "updatedAt": "2026-12-04T14:31:10.001Z"
+  }
+]

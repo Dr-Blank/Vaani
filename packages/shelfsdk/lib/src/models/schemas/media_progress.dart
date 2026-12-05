@@ -25,6 +25,8 @@ abstract class MediaProgress with _$MediaProgress {
     required DateTime lastUpdate,
     required DateTime startedAt,
     DateTime? finishedAt,
+    String? ebookLocation,
+    double? ebookProgress,
   }) = _MediaProgressDefault;
 
   @jsonConverters
@@ -40,6 +42,8 @@ abstract class MediaProgress with _$MediaProgress {
     required DateTime lastUpdate,
     required DateTime startedAt,
     DateTime? finishedAt,
+    String? ebookLocation,
+    double? ebookProgress,
     required Media media,
     PodcastEpisode? episode,
   }) = MediaProgressWithMedia;

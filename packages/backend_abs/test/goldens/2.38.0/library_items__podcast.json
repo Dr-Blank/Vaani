@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "id": "f8b27728-5673-4b20-8496-f57905e54cbd",
+      "libraryId": "fe9fdf61-8c1b-45d5-85b8-31ac57cee924",
+      "title": "Quiet Cast",
+      "sortTitle": "Quiet Cast",
+      "authors": [
+        {
+          "id": null,
+          "name": "Quiet Host"
+        }
+      ],
+      "cover": null,
+      "addedAt": "2026-12-04T14:33:08.756Z",
+      "updatedAt": "2026-12-04T14:33:08.756Z",
+      "genres": [],
+      "tags": [],
+      "explicit": false,
+      "numEpisodes": 3,
+      "kind": "podcast"
+    }
+  ],
+  "total": 1
+}

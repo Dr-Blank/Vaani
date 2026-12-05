@@ -9,6 +9,7 @@ part of '../series.dart';
 _SeriesDefault _$SeriesDefaultFromJson(Map<String, dynamic> json) =>
     _SeriesDefault(
       id: json['id'] as String,
+      libraryId: json['libraryId'] as String?,
       name: json['name'] as String,
       description: json['description'] as String?,
       addedAt: const DateTimeEpochConverter().fromJson(
@@ -29,6 +30,7 @@ _SeriesDefault _$SeriesDefaultFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$SeriesDefaultToJson(_SeriesDefault instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'libraryId': instance.libraryId,
       'name': instance.name,
       'description': instance.description,
       'addedAt': const DateTimeEpochConverter().toJson(instance.addedAt),
@@ -41,6 +43,7 @@ Map<String, dynamic> _$SeriesDefaultToJson(_SeriesDefault instance) =>
 SeriesNumBooks _$SeriesNumBooksFromJson(Map<String, dynamic> json) =>
     SeriesNumBooks(
       id: json['id'] as String,
+      libraryId: json['libraryId'] as String?,
       name: json['name'] as String,
       nameIgnorePrefix: json['nameIgnorePrefix'] as String,
       libraryItemIds: (json['libraryItemIds'] as List<dynamic>)
@@ -54,6 +57,7 @@ SeriesNumBooks _$SeriesNumBooksFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$SeriesNumBooksToJson(SeriesNumBooks instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'libraryId': instance.libraryId,
       'name': instance.name,
       'nameIgnorePrefix': instance.nameIgnorePrefix,
       'libraryItemIds': instance.libraryItemIds,
@@ -64,6 +68,7 @@ Map<String, dynamic> _$SeriesNumBooksToJson(SeriesNumBooks instance) =>
 
 SeriesBooks _$SeriesBooksFromJson(Map<String, dynamic> json) => SeriesBooks(
   id: json['id'] as String,
+  libraryId: json['libraryId'] as String?,
   name: json['name'] as String,
   nameIgnorePrefix: json['nameIgnorePrefix'] as String,
   nameIgnorePrefixSort: json['nameIgnorePrefixSort'] as String?,
@@ -90,6 +95,7 @@ SeriesBooks _$SeriesBooksFromJson(Map<String, dynamic> json) => SeriesBooks(
 Map<String, dynamic> _$SeriesBooksToJson(SeriesBooks instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'libraryId': instance.libraryId,
       'name': instance.name,
       'nameIgnorePrefix': instance.nameIgnorePrefix,
       'nameIgnorePrefixSort': instance.nameIgnorePrefixSort,
@@ -118,6 +124,7 @@ Json? _$JsonConverterToJson<Json, Value>(
 SeriesSequence _$SeriesSequenceFromJson(Map<String, dynamic> json) =>
     SeriesSequence(
       id: json['id'] as String,
+      libraryId: json['libraryId'] as String?,
       name: json['name'] as String,
       sequence: json['sequence'] as String?,
       $type: json['runtimeType'] as String?,
@@ -126,6 +133,7 @@ SeriesSequence _$SeriesSequenceFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$SeriesSequenceToJson(SeriesSequence instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'libraryId': instance.libraryId,
       'name': instance.name,
       'sequence': instance.sequence,
       'runtimeType': instance.$type,
@@ -133,6 +141,7 @@ Map<String, dynamic> _$SeriesSequenceToJson(SeriesSequence instance) =>
 
 ShelfSeries _$ShelfSeriesFromJson(Map<String, dynamic> json) => ShelfSeries(
   id: json['id'] as String,
+  libraryId: json['libraryId'] as String?,
   name: json['name'] as String,
   description: json['description'] as String?,
   addedAt: const DateTimeEpochConverter().fromJson(
@@ -162,6 +171,7 @@ ShelfSeries _$ShelfSeriesFromJson(Map<String, dynamic> json) => ShelfSeries(
 Map<String, dynamic> _$ShelfSeriesToJson(ShelfSeries instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'libraryId': instance.libraryId,
       'name': instance.name,
       'description': instance.description,
       'addedAt': const DateTimeEpochConverter().toJson(instance.addedAt),
@@ -180,6 +190,7 @@ Map<String, dynamic> _$ShelfSeriesToJson(ShelfSeries instance) =>
 
 AuthorSeries _$AuthorSeriesFromJson(Map<String, dynamic> json) => AuthorSeries(
   id: json['id'] as String,
+  libraryId: json['libraryId'] as String?,
   name: json['name'] as String,
   items: (json['items'] as List<dynamic>?)
       ?.map((e) => LibraryItem.fromJson(e as Map<String, dynamic>))
@@ -190,6 +201,7 @@ AuthorSeries _$AuthorSeriesFromJson(Map<String, dynamic> json) => AuthorSeries(
 Map<String, dynamic> _$AuthorSeriesToJson(AuthorSeries instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'libraryId': instance.libraryId,
       'name': instance.name,
       'items': instance.items?.map((e) => e.toJson()).toList(),
       'runtimeType': instance.$type,

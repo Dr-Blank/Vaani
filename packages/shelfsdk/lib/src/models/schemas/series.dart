@@ -16,6 +16,7 @@ abstract class Series with _$Series {
   @jsonConverters
   const factory Series({
     required String id,
+    String? libraryId,
     required String name,
     String? description,
     required DateTime addedAt,
@@ -28,6 +29,7 @@ abstract class Series with _$Series {
 
   const factory Series.numBooks({
     required String id,
+    String? libraryId,
     required String name,
     required String nameIgnorePrefix,
     required List<String> libraryItemIds,
@@ -38,6 +40,7 @@ abstract class Series with _$Series {
   @jsonConverters
   const factory Series.books({
     required String id,
+    String? libraryId,
     required String name,
     required String nameIgnorePrefix,
     required String? nameIgnorePrefixSort,
@@ -52,6 +55,7 @@ abstract class Series with _$Series {
 
   const factory Series.sequence({
     required String id,
+    String? libraryId,
     required String name,
     String? sequence,
   }) = SeriesSequence;
@@ -60,6 +64,7 @@ abstract class Series with _$Series {
   @jsonConverters
   const factory Series.shelf({
     required String id,
+    String? libraryId,
     required String name,
     String? description,
     required DateTime addedAt,
@@ -75,6 +80,7 @@ abstract class Series with _$Series {
 
   const factory Series.author({
     required String id,
+    String? libraryId,
     required String name,
     List<LibraryItem>? items,
   }) = AuthorSeries;
@@ -108,14 +114,17 @@ class SeriesConverter implements JsonConverter<Series, Map<String, dynamic>> {
       variant = SeriesVariant.numBooks;
     } else if (json.containsKey('inProgress')) {
       variant = SeriesVariant.shelf;
-    } else if (json.containsKey('description')) {
-      variant = SeriesVariant.base;
     } else if (json.containsKey('books')) {
       variant = SeriesVariant.books;
+    } else if (json.containsKey('description')) {
+      variant = SeriesVariant.base;
     } else if (json.containsKey('sequence')) {
       variant = SeriesVariant.sequence;
     } else if (json.containsKey('items')) {
       variant = SeriesVariant.author;
+    } else if (json.containsKey('id') && json.containsKey('name')) {
+      // Bare `{id, name}`, e.g. library filter data.
+      variant = SeriesVariant.sequence;
     } else {
       throw CheckedFromJsonException(
         json,

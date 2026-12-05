@@ -11,20 +11,23 @@ _PodcastEpisodeDefault _$PodcastEpisodeDefaultFromJson(
 ) => _PodcastEpisodeDefault(
   libraryItemId: json['libraryItemId'] as String,
   id: json['id'] as String,
-  index: (json['index'] as num).toInt(),
-  season: json['season'] as String,
+  index: (json['index'] as num?)?.toInt(),
+  season: json['season'] as String?,
   episode: json['episode'] as String,
-  episodeType: json['episodeType'] as String,
+  episodeType: json['episodeType'] as String?,
   title: json['title'] as String,
-  subtitle: json['subtitle'] as String,
-  description: json['description'] as String,
-  enclosure: PodcastEpisodeEnclosure.fromJson(
-    json['enclosure'] as Map<String, dynamic>,
-  ),
-  pubDate: json['pubDate'] as String,
+  subtitle: json['subtitle'] as String?,
+  description: json['description'] as String?,
+  enclosure: json['enclosure'] == null
+      ? null
+      : PodcastEpisodeEnclosure.fromJson(
+          json['enclosure'] as Map<String, dynamic>,
+        ),
+  pubDate: json['pubDate'] as String?,
   audioFile: AudioFile.fromJson(json['audioFile'] as Map<String, dynamic>),
-  publishedAt: const DateTimeEpochConverter().fromJson(
-    (json['publishedAt'] as num).toInt(),
+  publishedAt: _$JsonConverterFromJson<int, DateTime>(
+    json['publishedAt'],
+    const DateTimeEpochConverter().fromJson,
   ),
   addedAt: const DateTimeEpochConverter().fromJson(
     (json['addedAt'] as num).toInt(),
@@ -47,34 +50,50 @@ Map<String, dynamic> _$PodcastEpisodeDefaultToJson(
   'title': instance.title,
   'subtitle': instance.subtitle,
   'description': instance.description,
-  'enclosure': instance.enclosure.toJson(),
+  'enclosure': instance.enclosure?.toJson(),
   'pubDate': instance.pubDate,
   'audioFile': instance.audioFile.toJson(),
-  'publishedAt': const DateTimeEpochConverter().toJson(instance.publishedAt),
+  'publishedAt': _$JsonConverterToJson<int, DateTime>(
+    instance.publishedAt,
+    const DateTimeEpochConverter().toJson,
+  ),
   'addedAt': const DateTimeEpochConverter().toJson(instance.addedAt),
   'updatedAt': const DateTimeEpochConverter().toJson(instance.updatedAt),
   'runtimeType': instance.$type,
 };
+
+Value? _$JsonConverterFromJson<Json, Value>(
+  Object? json,
+  Value? Function(Json json) fromJson,
+) => json == null ? null : fromJson(json as Json);
+
+Json? _$JsonConverterToJson<Json, Value>(
+  Value? value,
+  Json? Function(Value value) toJson,
+) => value == null ? null : toJson(value);
 
 PodcastEpisodeExpanded _$PodcastEpisodeExpandedFromJson(
   Map<String, dynamic> json,
 ) => PodcastEpisodeExpanded(
   libraryItemId: json['libraryItemId'] as String,
   id: json['id'] as String,
-  index: (json['index'] as num).toInt(),
-  season: json['season'] as String,
+  index: (json['index'] as num?)?.toInt(),
+  season: json['season'] as String?,
   episode: json['episode'] as String,
-  episodeType: json['episodeType'] as String,
+  episodeType: json['episodeType'] as String?,
   title: json['title'] as String,
-  subtitle: json['subtitle'] as String,
-  description: json['description'] as String,
-  enclosure: PodcastEpisodeEnclosure.fromJson(
-    json['enclosure'] as Map<String, dynamic>,
-  ),
-  pubDate: json['pubDate'] as String,
+  subtitle: json['subtitle'] as String?,
+  description: json['description'] as String?,
+  enclosure: json['enclosure'] == null
+      ? null
+      : PodcastEpisodeEnclosure.fromJson(
+          json['enclosure'] as Map<String, dynamic>,
+        ),
+  pubDate: json['pubDate'] as String?,
   audioFile: AudioFile.fromJson(json['audioFile'] as Map<String, dynamic>),
-  publishedAt: const DateTimeEpochConverter().fromJson(
-    (json['publishedAt'] as num).toInt(),
+  publishedAt: _$JsonConverterFromJson<int, DateTime>(
+    json['publishedAt'],
+    const DateTimeEpochConverter().fromJson,
   ),
   addedAt: const DateTimeEpochConverter().fromJson(
     (json['addedAt'] as num).toInt(),
@@ -105,10 +124,13 @@ Map<String, dynamic> _$PodcastEpisodeExpandedToJson(
   'title': instance.title,
   'subtitle': instance.subtitle,
   'description': instance.description,
-  'enclosure': instance.enclosure.toJson(),
+  'enclosure': instance.enclosure?.toJson(),
   'pubDate': instance.pubDate,
   'audioFile': instance.audioFile.toJson(),
-  'publishedAt': const DateTimeEpochConverter().toJson(instance.publishedAt),
+  'publishedAt': _$JsonConverterToJson<int, DateTime>(
+    instance.publishedAt,
+    const DateTimeEpochConverter().toJson,
+  ),
   'addedAt': const DateTimeEpochConverter().toJson(instance.addedAt),
   'updatedAt': const DateTimeEpochConverter().toJson(instance.updatedAt),
   'audioTrack': instance.audioTrack.toJson(),

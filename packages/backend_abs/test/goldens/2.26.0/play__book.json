@@ -1,0 +1,37 @@
+{
+  "id": "ec2fa2f8-ead6-4955-811d-88e94c7e54d3",
+  "itemId": "c83471e9-e0cd-4d97-8549-7cae00465087",
+  "episodeId": null,
+  "tracks": [
+    {
+      "index": 1,
+      "uri": "https://abs.test/public/session/ec2fa2f8-ead6-4955-811d-88e94c7e54d3/track/1",
+      "headers": {},
+      "startOffset": 0,
+      "duration": 30000000,
+      "mimeType": "audio/mp4"
+    }
+  ],
+  "chapters": [
+    {
+      "index": 0,
+      "start": 0,
+      "end": 10000000,
+      "title": "Opening"
+    },
+    {
+      "index": 1,
+      "start": 10000000,
+      "end": 20000000,
+      "title": "Middle"
+    },
+    {
+      "index": 2,
+      "start": 20000000,
+      "end": 30000000,
+      "title": "Ending"
+    }
+  ],
+  "startPosition": 12000000,
+  "playMethod": "directPlay"
+}

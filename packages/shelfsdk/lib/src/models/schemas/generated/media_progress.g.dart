@@ -31,6 +31,8 @@ _MediaProgressDefault _$MediaProgressDefaultFromJson(
     json['finishedAt'],
     const DateTimeEpochConverter().fromJson,
   ),
+  ebookLocation: json['ebookLocation'] as String?,
+  ebookProgress: (json['ebookProgress'] as num?)?.toDouble(),
   $type: json['runtimeType'] as String?,
 );
 
@@ -53,6 +55,8 @@ Map<String, dynamic> _$MediaProgressDefaultToJson(
     instance.finishedAt,
     const DateTimeEpochConverter().toJson,
   ),
+  'ebookLocation': instance.ebookLocation,
+  'ebookProgress': instance.ebookProgress,
   'runtimeType': instance.$type,
 };
 
@@ -91,6 +95,8 @@ MediaProgressWithMedia _$MediaProgressWithMediaFromJson(
     json['finishedAt'],
     const DateTimeEpochConverter().fromJson,
   ),
+  ebookLocation: json['ebookLocation'] as String?,
+  ebookProgress: (json['ebookProgress'] as num?)?.toDouble(),
   media: Media.fromJson(json['media'] as Map<String, dynamic>),
   episode: json['episode'] == null
       ? null
@@ -117,6 +123,8 @@ Map<String, dynamic> _$MediaProgressWithMediaToJson(
     instance.finishedAt,
     const DateTimeEpochConverter().toJson,
   ),
+  'ebookLocation': instance.ebookLocation,
+  'ebookProgress': instance.ebookProgress,
   'media': instance.media.toJson(),
   'episode': instance.episode?.toJson(),
   'runtimeType': instance.$type,

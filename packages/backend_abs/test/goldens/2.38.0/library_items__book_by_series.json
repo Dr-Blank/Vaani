@@ -1,0 +1,79 @@
+{
+  "items": [
+    {
+      "id": "19fbcbc0-36d3-41b0-84bc-54e5c409fd3f",
+      "libraryId": "c09e7988-7b30-416a-9694-390d9a30e18a",
+      "title": "First Book",
+      "subtitle": "A Test",
+      "sortTitle": "First Book",
+      "authors": [
+        {
+          "id": null,
+          "name": "Ada Writer"
+        }
+      ],
+      "narrators": [
+        "Nora Reader"
+      ],
+      "series": [
+        {
+          "id": "2efe560d-0f33-45f3-98de-9b67c659105a",
+          "name": "The Test Series",
+          "sequence": "1"
+        }
+      ],
+      "cover": null,
+      "duration": 30000000,
+      "addedAt": "2026-12-04T14:33:07.791Z",
+      "updatedAt": "2026-12-04T14:33:07.791Z",
+      "genres": [
+        "Fantasy"
+      ],
+      "tags": [
+        "fixture"
+      ],
+      "explicit": false,
+      "hasEbook": false,
+      "collapsedSeries": null,
+      "progress": null,
+      "kind": "book"
+    },
+    {
+      "id": "799b7e8c-003c-456a-9804-259520a750df",
+      "libraryId": "c09e7988-7b30-416a-9694-390d9a30e18a",
+      "title": "Second Book",
+      "subtitle": null,
+      "sortTitle": "Second Book",
+      "authors": [
+        {
+          "id": null,
+          "name": "Ada Writer"
+        }
+      ],
+      "narrators": [
+        "Nora Reader"
+      ],
+      "series": [
+        {
+          "id": "2efe560d-0f33-45f3-98de-9b67c659105a",
+          "name": "The Test Series",
+          "sequence": "2"
+        }
+      ],
+      "cover": null,
+      "duration": 30000000,
+      "addedAt": "2026-12-04T14:33:07.710Z",
+      "updatedAt": "2026-12-04T14:33:07.710Z",
+      "genres": [
+        "Fantasy"
+      ],
+      "tags": [],
+      "explicit": false,
+      "hasEbook": false,
+      "collapsedSeries": null,
+      "progress": null,
+      "kind": "book"
+    }
+  ],
+  "total": 2
+}

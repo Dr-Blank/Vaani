@@ -1,0 +1,35 @@
+{
+  "library": {
+    "id": "80f5a654-b534-4969-8c52-35c0ab17a699",
+    "name": "Books",
+    "mediaKind": "book",
+    "icon": "database",
+    "displayOrder": 1,
+    "settings": {
+      "hideSingleBookSeries": false
+    }
+  },
+  "filterValues": {
+    "authors": [
+      "Bo Coauthor",
+      "Ada Writer"
+    ],
+    "series": [
+      "The Test Series"
+    ],
+    "narrators": [
+      "Nora Reader"
+    ],
+    "genres": [
+      "Mystery",
+      "Fantasy"
+    ],
+    "tags": [
+      "fixture"
+    ],
+    "languages": [
+      "en"
+    ],
+    "publishers": []
+  }
+}

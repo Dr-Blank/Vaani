@@ -1,0 +1,84 @@
+{
+  "id": "677e3366-8ced-4e00-9b4e-9838106c361e",
+  "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+  "name": "Favourites",
+  "description": "Fixture collection",
+  "cover": null,
+  "items": [
+    {
+      "id": "c83471e9-e0cd-4d97-8549-7cae00465087",
+      "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+      "title": "First Book",
+      "subtitle": "A Test",
+      "sortTitle": "First Book",
+      "authors": [
+        {
+          "id": "e0859a02-4bae-43cd-8e5e-990f5ae7223d",
+          "name": "Ada Writer"
+        }
+      ],
+      "narrators": [
+        "Nora Reader"
+      ],
+      "series": [
+        {
+          "id": "b1b78735-cb8d-47d7-87cf-019859fb149d",
+          "name": "The Test Series",
+          "sequence": "1"
+        }
+      ],
+      "cover": null,
+      "duration": 30000000,
+      "addedAt": "2026-12-04T14:31:07.293Z",
+      "updatedAt": "2026-12-04T14:31:07.293Z",
+      "genres": [
+        "Fantasy"
+      ],
+      "tags": [
+        "fixture"
+      ],
+      "explicit": false,
+      "hasEbook": false,
+      "collapsedSeries": null,
+      "progress": null,
+      "kind": "book"
+    },
+    {
+      "id": "589930f9-9dd6-43bb-a900-796251e092c2",
+      "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+      "title": "Second Book",
+      "subtitle": null,
+      "sortTitle": "Second Book",
+      "authors": [
+        {
+          "id": "e0859a02-4bae-43cd-8e5e-990f5ae7223d",
+          "name": "Ada Writer"
+        }
+      ],
+      "narrators": [
+        "Nora Reader"
+      ],
+      "series": [
+        {
+          "id": "b1b78735-cb8d-47d7-87cf-019859fb149d",
+          "name": "The Test Series",
+          "sequence": "2"
+        }
+      ],
+      "cover": null,
+      "duration": 30171429,
+      "addedAt": "2026-12-04T14:31:07.205Z",
+      "updatedAt": "2026-12-04T14:31:07.205Z",
+      "genres": [
+        "Fantasy"
+      ],
+      "tags": [],
+      "explicit": false,
+      "hasEbook": false,
+      "collapsedSeries": null,
+      "progress": null,
+      "kind": "book"
+    }
+  ],
+  "updatedAt": "2026-12-04T14:31:09.943Z"
+}

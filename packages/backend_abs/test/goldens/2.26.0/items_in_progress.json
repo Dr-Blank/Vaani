@@ -1,0 +1,60 @@
+[
+  {
+    "id": "8818fdf8-c8ab-4ec5-ab40-060508736961",
+    "libraryId": "583024d1-b492-467b-b42c-9b4bb7e1601d",
+    "title": "Quiet Cast",
+    "sortTitle": "Quiet Cast",
+    "authors": [
+      {
+        "id": null,
+        "name": "Quiet Host"
+      }
+    ],
+    "cover": null,
+    "addedAt": "2026-12-04T14:31:08.251Z",
+    "updatedAt": "2026-12-04T14:31:08.251Z",
+    "genres": [],
+    "tags": [],
+    "explicit": false,
+    "numEpisodes": 3,
+    "kind": "podcast"
+  },
+  {
+    "id": "c83471e9-e0cd-4d97-8549-7cae00465087",
+    "libraryId": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+    "title": "First Book",
+    "subtitle": "A Test",
+    "sortTitle": "First Book",
+    "authors": [
+      {
+        "id": null,
+        "name": "Ada Writer"
+      }
+    ],
+    "narrators": [
+      "Nora Reader"
+    ],
+    "series": [
+      {
+        "id": null,
+        "name": "The Test Series",
+        "sequence": "1"
+      }
+    ],
+    "cover": null,
+    "duration": 30000000,
+    "addedAt": "2026-12-04T14:31:07.293Z",
+    "updatedAt": "2026-12-04T14:31:07.293Z",
+    "genres": [
+      "Fantasy"
+    ],
+    "tags": [
+      "fixture"
+    ],
+    "explicit": false,
+    "hasEbook": false,
+    "collapsedSeries": null,
+    "progress": null,
+    "kind": "book"
+  }
+]

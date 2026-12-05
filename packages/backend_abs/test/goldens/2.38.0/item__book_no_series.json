@@ -1,0 +1,67 @@
+{
+  "book": {
+    "id": "e71d62e2-a565-42f6-97db-c2d180853d82",
+    "libraryId": "c09e7988-7b30-416a-9694-390d9a30e18a",
+    "title": "Standalone",
+    "subtitle": null,
+    "sortTitle": "Standalone",
+    "authors": [
+      {
+        "id": "32957087-28e0-47a1-a50d-7f44611ff0f6",
+        "name": "Bo Coauthor"
+      },
+      {
+        "id": "061ab35b-16dd-4778-8863-bd782e52f21d",
+        "name": "Ada Writer"
+      }
+    ],
+    "narrators": [],
+    "series": [],
+    "cover": null,
+    "duration": 20000000,
+    "addedAt": "2026-12-04T14:33:07.613Z",
+    "updatedAt": "2026-12-04T14:33:07.613Z",
+    "genres": [
+      "Mystery"
+    ],
+    "tags": [],
+    "explicit": true,
+    "hasEbook": false,
+    "collapsedSeries": null,
+    "progress": null,
+    "kind": "book"
+  },
+  "description": null,
+  "publisher": null,
+  "publishedYear": null,
+  "publishedDate": null,
+  "language": null,
+  "isbn": null,
+  "asin": null,
+  "abridged": false,
+  "chapters": [],
+  "tracks": [
+    {
+      "index": 1,
+      "startOffset": 0,
+      "duration": 20000000,
+      "mimeType": "audio/mpeg",
+      "size": 80532,
+      "fileName": "Standalone.mp3"
+    }
+  ],
+  "ebook": null,
+  "files": [
+    {
+      "fileName": "Standalone.mp3",
+      "fileType": "audio",
+      "size": 80532
+    },
+    {
+      "fileName": "metadata.json",
+      "fileType": "metadata",
+      "size": 101
+    }
+  ],
+  "kind": "book"
+}

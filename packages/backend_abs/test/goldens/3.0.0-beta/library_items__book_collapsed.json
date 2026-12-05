@@ -1,0 +1,79 @@
+{
+  "items": [
+    {
+      "id": "625c41a6-a29c-46dd-be1a-be568b77982d",
+      "libraryId": "80f5a654-b534-4969-8c52-35c0ab17a699",
+      "title": "Standalone",
+      "subtitle": null,
+      "sortTitle": "Standalone",
+      "authors": [
+        {
+          "id": null,
+          "name": "Bo Coauthor"
+        },
+        {
+          "id": null,
+          "name": "Ada Writer"
+        }
+      ],
+      "narrators": [],
+      "series": [],
+      "cover": null,
+      "duration": 20000000,
+      "addedAt": "2026-12-04T14:34:22.297Z",
+      "updatedAt": "2026-12-04T14:34:22.297Z",
+      "genres": [
+        "Mystery"
+      ],
+      "tags": [],
+      "explicit": true,
+      "hasEbook": false,
+      "collapsedSeries": null,
+      "progress": null,
+      "kind": "book"
+    },
+    {
+      "id": "099f763f-112f-4120-9020-eb1c40288022",
+      "libraryId": "80f5a654-b534-4969-8c52-35c0ab17a699",
+      "title": "First Book",
+      "subtitle": "A Test",
+      "sortTitle": "First Book",
+      "authors": [
+        {
+          "id": null,
+          "name": "Ada Writer"
+        }
+      ],
+      "narrators": [
+        "Nora Reader"
+      ],
+      "series": [
+        {
+          "id": null,
+          "name": "The Test Series",
+          "sequence": "1"
+        }
+      ],
+      "cover": null,
+      "duration": 30000000,
+      "addedAt": "2026-12-04T14:34:22.512Z",
+      "updatedAt": "2026-12-04T14:34:22.512Z",
+      "genres": [
+        "Fantasy"
+      ],
+      "tags": [
+        "fixture"
+      ],
+      "explicit": false,
+      "hasEbook": false,
+      "collapsedSeries": {
+        "id": "5c4184f1-c4c0-4e5a-b1df-901361150087",
+        "name": "The Test Series",
+        "numBooks": 2
+      },
+      "progress": null,
+      "kind": "book"
+    }
+  ],
+  "total": 2
+}

@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "74460698-1264-4651-9fb7-31306f059cad",
+      "itemId": "19fbcbc0-36d3-41b0-84bc-54e5c409fd3f",
+      "episodeId": null,
+      "displayTitle": "First Book",
+      "displayAuthor": "Ada Writer",
+      "duration": 30000000,
+      "startPosition": 12000000,
+      "currentPosition": 12000000,
+      "timeListening": 12000000,
+      "startedAt": "2026-12-04T14:33:10.686Z",
+      "updatedAt": "2026-12-04T14:33:10.941Z",
+      "playMethod": "directPlay",
+      "deviceName": null
+    }
+  ],
+  "total": 1
+}

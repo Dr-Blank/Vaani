@@ -1,7 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart';
-import 'package:shelfsdk/src/models/schemas/narrator.dart';
-import 'package:shelfsdk/src/models/schemas/tag.dart';
 import 'package:test/test.dart';
 
 import '../../matchers.dart';

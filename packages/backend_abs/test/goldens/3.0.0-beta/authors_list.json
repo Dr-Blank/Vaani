@@ -1,0 +1,18 @@
+[
+  {
+    "id": "d3d0d097-768d-46e3-9a56-177b4f72e61e",
+    "libraryId": "80f5a654-b534-4969-8c52-35c0ab17a699",
+    "name": "Bo Coauthor",
+    "description": null,
+    "image": null,
+    "numBooks": 1
+  },
+  {
+    "id": "8b60a088-7244-4b12-8b2f-04007e8baaf5",
+    "libraryId": "80f5a654-b534-4969-8c52-35c0ab17a699",
+    "name": "Ada Writer",
+    "description": null,
+    "image": null,
+    "numBooks": 3
+  }
+]
