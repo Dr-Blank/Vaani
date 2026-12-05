@@ -36,6 +36,14 @@ void main() {
     }
   });
 
+  test('keeps percent escapes in the subpath', () {
+    const ref = ImageRef(path: path);
+    expect(
+      ref.resolve(Uri.parse('https://host/my%20library/')).toString(),
+      'https://host/my%20library/api/items/li_1/cover',
+    );
+  });
+
   test('follows a change of server URL', () {
     const ref = ImageRef(path: path);
     expect(
