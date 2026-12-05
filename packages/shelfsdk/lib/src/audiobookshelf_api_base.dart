@@ -499,8 +499,12 @@ class AudiobookshelfApi {
         return MapEntry(key, value.toString());
       });
     }
+    // A server URL typed with a trailing slash must not become `//path`.
+    final root = baseUrl.path.endsWith('/')
+        ? baseUrl.path.substring(0, baseUrl.path.length - 1)
+        : baseUrl.path;
     final url = baseUrl.replace(
-      path: '${baseUrl.path}/$path',
+      path: '$root/$path',
       queryParameters: queryParameters != null
           ? {...baseUrl.queryParameters, ...queryParameters}
           : null,
