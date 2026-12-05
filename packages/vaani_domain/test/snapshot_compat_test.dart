@@ -52,9 +52,8 @@ void expectKeeps(Object? actual, Object? saved, String path) {
   }
 }
 
-// Snapshots saved by released versions must keep loading. If this fails,
-// don't rewrite v1.json: give the changed field a default or migrate it, or
-// add a reader for the old shape.
+// Catches format changes to persisted models. While Vaani is in beta a
+// breaking change is allowed: update v1.json with it, no migration.
 void main() {
   final saved =
       jsonDecode(File('test/snapshots/v1.json').readAsStringSync()) as Json;

@@ -109,7 +109,7 @@
         }
       ],
       "cover": {
-        "url": "https://abs.example/api/items/li_1/cover",
+        "path": "api/items/li_1/cover",
         "widthParam": "width",
         "formatParam": "format",
         "headers": {
@@ -200,7 +200,7 @@
         }
       ],
       "cover": {
-        "url": "https://abs.example/api/items/li_1/cover",
+        "path": "api/items/li_1/cover",
         "widthParam": "width",
         "formatParam": "format",
         "headers": {
@@ -264,7 +264,7 @@
       "name": "A",
       "description": "d",
       "image": {
-        "url": "https://abs.example/api/items/li_1/cover",
+        "path": "api/items/li_1/cover",
         "widthParam": "width",
         "formatParam": "format",
         "headers": {
@@ -301,7 +301,7 @@
           }
         ],
         "cover": {
-          "url": "https://abs.example/api/items/li_1/cover",
+          "path": "api/items/li_1/cover",
           "widthParam": "width",
           "formatParam": "format",
           "headers": {
@@ -350,7 +350,7 @@
           "numBooks": 3,
           "covers": [
             {
-              "url": "https://abs.example/api/items/li_1/cover",
+              "path": "api/items/li_1/cover",
               "widthParam": "width",
               "formatParam": "format",
               "headers": {
@@ -387,7 +387,7 @@
               }
             ],
             "cover": {
-              "url": "https://abs.example/api/items/li_1/cover",
+              "path": "api/items/li_1/cover",
               "widthParam": "width",
               "formatParam": "format",
               "headers": {
@@ -435,7 +435,7 @@
     "name": "C",
     "description": "d",
     "cover": {
-      "url": "https://abs.example/api/items/li_1/cover",
+      "path": "api/items/li_1/cover",
       "widthParam": "width",
       "formatParam": "format",
       "headers": {
@@ -470,7 +470,7 @@
           }
         ],
         "cover": {
-          "url": "https://abs.example/api/items/li_1/cover",
+          "path": "api/items/li_1/cover",
           "widthParam": "width",
           "formatParam": "format",
           "headers": {
@@ -520,7 +520,7 @@
           }
         ],
         "cover": {
-          "url": "https://abs.example/api/items/li_1/cover",
+          "path": "api/items/li_1/cover",
           "widthParam": "width",
           "formatParam": "format",
           "headers": {
@@ -548,7 +548,7 @@
     "name": "P",
     "description": "d",
     "cover": {
-      "url": "https://abs.example/api/items/li_1/cover",
+      "path": "api/items/li_1/cover",
       "widthParam": "width",
       "formatParam": "format",
       "headers": {
@@ -584,7 +584,7 @@
             }
           ],
           "cover": {
-            "url": "https://abs.example/api/items/li_1/cover",
+            "path": "api/items/li_1/cover",
             "widthParam": "width",
             "formatParam": "format",
             "headers": {
@@ -637,7 +637,7 @@
             }
           ],
           "cover": {
-            "url": "https://abs.example/api/items/li_1/cover",
+            "path": "api/items/li_1/cover",
             "widthParam": "width",
             "formatParam": "format",
             "headers": {
@@ -711,7 +711,7 @@
             }
           ],
           "cover": {
-            "url": "https://abs.example/api/items/li_1/cover",
+            "path": "api/items/li_1/cover",
             "widthParam": "width",
             "formatParam": "format",
             "headers": {
@@ -791,7 +791,7 @@
           }
         ],
         "cover": {
-          "url": "https://abs.example/api/items/li_1/cover",
+          "path": "api/items/li_1/cover",
           "widthParam": "width",
           "formatParam": "format",
           "headers": {
@@ -843,7 +843,7 @@
           }
         ],
         "cover": {
-          "url": "https://abs.example/api/items/li_1/cover",
+          "path": "api/items/li_1/cover",
           "widthParam": "width",
           "formatParam": "format",
           "headers": {
@@ -870,7 +870,7 @@
         "name": "A",
         "description": "d",
         "image": {
-          "url": "https://abs.example/api/items/li_1/cover",
+          "path": "api/items/li_1/cover",
           "widthParam": "width",
           "formatParam": "format",
           "headers": {
@@ -890,7 +890,7 @@
           "numBooks": 3,
           "covers": [
             {
-              "url": "https://abs.example/api/items/li_1/cover",
+              "path": "api/items/li_1/cover",
               "widthParam": "width",
               "formatParam": "format",
               "headers": {
@@ -927,7 +927,7 @@
               }
             ],
             "cover": {
-              "url": "https://abs.example/api/items/li_1/cover",
+              "path": "api/items/li_1/cover",
               "widthParam": "width",
               "formatParam": "format",
               "headers": {

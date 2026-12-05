@@ -7,7 +7,7 @@ part of 'media.dart';
 // **************************************************************************
 
 _ImageRef _$ImageRefFromJson(Map<String, dynamic> json) => _ImageRef(
-  url: Uri.parse(json['url'] as String),
+  path: json['path'] as String,
   widthParam: json['widthParam'] as String?,
   formatParam: json['formatParam'] as String?,
   headers:
@@ -18,7 +18,7 @@ _ImageRef _$ImageRefFromJson(Map<String, dynamic> json) => _ImageRef(
 );
 
 Map<String, dynamic> _$ImageRefToJson(_ImageRef instance) => <String, dynamic>{
-  'url': instance.url.toString(),
+  'path': instance.path,
   'widthParam': instance.widthParam,
   'formatParam': instance.formatParam,
   'headers': instance.headers,
