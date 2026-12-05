@@ -15,6 +15,10 @@ abstract class Account with _$Account {
     required String userId,
     required String username,
     LibraryId? activeLibraryId,
+
+    /// Goes up on every sign-in or import, never on token renewal: a backend
+    /// opened with older credentials must be reopened.
+    @Default(0) int signInGeneration,
   }) = _Account;
 
   factory Account.fromJson(Map<String, dynamic> json) =>
@@ -23,10 +27,20 @@ abstract class Account with _$Account {
 
 /// What opening a backend depends on. Changing anything else on an account,
 /// such as its library, must not reopen the backend.
-typedef BackendIdentity = ({AccountId id, BackendKind kind, Uri serverUrl});
+typedef BackendIdentity = ({
+  AccountId id,
+  BackendKind kind,
+  Uri serverUrl,
+  int signInGeneration,
+});
 
 extension AccountIdentity on Account {
-  BackendIdentity get identity => (id: id, kind: kind, serverUrl: serverUrl);
+  BackendIdentity get identity => (
+    id: id,
+    kind: kind,
+    serverUrl: serverUrl,
+    signInGeneration: signInGeneration,
+  );
 }
 
 /// Accounts as written to a backup file. Without credentials, each account

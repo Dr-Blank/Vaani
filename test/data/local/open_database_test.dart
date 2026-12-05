@@ -68,6 +68,26 @@ void main() {
     await addAccount(fresh);
   });
 
+  test('a busy database is kept, not taken for a wrong key', () async {
+    final db = await openVaaniDatabase(file, keyA);
+    await addAccount(db);
+    await db.close();
+    final holder = sqlite3.open(file.path);
+    applyDatabaseKey(holder, keyA);
+    holder.execute('BEGIN EXCLUSIVE');
+    addTearDown(holder.close);
+
+    await expectLater(
+      openVaaniDatabase(file, keyA),
+      throwsA(isA<SqliteException>()),
+    );
+
+    holder.execute('ROLLBACK');
+    final reopened = await openVaaniDatabase(file, keyA);
+    addTearDown(reopened.close);
+    expect(await reopened.select(reopened.accounts).get(), hasLength(1));
+  });
+
   test('refuses a key that is not hex before it reaches SQL', () {
     final db = sqlite3.openInMemory();
     addTearDown(db.close);

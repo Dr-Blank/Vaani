@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:logging/logging.dart';
 import 'package:uuid/uuid.dart';
@@ -143,6 +145,7 @@ class AccountRepository {
           activeLibraryId: existing?.activeLibraryId == null
               ? null
               : LibraryId(existing!.activeLibraryId!),
+          signInGeneration: (existing?.signInGeneration ?? 0) + 1,
         );
         await _write(account, credentials);
         await setActive(account.id);
@@ -155,11 +158,10 @@ class AccountRepository {
   }
 
   /// Opens the backend of account [id] with its stored credentials and
-  /// stores the credentials it renews.
+  /// stores the credentials it renews, until the account is signed into
+  /// again.
   Future<MediaBackend> open(AccountId id) async {
-    final row = await (_db.select(
-      _db.accounts,
-    )..where((a) => a.id.equals(id.value))).getSingleOrNull();
+    final row = await _row(id);
     if (row == null) throw const NoActiveAccountException();
     final account = _account(row);
     final stored = await credentials(id);
@@ -168,12 +170,27 @@ class AccountRepository {
       account.serverUrl,
       stored,
       onCredentialsChanged: (renewed) =>
-          saveCredentials(id, renewed).catchError(
+          _saveRenewed(id, account.signInGeneration, renewed).catchError(
             (Object e, StackTrace st) =>
                 _logger.severe('Could not store renewed credentials', e, st),
           ),
     );
   }
+
+  /// A backend opened before the latest sign-in must not overwrite the
+  /// credentials that sign-in stored.
+  Future<void> _saveRenewed(
+    AccountId id,
+    int generation,
+    Credentials renewed,
+  ) => _db.transaction(() async {
+    if ((await _row(id))?.signInGeneration != generation) return;
+    await saveCredentials(id, renewed);
+  });
+
+  Future<AccountRow?> _row(AccountId id) => (_db.select(
+    _db.accounts,
+  )..where((a) => a.id.equals(id.value))).getSingleOrNull();
 
   /// Forgets account [id] and its credentials. Pass its open [backend] to
   /// end the session on the server too; that is skipped when it fails, e.g.
@@ -193,7 +210,7 @@ class AccountRepository {
   /// [includeCredentials] the result holds secrets in clear text.
   Future<AccountsBackup> exportAccounts({
     required bool includeCredentials,
-  }) async {
+  }) => _db.transaction(() async {
     final accounts = await _db.select(_db.accounts).get();
     final stored = includeCredentials
         ? {
@@ -208,22 +225,31 @@ class AccountRepository {
       ],
       activeAccountId: (await active())?.id,
     );
-  }
+  });
 
   /// Adds the accounts in [backup], replacing any with the same id or the
   /// same user on the same server, and makes its active account active.
   Future<void> importAccounts(AccountsBackup backup) =>
       _db.transaction(() async {
         for (final AccountBackup(:account, :credentials) in backup.accounts) {
-          await (_db.delete(_db.accounts)..where(
-                (a) =>
-                    a.id.equals(account.id.value) |
-                    (a.kind.equalsValue(account.kind) &
-                        a.serverUrl.equalsValue(account.serverUrl) &
-                        a.userId.equals(account.userId)),
-              ))
-              .go();
-          await _write(account, credentials);
+          final replaced =
+              _db.accounts.id.equals(account.id.value) |
+              (_db.accounts.kind.equalsValue(account.kind) &
+                  _db.accounts.serverUrl.equalsValue(account.serverUrl) &
+                  _db.accounts.userId.equals(account.userId));
+          final previous = await (_db.select(
+            _db.accounts,
+          )..where((_) => replaced)).get();
+          await (_db.delete(_db.accounts)..where((_) => replaced)).go();
+          // Beyond every generation a running backend may have opened with.
+          final generation = [
+            account.signInGeneration,
+            ...previous.map((row) => row.signInGeneration),
+          ].reduce(max);
+          await _write(
+            account.copyWith(signInGeneration: generation + 1),
+            credentials,
+          );
         }
         if (backup.activeAccountId case final id?) await setActive(id);
       });
@@ -239,6 +265,7 @@ class AccountRepository {
             userId: account.userId,
             username: account.username,
             activeLibraryId: Value(account.activeLibraryId?.value),
+            signInGeneration: Value(account.signInGeneration),
           ),
         );
     if (credentials != null) await saveCredentials(account.id, credentials);
@@ -253,5 +280,6 @@ class AccountRepository {
     activeLibraryId: row.activeLibraryId == null
         ? null
         : LibraryId(row.activeLibraryId!),
+    signInGeneration: row.signInGeneration,
   );
 }

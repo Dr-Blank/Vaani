@@ -143,6 +143,13 @@ void main() {
       expect(await probe(() => http.Response('<html>', 200)), isNull);
     });
 
+    test('a 5xx is an error, not a verdict on the server', () {
+      expect(
+        probe(() => http.Response('Bad Gateway', 502)),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
     test('refuses servers older than 2.26.0', () {
       expect(
         probe(() => _ok({..._json('status'), 'serverVersion': '2.25.0'})),

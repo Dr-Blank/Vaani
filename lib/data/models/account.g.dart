@@ -15,6 +15,7 @@ _Account _$AccountFromJson(Map<String, dynamic> json) => _Account(
   activeLibraryId: json['activeLibraryId'] == null
       ? null
       : LibraryId.fromJson(json['activeLibraryId'] as String),
+  signInGeneration: (json['signInGeneration'] as num?)?.toInt() ?? 0,
 );
 
 Map<String, dynamic> _$AccountToJson(_Account instance) => <String, dynamic>{
@@ -24,6 +25,7 @@ Map<String, dynamic> _$AccountToJson(_Account instance) => <String, dynamic>{
   'userId': instance.userId,
   'username': instance.username,
   'activeLibraryId': instance.activeLibraryId?.toJson(),
+  'signInGeneration': instance.signInGeneration,
 };
 
 const _$BackendKindEnumMap = {

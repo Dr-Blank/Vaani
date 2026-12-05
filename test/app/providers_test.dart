@@ -32,12 +32,12 @@ void main() {
     container.listen(activeAccountProvider, (_, _) {});
   });
 
-  Future<Account> signIn(String userId) {
+  Future<Account> signIn(String userId, {String? username}) {
     descriptor.userId = userId;
     return repo.signIn(
       BackendKind.memory,
       Uri.parse('memory://$userId'),
-      username: userId,
+      username: username ?? userId,
       password: 'secret',
     );
   }
@@ -80,6 +80,47 @@ void main() {
     expect(
       await repo.credentials(account.id),
       const Credentials.tokens(accessToken: 'a2', refreshToken: 'r2'),
+    );
+  });
+
+  test('signing in again reopens the backend with the new tokens', () async {
+    await signIn('u1');
+    final first = await backend();
+
+    await signIn('u1', username: 'again');
+
+    expect(await backend(), isNot(same(first)));
+    expect(descriptor.backends.contains(first), true);
+    expect((first as TrackedBackend).closed, true);
+    expect(
+      descriptor.opened.last.credentials,
+      const Credentials.tokens(
+        accessToken: 'access-again',
+        refreshToken: 'refresh-again',
+      ),
+    );
+  });
+
+  test('importing credentials reopens the backend with them', () async {
+    final account = await signIn('u1');
+    await backend();
+
+    await repo.importAccounts(
+      AccountsBackup(
+        accounts: [
+          AccountBackup(
+            account: account,
+            credentials: const Credentials.apiKey('restored'),
+          ),
+        ],
+        activeAccountId: account.id,
+      ),
+    );
+
+    await backend();
+    expect(
+      descriptor.opened.last.credentials,
+      const Credentials.apiKey('restored'),
     );
   });
 

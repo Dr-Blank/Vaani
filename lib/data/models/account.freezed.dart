@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Account {
 
- AccountId get id; BackendKind get kind; Uri get serverUrl; String get userId; String get username; LibraryId? get activeLibraryId;
+ AccountId get id; BackendKind get kind; Uri get serverUrl; String get userId; String get username; LibraryId? get activeLibraryId;/// Goes up on every sign-in or import, never on token renewal: a backend
+/// opened with older credentials must be reopened.
+ int get signInGeneration;
 /// Create a copy of Account
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +32,20 @@ $AccountCopyWith<Account> get copyWith => _$AccountCopyWithImpl<Account>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Account;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Account&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.serverUrl, _this.serverUrl) || other.serverUrl == _this.serverUrl)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.activeLibraryId, _this.activeLibraryId) || other.activeLibraryId == _this.activeLibraryId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Account&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.serverUrl, _this.serverUrl) || other.serverUrl == _this.serverUrl)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.activeLibraryId, _this.activeLibraryId) || other.activeLibraryId == _this.activeLibraryId)&&(identical(other.signInGeneration, _this.signInGeneration) || other.signInGeneration == _this.signInGeneration));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Account;
-  return Object.hash(runtimeType,_this.id,_this.kind,_this.serverUrl,_this.userId,_this.username,_this.activeLibraryId);
+  return Object.hash(runtimeType,_this.id,_this.kind,_this.serverUrl,_this.userId,_this.username,_this.activeLibraryId,_this.signInGeneration);
 }
 
 @override
 String toString() {
   final _this = this as Account;
-  return 'Account(id: ${_this.id}, kind: ${_this.kind}, serverUrl: ${_this.serverUrl}, userId: ${_this.userId}, username: ${_this.username}, activeLibraryId: ${_this.activeLibraryId})';
+  return 'Account(id: ${_this.id}, kind: ${_this.kind}, serverUrl: ${_this.serverUrl}, userId: ${_this.userId}, username: ${_this.username}, activeLibraryId: ${_this.activeLibraryId}, signInGeneration: ${_this.signInGeneration})';
 }
 
 
@@ -54,7 +56,7 @@ abstract mixin class $AccountCopyWith<$Res>  {
   factory $AccountCopyWith(Account value, $Res Function(Account) _then) = _$AccountCopyWithImpl;
 @useResult
 $Res call({
- AccountId id, BackendKind kind, Uri serverUrl, String userId, String username, LibraryId? activeLibraryId
+ AccountId id, BackendKind kind, Uri serverUrl, String userId, String username, LibraryId? activeLibraryId, int signInGeneration
 });
 
 
@@ -71,7 +73,7 @@ class _$AccountCopyWithImpl<$Res>
 
 /// Create a copy of Account
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? serverUrl = null,Object? userId = null,Object? username = null,Object? activeLibraryId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? serverUrl = null,Object? userId = null,Object? username = null,Object? activeLibraryId = freezed,Object? signInGeneration = null,}) {
   return _then(Account(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as AccountId,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -79,7 +81,8 @@ as BackendKind,serverUrl: null == serverUrl ? _self.serverUrl : serverUrl // ign
 as Uri,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String,activeLibraryId: freezed == activeLibraryId ? _self.activeLibraryId : activeLibraryId // ignore: cast_nullable_to_non_nullable
-as LibraryId?,
+as LibraryId?,signInGeneration: null == signInGeneration ? _self.signInGeneration : signInGeneration // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -164,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AccountId id,  BackendKind kind,  Uri serverUrl,  String userId,  String username,  LibraryId? activeLibraryId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AccountId id,  BackendKind kind,  Uri serverUrl,  String userId,  String username,  LibraryId? activeLibraryId,  int signInGeneration)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Account() when $default != null:
-return $default(_that.id,_that.kind,_that.serverUrl,_that.userId,_that.username,_that.activeLibraryId);case _:
+return $default(_that.id,_that.kind,_that.serverUrl,_that.userId,_that.username,_that.activeLibraryId,_that.signInGeneration);case _:
   return orElse();
 
 }
@@ -185,10 +188,10 @@ return $default(_that.id,_that.kind,_that.serverUrl,_that.userId,_that.username,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AccountId id,  BackendKind kind,  Uri serverUrl,  String userId,  String username,  LibraryId? activeLibraryId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AccountId id,  BackendKind kind,  Uri serverUrl,  String userId,  String username,  LibraryId? activeLibraryId,  int signInGeneration)  $default,) {final _that = this;
 switch (_that) {
 case _Account():
-return $default(_that.id,_that.kind,_that.serverUrl,_that.userId,_that.username,_that.activeLibraryId);case _:
+return $default(_that.id,_that.kind,_that.serverUrl,_that.userId,_that.username,_that.activeLibraryId,_that.signInGeneration);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +208,10 @@ return $default(_that.id,_that.kind,_that.serverUrl,_that.userId,_that.username,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AccountId id,  BackendKind kind,  Uri serverUrl,  String userId,  String username,  LibraryId? activeLibraryId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AccountId id,  BackendKind kind,  Uri serverUrl,  String userId,  String username,  LibraryId? activeLibraryId,  int signInGeneration)?  $default,) {final _that = this;
 switch (_that) {
 case _Account() when $default != null:
-return $default(_that.id,_that.kind,_that.serverUrl,_that.userId,_that.username,_that.activeLibraryId);case _:
+return $default(_that.id,_that.kind,_that.serverUrl,_that.userId,_that.username,_that.activeLibraryId,_that.signInGeneration);case _:
   return null;
 
 }
@@ -220,7 +223,7 @@ return $default(_that.id,_that.kind,_that.serverUrl,_that.userId,_that.username,
 @JsonSerializable()
 
 class _Account implements Account {
-  const _Account({required this.id, required this.kind, required this.serverUrl, required this.userId, required this.username, this.activeLibraryId});
+  const _Account({required this.id, required this.kind, required this.serverUrl, required this.userId, required this.username, this.activeLibraryId, this.signInGeneration = 0});
   factory _Account.fromJson(Map<String, dynamic> json) => _$AccountFromJson(json);
 
 @override final  AccountId id;
@@ -229,6 +232,9 @@ class _Account implements Account {
 @override final  String userId;
 @override final  String username;
 @override final  LibraryId? activeLibraryId;
+/// Goes up on every sign-in or import, never on token renewal: a backend
+/// opened with older credentials must be reopened.
+@override@JsonKey() final  int signInGeneration;
 
 /// Create a copy of Account
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +249,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Account&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.serverUrl, serverUrl) || other.serverUrl == serverUrl)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.username, username) || other.username == username)&&(identical(other.activeLibraryId, activeLibraryId) || other.activeLibraryId == activeLibraryId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Account&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.serverUrl, serverUrl) || other.serverUrl == serverUrl)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.username, username) || other.username == username)&&(identical(other.activeLibraryId, activeLibraryId) || other.activeLibraryId == activeLibraryId)&&(identical(other.signInGeneration, signInGeneration) || other.signInGeneration == signInGeneration));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,kind,serverUrl,userId,username,activeLibraryId);
+    return Object.hash(runtimeType,id,kind,serverUrl,userId,username,activeLibraryId,signInGeneration);
 }
 
 @override
 String toString() {
-    return 'Account(id: $id, kind: $kind, serverUrl: $serverUrl, userId: $userId, username: $username, activeLibraryId: $activeLibraryId)';
+    return 'Account(id: $id, kind: $kind, serverUrl: $serverUrl, userId: $userId, username: $username, activeLibraryId: $activeLibraryId, signInGeneration: $signInGeneration)';
 }
 
 
@@ -265,7 +271,7 @@ abstract mixin class _$AccountCopyWith<$Res> implements $AccountCopyWith<$Res> {
   factory _$AccountCopyWith(_Account value, $Res Function(_Account) _then) = __$AccountCopyWithImpl;
 @override @useResult
 $Res call({
- AccountId id, BackendKind kind, Uri serverUrl, String userId, String username, LibraryId? activeLibraryId
+ AccountId id, BackendKind kind, Uri serverUrl, String userId, String username, LibraryId? activeLibraryId, int signInGeneration
 });
 
 
@@ -282,7 +288,7 @@ class __$AccountCopyWithImpl<$Res>
 
 /// Create a copy of Account
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? serverUrl = null,Object? userId = null,Object? username = null,Object? activeLibraryId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? serverUrl = null,Object? userId = null,Object? username = null,Object? activeLibraryId = freezed,Object? signInGeneration = null,}) {
   return _then(_Account(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as AccountId,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -290,7 +296,8 @@ as BackendKind,serverUrl: null == serverUrl ? _self.serverUrl : serverUrl // ign
 as Uri,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String,activeLibraryId: freezed == activeLibraryId ? _self.activeLibraryId : activeLibraryId // ignore: cast_nullable_to_non_nullable
-as LibraryId?,
+as LibraryId?,signInGeneration: null == signInGeneration ? _self.signInGeneration : signInGeneration // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

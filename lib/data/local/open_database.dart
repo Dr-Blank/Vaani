@@ -13,6 +13,9 @@ final _logger = Logger('openVaaniDatabase');
 /// (`res/xml/*backup*`, `data_extraction_rules.xml`) exclude it by this name.
 const databaseFileName = 'vaani.db';
 
+/// `SQLITE_NOTADB`: what SQLite3MultipleCiphers reports for a wrong key.
+const _sqliteNotADatabase = 26;
+
 /// Opens the encrypted database at [file] with [key] (see
 /// [loadDatabaseKey]). A database the key can't open, e.g. restored from a
 /// backup without the key, is deleted and started fresh: everything in it can
@@ -44,6 +47,8 @@ void _discardIfUnreadable(File file, String key) {
     db.select('SELECT count(*) FROM sqlite_master');
     return;
   } on SqliteException catch (e) {
+    // Only a wrong key; a busy or failing disk must not cost the data.
+    if (e.resultCode != _sqliteNotADatabase) rethrow;
     _logger.warning(
       'Database unreadable with the current key; starting fresh',
       e,

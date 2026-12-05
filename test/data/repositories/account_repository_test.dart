@@ -111,6 +111,30 @@ void main() {
     expect(await repo.credentials(account.id), renewed);
   });
 
+  test(
+    'a backend opened before a new sign-in cannot overwrite its tokens',
+    () async {
+      final account = await signIn();
+      await repo.open(account.id);
+      final staleRenewal = descriptor.lastOnCredentialsChanged!;
+      await signIn(username: 'ann2');
+
+      staleRenewal(
+        const Credentials.tokens(accessToken: 'old', refreshToken: 'old'),
+      );
+      await pumpEventQueue();
+
+      expect(
+        await repo.credentials(account.id),
+        isA<TokenCredentials>().having(
+          (c) => c.accessToken,
+          'accessToken',
+          'access-ann2',
+        ),
+      );
+    },
+  );
+
   test('an account without credentials needs a new sign-in', () async {
     final account = await signIn();
     await repo.importAccounts(
@@ -121,9 +145,9 @@ void main() {
       repo.open(account.id),
       throwsA(
         isA<SignInRequiredException>().having(
-          (e) => e.account,
-          'account',
-          account,
+          (e) => e.account.id,
+          'account id',
+          account.id,
         ),
       ),
     );
@@ -173,7 +197,8 @@ void main() {
         ),
       );
 
-      expect(await restored.active(), account);
+      // A restore counts as a new sign-in.
+      expect(await restored.active(), account.copyWith(signInGeneration: 2));
       expect(await restored.credentials(account.id), isNull);
     });
 
@@ -193,7 +218,10 @@ void main() {
 
       expect(
         await restored.active(),
-        account.copyWith(activeLibraryId: const LibraryId('lib')),
+        account.copyWith(
+          activeLibraryId: const LibraryId('lib'),
+          signInGeneration: 2,
+        ),
       );
       expect(
         await restored.credentials(account.id),

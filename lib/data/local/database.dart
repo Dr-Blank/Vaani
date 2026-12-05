@@ -27,6 +27,7 @@ class Accounts extends Table {
   TextColumn get userId => text()();
   TextColumn get username => text()();
   TextColumn get activeLibraryId => text().nullable()();
+  IntColumn get signInGeneration => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};

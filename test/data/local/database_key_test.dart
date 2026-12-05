@@ -24,18 +24,23 @@ class _NoKeyring implements SecretStore {
 
 void main() {
   late File fallback;
+  late File database;
 
   setUp(() {
     final dir = Directory.systemTemp.createTempSync('vaani_key_');
     addTearDown(() => dir.deleteSync(recursive: true));
     fallback = File('${dir.path}/vaani.key');
+    database = File('${dir.path}/vaani.db');
   });
+
+  Future<String> load(SecretStore secrets) =>
+      loadDatabaseKey(secrets: secrets, fallback: fallback, database: database);
 
   test('makes a key once and keeps it in the secret store', () async {
     final secrets = _MapSecrets();
 
-    final first = await loadDatabaseKey(secrets: secrets, fallback: fallback);
-    final second = await loadDatabaseKey(secrets: secrets, fallback: fallback);
+    final first = await load(secrets);
+    final second = await load(secrets);
 
     expect(isDatabaseKey(first), true);
     expect(second, first);
@@ -43,28 +48,40 @@ void main() {
   });
 
   test('without a keyring the key lives in the fallback file', () async {
-    final first = await loadDatabaseKey(
-      secrets: _NoKeyring(),
-      fallback: fallback,
-    );
-    final second = await loadDatabaseKey(
-      secrets: _NoKeyring(),
-      fallback: fallback,
-    );
+    final first = await load(_NoKeyring());
+    database.writeAsStringSync('db');
+    final second = await load(_NoKeyring());
 
     expect(isDatabaseKey(first), true);
     expect(second, first);
     expect(fallback.readAsStringSync(), first);
   });
 
+  test('the fallback file is readable by its owner only', () async {
+    await load(_NoKeyring());
+
+    expect(fallback.statSync().mode & 0x3f, 0, reason: 'no group/other bits');
+  }, skip: Platform.isWindows);
+
+  test(
+    'a keyring that fails while a database exists keeps the database',
+    () async {
+      final secrets = _MapSecrets();
+      final key = await load(secrets);
+      database.writeAsStringSync('encrypted with key');
+
+      await expectLater(load(_NoKeyring()), throwsException);
+
+      expect(fallback.existsSync(), false, reason: 'no second key made');
+      expect(await load(secrets), key);
+    },
+  );
+
   test('a keyring that appears later takes over the file key', () async {
-    final fileKey = await loadDatabaseKey(
-      secrets: _NoKeyring(),
-      fallback: fallback,
-    );
+    final fileKey = await load(_NoKeyring());
     final secrets = _MapSecrets();
 
-    final key = await loadDatabaseKey(secrets: secrets, fallback: fallback);
+    final key = await load(secrets);
 
     expect(key, fileKey, reason: 'a new key would lose the database');
     expect(secrets.values.values, [fileKey]);

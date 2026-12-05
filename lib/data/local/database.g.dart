@@ -67,6 +67,18 @@ class $AccountsTable extends Accounts
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _signInGenerationMeta = const VerificationMeta(
+    'signInGeneration',
+  );
+  @override
+  late final GeneratedColumn<int> signInGeneration = GeneratedColumn<int>(
+    'sign_in_generation',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -75,6 +87,7 @@ class $AccountsTable extends Accounts
     userId,
     username,
     activeLibraryId,
+    signInGeneration,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -115,6 +128,15 @@ class $AccountsTable extends Accounts
         activeLibraryId.isAcceptableOrUnknown(
           data['active_library_id']!,
           _activeLibraryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sign_in_generation')) {
+      context.handle(
+        _signInGenerationMeta,
+        signInGeneration.isAcceptableOrUnknown(
+          data['sign_in_generation']!,
+          _signInGenerationMeta,
         ),
       );
     }
@@ -159,6 +181,10 @@ class $AccountsTable extends Accounts
         DriftSqlType.string,
         data['${effectivePrefix}active_library_id'],
       ),
+      signInGeneration: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sign_in_generation'],
+      )!,
     );
   }
 
@@ -179,6 +205,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
   final String userId;
   final String username;
   final String? activeLibraryId;
+  final int signInGeneration;
   const AccountRow({
     required this.id,
     required this.kind,
@@ -186,6 +213,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     required this.userId,
     required this.username,
     this.activeLibraryId,
+    required this.signInGeneration,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -204,6 +232,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     if (!nullToAbsent || activeLibraryId != null) {
       map['active_library_id'] = Variable<String>(activeLibraryId);
     }
+    map['sign_in_generation'] = Variable<int>(signInGeneration);
     return map;
   }
 
@@ -217,6 +246,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       activeLibraryId: activeLibraryId == null && nullToAbsent
           ? const Value.absent()
           : Value(activeLibraryId),
+      signInGeneration: Value(signInGeneration),
     );
   }
 
@@ -234,6 +264,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       userId: serializer.fromJson<String>(json['userId']),
       username: serializer.fromJson<String>(json['username']),
       activeLibraryId: serializer.fromJson<String?>(json['activeLibraryId']),
+      signInGeneration: serializer.fromJson<int>(json['signInGeneration']),
     );
   }
   @override
@@ -248,6 +279,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       'userId': serializer.toJson<String>(userId),
       'username': serializer.toJson<String>(username),
       'activeLibraryId': serializer.toJson<String?>(activeLibraryId),
+      'signInGeneration': serializer.toJson<int>(signInGeneration),
     };
   }
 
@@ -258,6 +290,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     String? userId,
     String? username,
     Value<String?> activeLibraryId = const Value.absent(),
+    int? signInGeneration,
   }) => AccountRow(
     id: id ?? this.id,
     kind: kind ?? this.kind,
@@ -267,6 +300,7 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     activeLibraryId: activeLibraryId.present
         ? activeLibraryId.value
         : this.activeLibraryId,
+    signInGeneration: signInGeneration ?? this.signInGeneration,
   );
   AccountRow copyWithCompanion(AccountsCompanion data) {
     return AccountRow(
@@ -278,6 +312,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       activeLibraryId: data.activeLibraryId.present
           ? data.activeLibraryId.value
           : this.activeLibraryId,
+      signInGeneration: data.signInGeneration.present
+          ? data.signInGeneration.value
+          : this.signInGeneration,
     );
   }
 
@@ -289,14 +326,22 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           ..write('serverUrl: $serverUrl, ')
           ..write('userId: $userId, ')
           ..write('username: $username, ')
-          ..write('activeLibraryId: $activeLibraryId')
+          ..write('activeLibraryId: $activeLibraryId, ')
+          ..write('signInGeneration: $signInGeneration')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, kind, serverUrl, userId, username, activeLibraryId);
+  int get hashCode => Object.hash(
+    id,
+    kind,
+    serverUrl,
+    userId,
+    username,
+    activeLibraryId,
+    signInGeneration,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -306,7 +351,8 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           other.serverUrl == this.serverUrl &&
           other.userId == this.userId &&
           other.username == this.username &&
-          other.activeLibraryId == this.activeLibraryId);
+          other.activeLibraryId == this.activeLibraryId &&
+          other.signInGeneration == this.signInGeneration);
 }
 
 class AccountsCompanion extends UpdateCompanion<AccountRow> {
@@ -316,6 +362,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
   final Value<String> userId;
   final Value<String> username;
   final Value<String?> activeLibraryId;
+  final Value<int> signInGeneration;
   final Value<int> rowid;
   const AccountsCompanion({
     this.id = const Value.absent(),
@@ -324,6 +371,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     this.userId = const Value.absent(),
     this.username = const Value.absent(),
     this.activeLibraryId = const Value.absent(),
+    this.signInGeneration = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AccountsCompanion.insert({
@@ -333,6 +381,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     required String userId,
     required String username,
     this.activeLibraryId = const Value.absent(),
+    this.signInGeneration = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        kind = Value(kind),
@@ -346,6 +395,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Expression<String>? userId,
     Expression<String>? username,
     Expression<String>? activeLibraryId,
+    Expression<int>? signInGeneration,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -355,6 +405,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       if (userId != null) 'user_id': userId,
       if (username != null) 'username': username,
       if (activeLibraryId != null) 'active_library_id': activeLibraryId,
+      if (signInGeneration != null) 'sign_in_generation': signInGeneration,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -366,6 +417,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Value<String>? userId,
     Value<String>? username,
     Value<String?>? activeLibraryId,
+    Value<int>? signInGeneration,
     Value<int>? rowid,
   }) {
     return AccountsCompanion(
@@ -375,6 +427,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       userId: userId ?? this.userId,
       username: username ?? this.username,
       activeLibraryId: activeLibraryId ?? this.activeLibraryId,
+      signInGeneration: signInGeneration ?? this.signInGeneration,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -404,6 +457,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     if (activeLibraryId.present) {
       map['active_library_id'] = Variable<String>(activeLibraryId.value);
     }
+    if (signInGeneration.present) {
+      map['sign_in_generation'] = Variable<int>(signInGeneration.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -419,6 +475,7 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
           ..write('userId: $userId, ')
           ..write('username: $username, ')
           ..write('activeLibraryId: $activeLibraryId, ')
+          ..write('signInGeneration: $signInGeneration, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -906,6 +963,7 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   required String userId,
   required String username,
   Value<String?> activeLibraryId,
+  Value<int> signInGeneration,
   Value<int> rowid,
 });
 typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
@@ -915,6 +973,7 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<String> userId,
   Value<String> username,
   Value<String?> activeLibraryId,
+  Value<int> signInGeneration,
   Value<int> rowid,
 });
 
@@ -999,6 +1058,11 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<String> get activeLibraryId => $composableBuilder(
     column: $table.activeLibraryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get signInGeneration => $composableBuilder(
+    column: $table.signInGeneration,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1091,6 +1155,11 @@ class $$AccountsTableOrderingComposer
     column: $table.activeLibraryId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get signInGeneration => $composableBuilder(
+    column: $table.signInGeneration,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AccountsTableAnnotationComposer
@@ -1119,6 +1188,11 @@ class $$AccountsTableAnnotationComposer
 
   GeneratedColumn<String> get activeLibraryId => $composableBuilder(
     column: $table.activeLibraryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get signInGeneration => $composableBuilder(
+    column: $table.signInGeneration,
     builder: (column) => column,
   );
 
@@ -1211,6 +1285,7 @@ class $$AccountsTableTableManager
                 Value<String> userId = const Value.absent(),
                 Value<String> username = const Value.absent(),
                 Value<String?> activeLibraryId = const Value.absent(),
+                Value<int> signInGeneration = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion(
                 id: id,
@@ -1219,6 +1294,7 @@ class $$AccountsTableTableManager
                 userId: userId,
                 username: username,
                 activeLibraryId: activeLibraryId,
+                signInGeneration: signInGeneration,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1229,6 +1305,7 @@ class $$AccountsTableTableManager
                 required String userId,
                 required String username,
                 Value<String?> activeLibraryId = const Value.absent(),
+                Value<int> signInGeneration = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion.insert(
                 id: id,
@@ -1237,6 +1314,7 @@ class $$AccountsTableTableManager
                 userId: userId,
                 username: username,
                 activeLibraryId: activeLibraryId,
+                signInGeneration: signInGeneration,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
