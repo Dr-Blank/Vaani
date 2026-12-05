@@ -40,14 +40,14 @@ final class _Libraries implements LibraryApi {
     return switch (filter) {
       AuthorFilter(:final author) => summary.authors.any(
         (a) => author.id != null
-            ? a.id == author.id
+            ? MemoryBackend._authorId(a) == author.id
             : a.name.toLowerCase() == author.name.toLowerCase(),
       ),
       SeriesFilter(:final series) =>
         book != null &&
             book.series.any(
               (s) => series.id != null
-                  ? s.id == series.id
+                  ? MemoryBackend._seriesId(s) == series.id
                   : s.name.toLowerCase() == series.name.toLowerCase(),
             ),
       NarratorFilter(:final name) => book != null && has(book.narrators, name),
@@ -243,7 +243,7 @@ final class _Home implements HomeApi {
   @override
   Future<List<Shelf>> shelves(LibraryId library) => _b._call(() {
     _b._library(library);
-    if (_b._shelves[library.value] case final shelves?) return shelves;
+    if (_b._shelves[library.value] case final shelves?) return [...shelves];
     final items = _b._itemsIn(library).map(_b._summary).toList();
     final listening = [
       for (final item in items)

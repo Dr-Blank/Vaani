@@ -19,6 +19,13 @@ final class _Bookmarks implements BookmarkApi {
   Future<Bookmark> create(ItemId item, Duration time, String title) =>
       _b._call(() {
         _b._item(item);
+        // As on ABS: a second bookmark at the same time renames the first.
+        final i = _b._bookmarks.indexWhere(
+          (b) => b.itemId == item && b.time == time,
+        );
+        if (i >= 0) {
+          return _b._bookmarks[i] = _b._bookmarks[i].copyWith(title: title);
+        }
         final bookmark = Bookmark(
           itemId: item,
           time: time,
@@ -77,11 +84,18 @@ final class _Collections implements CollectionApi {
     _b._library(library);
     return _put(
       Collection(
-        id: CollectionId(_b._newId('col')),
+        id: CollectionId(
+          _b._newId(
+            'col',
+            (id) => _b._collections.containsKey(CollectionId(id)),
+          ),
+        ),
         libraryId: library,
         name: name,
         description: description,
-        items: [for (final id in items) _b._summary(_b._item(id))],
+        items: [
+          for (final id in items.toSet()) _b._summary(_b._itemIn(library, id)),
+        ],
       ),
     );
   });
@@ -92,7 +106,10 @@ final class _Collections implements CollectionApi {
     if (collection.items.any((i) => i.id == item)) return collection;
     return _put(
       collection.copyWith(
-        items: [...collection.items, _b._summary(_b._item(item))],
+        items: [
+          ...collection.items,
+          _b._summary(_b._itemIn(collection.libraryId, item)),
+        ],
       ),
     );
   });
@@ -151,7 +168,9 @@ final class _Playlists implements PlaylistApi {
     _b._library(library);
     return _put(
       Playlist(
-        id: PlaylistId(_b._newId('pl')),
+        id: PlaylistId(
+          _b._newId('pl', (id) => _b._playlists.containsKey(PlaylistId(id))),
+        ),
         libraryId: library,
         name: name,
         description: description,
@@ -163,7 +182,7 @@ final class _Playlists implements PlaylistApi {
   Future<Playlist> addItem(PlaylistId id, ItemId item, {EpisodeId? episode}) =>
       _b._call(() {
         final playlist = _get(id);
-        final detail = _b._item(item);
+        final detail = _b._itemIn(playlist.libraryId, item);
         final ep = switch ((detail, episode)) {
           (final PodcastDetail podcast, final EpisodeId e) => _b._episode(
             podcast,

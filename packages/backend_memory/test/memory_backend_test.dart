@@ -626,6 +626,190 @@ void main() {
     });
   });
 
+  group('edge cases', () {
+    test('a batch with an unknown item writes nothing', () async {
+      final b = backend0();
+      await expectLater(
+        b.progress.updateAll([
+          progressAt(alpha, const Duration(minutes: 1), t0),
+          progressAt(const ItemId('nope'), Duration.zero, t0),
+        ]),
+        throwsA(isA<NotFoundException>()),
+      );
+      expect(await b.progress.all(), isEmpty);
+    });
+
+    test('offline sessions with an unknown episode write nothing', () async {
+      final b = backend0();
+      ListeningSession session(SessionId id, EpisodeId? episode) =>
+          ListeningSession(
+            id: id,
+            itemId: episode == null ? alpha : cast,
+            episodeId: episode,
+            displayTitle: 'x',
+            duration: const Duration(hours: 1),
+            startPosition: Duration.zero,
+            currentPosition: const Duration(minutes: 1),
+            timeListening: const Duration(minutes: 1),
+            startedAt: t0,
+            updatedAt: t0,
+          );
+      await expectLater(
+        b.playback.syncOffline([
+          session(const SessionId('s1'), null),
+          session(const SessionId('s2'), const EpisodeId('nope')),
+        ]),
+        throwsA(isA<NotFoundException>()),
+      );
+      expect((await b.stats!.stats()).totalTime, Duration.zero);
+      expect(await b.progress.all(), isEmpty);
+    });
+
+    test('lists refuse items from another library', () async {
+      final b = backend0();
+      final c = await b.collections!.create(books, 'Faves');
+      final p = await b.playlists!.create(books, 'Queue');
+      for (final call in [
+        () => b.collections!.create(books, 'X', items: [cast]),
+        () => b.collections!.addItem(c.id, cast),
+        () => b.playlists!.addItem(p.id, cast, episode: pilot),
+      ]) {
+        await expectLater(call(), throwsA(isA<ServerException>()));
+      }
+    });
+
+    test('created ids never replace seeded records', () async {
+      final b = backend0(
+        from: seed().copyWith(
+          collections: const [
+            Collection(
+              id: CollectionId('col_1'),
+              libraryId: books,
+              name: 'Seeded',
+            ),
+          ],
+        ),
+      );
+      final created = await b.collections!.create(books, 'New');
+      expect(created.id, isNot(const CollectionId('col_1')));
+      expect(await b.collections!.list(books), hasLength(2));
+    });
+
+    test('a bookmark at the same time is renamed, not duplicated', () async {
+      final b = backend0();
+      await b.bookmarks!.create(alpha, const Duration(minutes: 3), 'One');
+      await b.bookmarks!.create(alpha, const Duration(minutes: 3), 'Two');
+      expect((await b.bookmarks!.all()).single.title, 'Two');
+    });
+
+    test('a collection created with a repeated item holds it once', () async {
+      final c = await backend0().collections!.create(
+        books,
+        'Faves',
+        items: [alpha, alpha],
+      );
+      expect(c.items, hasLength(1));
+    });
+
+    test('podcast downloads without an episode list every episode', () async {
+      final files = await backend0().playback.downloadFiles(cast);
+      expect(files, hasLength(1));
+    });
+
+    test('hiding from continue listening is announced', () async {
+      final b = backend0();
+      await b.progress.update(
+        progressAt(alpha, const Duration(minutes: 1), t0),
+      );
+      final events = <BackendEvent>[];
+      final sub = b.events!.events.listen(events.add);
+
+      await b.progress.hideFromContinueListening(alpha);
+      await Future<void>.delayed(Duration.zero);
+
+      final changed = events.whereType<ProgressChanged>().single.progress;
+      expect(changed.hideFromContinueListening, true);
+      await sub.cancel();
+    });
+
+    test('listening again brings a hidden item back', () async {
+      final b = backend0();
+      await b.progress.update(
+        progressAt(alpha, const Duration(minutes: 1), t0),
+      );
+      await b.progress.hideFromContinueListening(alpha);
+
+      final session = await b.playback.start(alpha, client: _client);
+      await b.playback.sync(
+        session.id,
+        position: const Duration(minutes: 2),
+        timeListened: const Duration(minutes: 1),
+      );
+      expect((await b.progress.get(alpha))!.hideFromContinueListening, false);
+    });
+
+    test('podcast authors are not book authors', () async {
+      final b = backend0(
+        from: seed().copyWith(
+          items: [
+            ...seed().items,
+            const ItemDetail.podcast(
+              podcast: PodcastSummary(
+                id: ItemId('p_books'),
+                libraryId: books,
+                title: 'Talk',
+                authors: [ada],
+              ),
+            ),
+          ],
+        ),
+      );
+      final authors = await b.authors!.list(books);
+      expect(authors.items.firstWhere((a) => a.id == ada.id).numBooks, 2);
+    });
+
+    test('a filter from a derived author or series id matches', () async {
+      final b = backend0(
+        from: seed().copyWith(
+          items: [
+            ItemDetail.book(
+              book: BookSummary(
+                id: const ItemId('b_noid'),
+                libraryId: books,
+                title: 'No Ids',
+                authors: const [AuthorRef(name: 'Cy Penn')],
+                series: const [SeriesRef(name: 'Loose', sequence: '1')],
+              ),
+            ),
+          ],
+        ),
+      );
+      final author = (await b.authors!.list(books)).items.single;
+      final series = (await b.series!.list(books)).items.single.series;
+
+      Future<int> count(ItemFilter f) async =>
+          (await b.libraries.browse(query(filter: f))).items.length;
+      expect(
+        await count(ItemFilter.author(AuthorRef(id: author.id, name: ''))),
+        1,
+      );
+      expect(
+        await count(ItemFilter.series(SeriesRef(id: series.id, name: ''))),
+        1,
+      );
+    });
+
+    test('seeded shelves are not shared with callers', () async {
+      final shelves = [const Shelf.items(id: 'picks', label: 'Picks')];
+      final b = backend0(
+        from: seed().copyWith(shelves: {books.value: shelves}),
+      );
+      shelves.clear();
+      (await b.home!.shelves(books)).clear();
+      expect(await b.home!.shelves(books), hasLength(1));
+    });
+  });
+
   test('ebook file only for books that have one', () async {
     final b = backend0();
     expect((await b.ebooks!.file(gamma)).relativePath, 'gamma.epub');

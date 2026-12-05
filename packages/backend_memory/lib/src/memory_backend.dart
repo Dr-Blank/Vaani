@@ -53,9 +53,15 @@ class MemoryBackend implements MediaBackend {
        _playlists = {for (final p in seed.playlists) p.id: p},
        _authorInfo = {for (final a in seed.authors) a.id: a},
        _seriesInfo = {for (final s in seed.series) s.id: s},
-       _shelves = seed.shelves,
+       _shelves = {
+         for (final MapEntry(:key, :value) in seed.shelves.entries)
+           key: List.unmodifiable(value),
+       },
        _history = {for (final s in seed.sessions) s.id: s},
-       _trackUris = seed.trackUris;
+       _trackUris = {
+         for (final MapEntry(:key, :value) in seed.trackUris.entries)
+           key: List.unmodifiable(value),
+       };
 
   @override
   BackendKind get kind => BackendKind.memory;
@@ -175,7 +181,26 @@ class MemoryBackend implements MediaBackend {
     }
   }
 
-  String _newId(String prefix) => '${prefix}_${_nextId++}';
+  /// An id not in use yet; seeded records may already hold `prefix_n`.
+  String _newId(String prefix, bool Function(String id) taken) {
+    String id;
+    do {
+      id = '${prefix}_${_nextId++}';
+    } while (taken(id));
+    return id;
+  }
+
+  /// ABS answers 400 when a list gets an item from another library.
+  ItemDetail _itemIn(LibraryId library, ItemId id) {
+    final item = _item(id);
+    if (item.summary.libraryId != library) {
+      throw ServerException(
+        status: 400,
+        message: 'item ${id.value} is in another library',
+      );
+    }
+    return item;
+  }
 
   void _emit(BackendEvent event) {
     if (!_events.isClosed) _events.add(event);
@@ -242,8 +267,8 @@ class MemoryBackend implements MediaBackend {
 
   List<Author> _authorsIn(LibraryId library) {
     final counts = <AuthorId, (String, int)>{};
-    for (final item in _itemsIn(library)) {
-      for (final ref in _summary(item).authors) {
+    for (final book in _books(_itemsIn(library))) {
+      for (final ref in book.authors) {
         final id = _authorId(ref);
         final (_, n) = counts[id] ?? (ref.name, 0);
         counts[id] = (ref.name, n + 1);
@@ -348,7 +373,11 @@ class MemoryBackend implements MediaBackend {
       isFinished: finished || (old?.isFinished ?? false),
       finishedAt: old?.finishedAt ?? (finished ? at : null),
       lastUpdate: at,
-      hideFromContinueListening: old?.hideFromContinueListening ?? false,
+      // As on ABS: moving the position brings a hidden item back.
+      hideFromContinueListening:
+          old != null &&
+          old.hideFromContinueListening &&
+          old.position == position,
       ebookLocation: old?.ebookLocation,
       ebookProgress: old?.ebookProgress,
     );

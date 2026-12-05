@@ -43,9 +43,14 @@ final class _ProgressApi implements ProgressApi {
     _b._emit(ProgressChanged(progress));
   }
 
+  /// All or nothing: an unknown item fails the batch before any write.
   @override
-  Future<void> updateAll(List<Progress> progress) =>
-      _b._call(() => progress.forEach(_save));
+  Future<void> updateAll(List<Progress> progress) => _b._call(() {
+    for (final p in progress) {
+      _b._item(p.itemId);
+    }
+    progress.forEach(_save);
+  });
 
   @override
   Future<void> hideFromContinueListening(ItemId item, {EpisodeId? episode}) =>
@@ -56,7 +61,9 @@ final class _ProgressApi implements ProgressApi {
         if (progress == null) {
           throw NotFoundException('no progress for ${item.value}');
         }
-        _b._progress[key] = progress.copyWith(hideFromContinueListening: true);
+        final hidden = progress.copyWith(hideFromContinueListening: true);
+        _b._progress[key] = hidden;
+        _b._emit(ProgressChanged(hidden));
       });
 }
 
@@ -99,7 +106,14 @@ final class _Playback implements PlaybackApi {
     final start = progress == null || progress.isFinished
         ? Duration.zero
         : progress.position;
-    final id = SessionId(_b._newId('ses'));
+    final id = SessionId(
+      _b._newId(
+        'ses',
+        (id) =>
+            _b._open.containsKey(SessionId(id)) ||
+            _b._history.containsKey(SessionId(id)),
+      ),
+    );
     final owner = episode?.value ?? item.value;
     _b._open[id] = _OpenSession(
       item: item,
@@ -184,24 +198,28 @@ final class _Playback implements PlaybackApi {
   @override
   Future<void> syncOffline(List<ListeningSession> sessions) => _b._call(() {
     _b._need(Capability.offlineSessionSync);
-    for (final session in sessions) {
-      final detail = _b._item(session.itemId);
+    // Look everything up first, so a bad entry fails the call before any
+    // write.
+    final durations = [
+      for (final session in sessions)
+        switch ((_b._item(session.itemId), session.episodeId)) {
+          (final PodcastDetail podcast, final EpisodeId id) => _b._duration(
+            podcast,
+            _b._episode(podcast, id),
+          ),
+          (final detail, _) => _b._duration(detail, null),
+        },
+    ];
+    for (final (i, session) in sessions.indexed) {
       _b._history[session.id] = session;
       final key = MemoryBackend._key(session.itemId, session.episodeId);
       final current = _b._progress[key];
       if (current == null || session.updatedAt.isAfter(current.lastUpdate)) {
-        final episode = switch ((detail, session.episodeId)) {
-          (final PodcastDetail podcast, final EpisodeId id) => _b._episode(
-            podcast,
-            id,
-          ),
-          _ => null,
-        };
         _b._savePosition(
           session.itemId,
           session.episodeId,
           session.currentPosition,
-          _b._duration(detail, episode),
+          durations[i],
           session.updatedAt,
         );
       }
@@ -214,22 +232,26 @@ final class _Playback implements PlaybackApi {
         if (!_b._user.permissions.download) {
           throw const ForbiddenException('no download permission');
         }
-        final detail = _b._item(item);
-        final tracks = switch (detail) {
-          BookDetail(:final tracks) => tracks,
-          final PodcastDetail podcast when episode != null => [
-            ?_b._episode(podcast, episode).track,
+        // Each entry: whose tracks (item or episode id) and the tracks.
+        final owners = switch (_b._item(item)) {
+          BookDetail(:final tracks) => [(item.value, tracks)],
+          // Like the ABS adapter: no episode means every episode.
+          PodcastDetail(:final episodes) => [
+            for (final e in episodes)
+              if (episode == null || e.id == episode) (e.id.value, [?e.track]),
           ],
-          PodcastDetail() => const <TrackInfo>[],
         };
-        final owner = episode?.value ?? item.value;
+        if (episode != null && owners.isEmpty) {
+          throw NotFoundException('episode ${episode.value}');
+        }
         return [
-          for (final (i, track) in tracks.indexed)
-            DownloadFile(
-              uri: _trackUri(owner, i, track.index),
-              relativePath: track.fileName ?? 'track-${track.index}',
-              size: track.size,
-            ),
+          for (final (owner, tracks) in owners)
+            for (final (i, track) in tracks.indexed)
+              DownloadFile(
+                uri: _trackUri(owner, i, track.index),
+                relativePath: track.fileName ?? 'track-${track.index}',
+                size: track.size,
+              ),
         ];
       });
 }
