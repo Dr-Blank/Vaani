@@ -3,6 +3,7 @@ library;
 
 export 'src/backend/apis.dart';
 export 'src/backend/backend_exception.dart';
+export 'src/backend/credentials.dart';
 export 'src/backend/events.dart';
 export 'src/backend/media_backend.dart';
 export 'src/backend/server_info.dart';

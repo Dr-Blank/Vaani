@@ -10,7 +10,9 @@ _UserDefault _$UserDefaultFromJson(Map<String, dynamic> json) => _UserDefault(
   id: json['id'] as String,
   username: json['username'] as String,
   type: $enumDecode(_$UserTypeEnumMap, json['type']),
-  token: json['token'] as String,
+  token: json['token'] as String?,
+  accessToken: json['accessToken'] as String?,
+  refreshToken: json['refreshToken'] as String?,
   mediaProgress: (json['mediaProgress'] as List<dynamic>?)
       ?.map((e) => MediaProgress.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -46,6 +48,8 @@ Map<String, dynamic> _$UserDefaultToJson(
   'username': instance.username,
   'type': _$UserTypeEnumMap[instance.type]!,
   'token': instance.token,
+  'accessToken': instance.accessToken,
+  'refreshToken': instance.refreshToken,
   'mediaProgress': instance.mediaProgress?.map((e) => e.toJson()).toList(),
   'seriesHideFromContinueListening': instance.seriesHideFromContinueListening,
   'bookmarks': instance.bookmarks.map((e) => e.toJson()).toList(),

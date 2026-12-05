@@ -1,0 +1,244 @@
+import 'dart:convert';
+
+import 'package:backend_abs/backend_abs.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:test/test.dart';
+import 'package:vaani_domain/vaani_domain.dart';
+
+import 'fixtures.dart';
+
+const _version = '2.38.0';
+final _base = Uri.parse('https://abs.test');
+
+Map<String, dynamic> _json(String name) =>
+    jsonDecode(fixture(_version, name).readAsStringSync())
+        as Map<String, dynamic>;
+
+/// An unsigned JWT that expires [expiresIn] from now, tagged with [id].
+String _jwt(String id, Duration expiresIn) {
+  String part(Object value) =>
+      base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
+  final exp = DateTime.now().add(expiresIn).millisecondsSinceEpoch ~/ 1000;
+  return '${part({'alg': 'none'})}.${part({'id': id, 'exp': exp})}.sig';
+}
+
+/// An ABS server that accepts one bearer token at a time and rotates it on
+/// `/auth/refresh`.
+class _Server {
+  _Server({this.version = _version});
+
+  final String version;
+  final paths = <String>[];
+  late String valid = issue('a0');
+  late String refresh = 'r0';
+  int _n = 0;
+
+  String issue(String id, [Duration life = const Duration(hours: 1)]) =>
+      _jwt(id, life);
+
+  int count(String path) => paths.where((p) => p == path).length;
+
+  late final client = MockClient((request) async {
+    final path = request.url.path;
+    paths.add(path);
+    switch (path) {
+      case '/status':
+        return http.Response(
+          jsonEncode(_json('status')..['serverVersion'] = version),
+          200,
+        );
+      case '/login':
+        final body = jsonDecode(request.body) as Map;
+        if (body['password'] != 'pw') return http.Response('no', 401);
+        final login = _json('login');
+        (login['user'] as Map)
+          ..['accessToken'] = valid
+          ..['refreshToken'] = refresh;
+        return http.Response(jsonEncode(login), 200);
+      case '/auth/refresh':
+        if (request.headers['x-refresh-token'] != refresh) {
+          return http.Response('{"error":"bad"}', 401);
+        }
+        _n++;
+        valid = issue('a$_n');
+        refresh = 'r$_n';
+        return http.Response(
+          jsonEncode({
+            'user': {'accessToken': valid, 'refreshToken': refresh},
+          }),
+          200,
+        );
+    }
+    if (request.headers['authorization'] != 'Bearer $valid') {
+      return http.Response('Unauthorized', 401);
+    }
+    return switch (path) {
+      '/api/me' => http.Response(jsonEncode(_json('me')), 200),
+      '/api/libraries' => http.Response(jsonEncode(_json('libraries')), 200),
+      _ => http.Response('not found', 404),
+    };
+  });
+}
+
+void main() {
+  group('signIn', () {
+    test('keeps the token pair the server returns', () async {
+      final server = _Server();
+
+      final backend = await AbsBackend.signIn(
+        _base,
+        username: 'u',
+        password: 'pw',
+        client: server.client,
+      );
+
+      expect(
+        backend.credentials,
+        Credentials.tokens(accessToken: server.valid, refreshToken: 'r0'),
+      );
+    });
+
+    test('a server below 2.26.0 fails before the password is sent', () async {
+      final server = _Server(version: '2.25.1');
+
+      await expectLater(
+        AbsBackend.signIn(
+          _base,
+          username: 'u',
+          password: 'pw',
+          client: server.client,
+        ),
+        throwsA(isA<TooOldException>()),
+      );
+      expect(server.count('/login'), 0);
+    });
+
+    test('a wrong password is Unauthorized', () async {
+      final server = _Server();
+
+      await expectLater(
+        AbsBackend.signIn(
+          _base,
+          username: 'u',
+          password: 'wrong',
+          client: server.client,
+        ),
+        throwsA(isA<UnauthorizedException>()),
+      );
+      expect(server.count('/auth/refresh'), 0);
+    });
+  });
+
+  group('expired access token', () {
+    test('is renewed on a 401 and the new pair is reported', () async {
+      final server = _Server();
+      final reported = <Credentials>[];
+      final backend = await AbsBackend.open(
+        _base,
+        Credentials.tokens(accessToken: server.valid, refreshToken: 'r0'),
+        onCredentialsChanged: reported.add,
+        client: server.client,
+      );
+      server.valid = server.issue('revoked');
+
+      await backend.libraries.list();
+
+      final renewed = Credentials.tokens(
+        accessToken: server.valid,
+        refreshToken: 'r1',
+      );
+      expect(reported, [renewed]);
+      expect(backend.credentials, renewed);
+    });
+
+    test('is Unauthorized once the refresh token is refused too', () async {
+      final server = _Server();
+      final backend = await AbsBackend.open(
+        _base,
+        Credentials.tokens(accessToken: server.valid, refreshToken: 'r0'),
+        client: server.client,
+      );
+      server.refresh = 'r-other';
+      server.valid = server.issue('revoked');
+
+      await expectLater(
+        backend.libraries.list(),
+        throwsA(isA<UnauthorizedException>()),
+      );
+    });
+  });
+
+  group('requestHeaders', () {
+    Future<(AbsBackend, _Server)> openWith(Duration life) async {
+      final server = _Server();
+      server.valid = server.issue('a0', life);
+      final backend = await AbsBackend.open(
+        _base,
+        Credentials.tokens(accessToken: server.valid, refreshToken: 'r0'),
+        client: server.client,
+      );
+      return (backend, server);
+    }
+
+    test('renews a token about to expire', () async {
+      final (backend, server) = await openWith(const Duration(seconds: 20));
+
+      final headers = await backend.auth.requestHeaders();
+
+      expect(server.count('/auth/refresh'), 1);
+      expect(headers['Authorization'], 'Bearer ${server.valid}');
+    });
+
+    test('hands out a fresh token as is', () async {
+      final (backend, server) = await openWith(const Duration(hours: 1));
+
+      final headers = await backend.auth.requestHeaders();
+
+      expect(server.count('/auth/refresh'), 0);
+      expect(headers['Authorization'], 'Bearer ${server.valid}');
+    });
+
+    test('is Unauthorized when renewing fails', () async {
+      final (backend, server) = await openWith(const Duration(seconds: 20));
+      server.refresh = 'r-other';
+
+      await expectLater(
+        backend.auth.requestHeaders(),
+        throwsA(isA<UnauthorizedException>()),
+      );
+    });
+  });
+
+  group('API key', () {
+    test('a 401 is Unauthorized without a refresh attempt', () async {
+      final server = _Server();
+      final backend = await AbsBackend.open(
+        _base,
+        Credentials.apiKey(server.valid),
+        client: server.client,
+      );
+      server.valid = 'revoked';
+
+      await expectLater(
+        backend.libraries.list(),
+        throwsA(isA<UnauthorizedException>()),
+      );
+      expect(server.count('/auth/refresh'), 0);
+      expect(backend.credentials, isA<ApiKeyCredentials>());
+    });
+  });
+
+  test('a legacy token stays a legacy token', () async {
+    final server = _Server();
+    final backend = await AbsBackend.open(
+      _base,
+      Credentials.legacyToken(server.valid),
+      client: server.client,
+    );
+
+    await backend.libraries.list();
+
+    expect(backend.credentials, Credentials.legacyToken(server.valid));
+  });
+}

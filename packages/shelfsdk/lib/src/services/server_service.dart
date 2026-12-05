@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
+
+import 'package:http/http.dart' as http;
 
 import '../models/responses/login_response.dart';
 import '../models/responses/server_status_response.dart';
@@ -11,33 +14,63 @@ class ServerService extends Service {
   const ServerService(super.api);
 
   /// See [Login](https://api.audiobookshelf.org/#login)
+  ///
+  /// With [returnTokens], asks ABS (2.26+) for an access and refresh token
+  /// pair and sets both on [api]. Without, sets the legacy token, which does
+  /// not expire, for callers that can't renew tokens; ABS 3 has none and gives
+  /// the access token instead.
   Future<LoginResponse?> login({
     required String username,
     required String password,
+    bool returnTokens = false,
     ResponseErrorHandler? responseErrorHandler,
   }) async {
-    final loginResponse = await api.postJson(
+    final response = await api.request(
+      method: 'POST',
       path: 'login',
       jsonObject: {'username': username, 'password': password},
+      headers: returnTokens ? const {'x-return-tokens': 'true'} : null,
       responseErrorHandler: responseErrorHandler,
-      fromJson: (json) => fromJson(json, LoginResponse.fromJson),
     );
+    return _signedIn(response, returnTokens, responseErrorHandler);
+  }
 
-    if (loginResponse != null) {
-      final token = loginResponse.user.mapOrNull((user) => user.token);
-      if (token != null) api.token = token;
-      api.userId = loginResponse.user.id;
+  LoginResponse? _signedIn(
+    http.Response response,
+    bool returnTokens,
+    ResponseErrorHandler? responseErrorHandler,
+  ) {
+    if (response.statusCode >= 300) return null;
+    final LoginResponse loginResponse;
+    try {
+      loginResponse = fromJson(
+        json.decode(response.body),
+        LoginResponse.fromJson,
+      );
+    } on TypeError catch (e) {
+      responseErrorHandler?.call(response, e);
+      return null;
     }
-
+    loginResponse.user.mapOrNull((user) {
+      if (returnTokens) {
+        api.token = user.accessToken ?? user.token;
+        api.refreshToken = user.refreshToken;
+      } else {
+        api.token = user.token ?? user.accessToken;
+        api.refreshToken = null;
+      }
+    });
+    api.userId = loginResponse.user.id;
     return loginResponse;
   }
 
   /// See [Logout](https://api.audiobookshelf.org/#logout)
   ///
   /// If [api.socket] is initialized, provides [socketId] or the socket's id to
-  /// the API endpoint.
+  /// the API endpoint. Sends the refresh token, so the server ends that
+  /// session.
   ///
-  /// Nullifies the `token` and `userId` of [api] if successful.
+  /// Nullifies the tokens and `userId` of [api] if successful.
   Future<void> logout({
     String? socketId,
     ResponseErrorHandler? responseErrorHandler,
@@ -45,17 +78,20 @@ class ServerService extends Service {
     if (api.socket.initialized) {
       socketId ??= api.socket.socket.id;
     }
-    final response = await api.post(
+    final response = await api.request(
+      method: 'POST',
       path: 'logout',
       jsonObject: api.socket.initialized && socketId != null
           ? {'socketId': socketId}
           : null,
+      headers: {'x-refresh-token': ?api.refreshToken},
       requiresAuth: true,
       responseErrorHandler: responseErrorHandler,
     );
 
     if (response.statusCode == 200) {
       api.token = null;
+      api.refreshToken = null;
       api.userId = null;
     }
   }
@@ -94,32 +130,29 @@ class ServerService extends Service {
   }
 
   /// See [OAuth2 Callback](https://api.audiobookshelf.org/#oauth2-callback)
+  ///
+  /// [returnTokens] as in [login].
   Future<LoginResponse?> oauth2Callback({
     required String code,
     required String state,
     required String codeVerifier,
     required Cookie cookie,
+    bool returnTokens = false,
     ResponseErrorHandler? responseErrorHandler,
   }) async {
-    final loginResponse = await api.getJson(
+    final response = await api.request(
+      method: 'GET',
       path: 'auth/openid/callback',
       queryParameters: {
         'code': code,
         'state': state,
         'code_verifier': codeVerifier,
       },
+      headers: returnTokens ? const {'x-return-tokens': 'true'} : null,
       responseErrorHandler: responseErrorHandler,
       cookie: cookie,
-      fromJson: (json) => fromJson(json, LoginResponse.fromJson),
     );
-
-    if (loginResponse != null) {
-      final token = loginResponse.user.mapOrNull((user) => user.token);
-      if (token != null) api.token = token;
-      api.userId = loginResponse.user.id;
-    }
-
-    return loginResponse;
+    return _signedIn(response, returnTokens, responseErrorHandler);
   }
 
   /// See [Initialize the Server](https://api.audiobookshelf.org/#initialize-the-server)

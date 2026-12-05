@@ -69,18 +69,34 @@ class AudiobookshelfApi {
   final Uri baseUrl;
   final http.Client client;
 
+  /// Sent as the bearer token: an access token, an API key or a legacy token.
   String? token;
+
+  /// Renews [token] on a 401. Null for API keys and legacy tokens.
+  String? refreshToken;
+
+  /// Called after [refresh] rotated [token] and [refreshToken], so they can be
+  /// stored.
+  void Function(String accessToken, String refreshToken)? onTokensChanged;
+
   String? userId;
 
+  Future<bool>? _refreshing;
+
   /// [baseUrl] must have scheme `HTTP` or `HTTPS`.
-  AudiobookshelfApi({required Uri baseUrl, String? token, http.Client? client})
-    : baseUrl = baseUrl.queryParameters.containsKey('token')
-          ? baseUrl.replace(
-              queryParameters: {...baseUrl.queryParameters}..remove('token'),
-            )
-          : baseUrl,
-      token = token ?? baseUrl.queryParameters['token'],
-      client = client ?? http.Client() {
+  AudiobookshelfApi({
+    required Uri baseUrl,
+    String? token,
+    this.refreshToken,
+    this.onTokensChanged,
+    http.Client? client,
+  }) : baseUrl = baseUrl.queryParameters.containsKey('token')
+           ? baseUrl.replace(
+               queryParameters: {...baseUrl.queryParameters}..remove('token'),
+             )
+           : baseUrl,
+       token = token ?? baseUrl.queryParameters['token'],
+       client = client ?? http.Client() {
     if (!baseUrl.isScheme('HTTPS') && !baseUrl.isScheme('HTTP')) {
       throw UnsupportedSchemeError('Unsupported scheme from URL: $baseUrl');
     }
@@ -100,11 +116,13 @@ class AudiobookshelfApi {
   Future<LoginResponse?> login({
     required String username,
     required String password,
+    bool returnTokens = false,
     ResponseErrorHandler? responseErrorHandler,
   }) {
     return server.login(
       username: username,
       password: password,
+      returnTokens: returnTokens,
       responseErrorHandler: responseErrorHandler,
     );
   }
@@ -353,6 +371,9 @@ class AudiobookshelfApi {
   /// [token] must be non-null if [requiresAuth] is `true`.
   ///
   /// [responseErrorHandler] is called when a non-successful status code occurs.
+  ///
+  /// A 401 on a request with [requiresAuth] runs [refresh] once and retries,
+  /// unless there is no [refreshToken] or the request uploads [files].
   Future<http.Response> request({
     required String method,
     required String path,
@@ -360,8 +381,93 @@ class AudiobookshelfApi {
     Object? jsonObject,
     Map<String, String>? formData,
     Map<String, FileUpload>? files,
+    Map<String, String>? headers,
     bool requiresAuth = false,
     ResponseErrorHandler? responseErrorHandler,
+    bool followRedirects = true,
+    Cookie? cookie,
+  }) async {
+    final sentToken = token;
+    final response = await _send(
+      method: method,
+      path: path,
+      queryParameters: queryParameters,
+      jsonObject: jsonObject,
+      formData: formData,
+      files: files,
+      headers: headers,
+      requiresAuth: requiresAuth,
+      followRedirects: followRedirects,
+      cookie: cookie,
+    );
+
+    final http.Response result;
+    if (response.statusCode == 401 &&
+        requiresAuth &&
+        files == null &&
+        refreshToken != null &&
+        // Another request may have refreshed while this one was in flight.
+        (token != sentToken || await refresh())) {
+      result = await _send(
+        method: method,
+        path: path,
+        queryParameters: queryParameters,
+        jsonObject: jsonObject,
+        formData: formData,
+        headers: headers,
+        requiresAuth: requiresAuth,
+        followRedirects: followRedirects,
+        cookie: cookie,
+      );
+    } else {
+      result = response;
+    }
+
+    if (responseErrorHandler != null) {
+      responseErrorHandler(result);
+    }
+
+    return result;
+  }
+
+  /// Swaps [refreshToken] for a new access and refresh token pair. Concurrent
+  /// calls share one request. Returns false when the server refuses the
+  /// refresh token; the tokens are then left as they were.
+  Future<bool> refresh() {
+    return _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
+  }
+
+  Future<bool> _refresh() async {
+    final current = refreshToken;
+    if (current == null) return false;
+    final response = await _send(
+      method: 'POST',
+      path: 'auth/refresh',
+      headers: {'x-refresh-token': current},
+    );
+    if (response.statusCode != 200) return false;
+    final user = (json.decode(response.body) as Map<String, dynamic>)['user'];
+    if (user case {
+      'accessToken': final String access,
+      'refreshToken': final String refresh,
+    }) {
+      token = access;
+      refreshToken = refresh;
+      onTokensChanged?.call(access, refresh);
+      return true;
+    }
+    return false;
+  }
+
+  Future<http.Response> _send({
+    required String method,
+    required String path,
+    Map<String, dynamic>? queryParameters,
+    Object? jsonObject,
+    Map<String, String>? formData,
+    Map<String, FileUpload>? files,
+    Map<String, String>? headers,
+    bool requiresAuth = false,
     bool followRedirects = true,
     Cookie? cookie,
   }) async {
@@ -472,23 +578,18 @@ class AudiobookshelfApi {
       baseRequest.headers['cookie'] = "${cookie.name}=${cookie.value}";
     }
 
+    if (headers != null) baseRequest.headers.addAll(headers);
+
     baseRequest.followRedirects = followRedirects;
 
-    final response = await http.Response.fromStream(
-      await client.send(baseRequest),
-    );
-
-    if (responseErrorHandler != null) {
-      responseErrorHandler(response);
-    }
-
-    return response;
+    return http.Response.fromStream(await client.send(baseRequest));
   }
 
   /// Cleans up this AudiobookshelfAPI instance.
   /// No methods of this instance should be called after disposing.
   void dispose() {
     token = null;
+    refreshToken = null;
     client.close();
     socket.dispose();
   }

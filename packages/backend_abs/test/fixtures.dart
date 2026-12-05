@@ -4,11 +4,7 @@ import 'dart:io';
 const fixtureRoot = '../shelfsdk/test/fixtures/abs';
 
 /// `version/fixture` → why shelfsdk can't parse it yet.
-const knownParseFailures = {
-  '3.0.0-beta/login': 'v3 drops user.token; token auth is phase 0',
-  '3.0.0-beta/authorize': 'v3 drops user.token; token auth is phase 0',
-  '3.0.0-beta/me': 'v3 drops user.token; token auth is phase 0',
-};
+const knownParseFailures = <String, String>{};
 
 List<String> fixtureVersions() => [
   for (final dir in Directory(fixtureRoot).listSync().whereType<Directory>())

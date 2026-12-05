@@ -21,6 +21,11 @@ abstract interface class AuthApi {
   /// Fetches the user again, e.g. after permissions changed.
   Future<User> refreshUser();
 
+  /// Headers that authenticate a request the app makes itself, such as a
+  /// download or a cover fetch. Fetch them right before each request: tokens
+  /// expire, and this renews one that is about to.
+  Future<Map<String, String>> requestHeaders();
+
   /// Ends the session on the server. The backend is unusable afterwards.
   Future<void> logout();
 }

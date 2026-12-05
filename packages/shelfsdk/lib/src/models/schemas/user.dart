@@ -20,7 +20,13 @@ abstract class User with _$User {
     required String id,
     required String username,
     required UserType type,
-    required String token,
+
+    /// Legacy per-user token. ABS 3 no longer sends it.
+    String? token,
+
+    /// Sent by `/login` and `/auth/refresh` with `x-return-tokens: true`.
+    String? accessToken,
+    String? refreshToken,
     List<MediaProgress>? mediaProgress,
     required List<String> seriesHideFromContinueListening,
     required List<AudioBookmark> bookmarks,
