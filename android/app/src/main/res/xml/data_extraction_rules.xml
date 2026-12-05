@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and up. Keep in step with backup_rules.xml. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="vaani.db" />
+        <exclude domain="file" path="vaani.db-wal" />
+        <exclude domain="file" path="vaani.db-shm" />
+        <exclude domain="file" path="vaani.db-journal" />
+        <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="vaani.db" />
+        <exclude domain="file" path="vaani.db-wal" />
+        <exclude domain="file" path="vaani.db-shm" />
+        <exclude domain="file" path="vaani.db-journal" />
+        <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+    </device-transfer>
+</data-extraction-rules>

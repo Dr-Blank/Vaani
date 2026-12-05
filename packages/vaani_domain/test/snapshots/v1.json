@@ -1058,5 +1058,14 @@
     "supportedMimeTypes": [
       "audio/mpeg"
     ]
+  },
+  "TokenCredentials": {
+    "accessToken": "access",
+    "refreshToken": "refresh",
+    "runtimeType": "tokens"
+  },
+  "ApiKeyCredentials": {
+    "key": "key",
+    "runtimeType": "apiKey"
   }
 }

@@ -127,8 +127,8 @@ jobs:
         uses: awalsh128/cache-apt-pkgs-action@v2
         timeout-minutes: 10
         with:
-          packages: clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libfuse2t64
-          version: 1 # bump to refresh the cached packages
+          packages: clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libfuse2t64 libsecret-1-dev
+          version: 2 # bump to refresh the cached packages
 
       - name: Cache appimagetool
         id: appimagetool-cache
