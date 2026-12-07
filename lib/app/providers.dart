@@ -1,13 +1,26 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/backend_registry.dart';
+import 'package:vaani/data/downloads/file_fetcher.dart';
 import 'package:vaani/data/local/database.dart';
+import 'package:vaani/data/local/snapshot_store.dart';
 import 'package:vaani/data/models/account.dart';
 import 'package:vaani/data/repositories/account_repository.dart';
+import 'package:vaani/data/repositories/backend_source.dart';
+import 'package:vaani/data/repositories/download_repository.dart';
+import 'package:vaani/data/repositories/home_repository.dart';
+import 'package:vaani/data/repositories/item_repository.dart';
+import 'package:vaani/data/repositories/library_repository.dart';
+import 'package:vaani/data/repositories/playback_repository.dart';
+import 'package:vaani/data/repositories/progress_repository.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 part 'providers.g.dart';
+
+final _logger = Logger('providers');
 
 /// Opened at startup (`openVaaniDatabase`) and passed in as an override.
 @Riverpod(keepAlive: true)
@@ -58,3 +71,136 @@ Duration? retryBackend(int retryCount, Object error) => switch (error) {
   ),
   _ => null,
 };
+
+/// Where downloaded files go. Overridden at startup.
+@Riverpod(keepAlive: true)
+Directory downloadsDirectory(Ref ref) =>
+    throw UnimplementedError('override downloadsDirectoryProvider at startup');
+
+@Riverpod(keepAlive: true)
+FileFetcher fileFetcher(Ref ref) => BackgroundFileFetcher();
+
+// Repositories below belong to the active account and are rebuilt only when
+// it changes. They don't watch the backend: their cached data stays readable
+// while it can't be opened, and a reconnect doesn't rebuild them.
+
+Future<AccountId> _activeAccountId(Ref ref) async {
+  final id = await ref.watch(activeAccountProvider.selectAsync((a) => a?.id));
+  return id ?? (throw const NoActiveAccountException());
+}
+
+/// The backend, as long as [account] is still the active one.
+BackendSource _backendOf(Ref ref, AccountId account) => () async {
+  if (!ref.mounted) throw const NoActiveAccountException();
+  final backend = await ref.read(backendProvider.future);
+  if (!ref.mounted || ref.read(activeAccountProvider).value?.id != account) {
+    throw const NoActiveAccountException();
+  }
+  return backend;
+};
+
+@Riverpod(keepAlive: true)
+Future<LibraryRepository> libraryRepository(Ref ref) async {
+  final account = await _activeAccountId(ref);
+  return LibraryRepository(
+    SnapshotStore(ref.watch(vaaniDatabaseProvider), account),
+    _backendOf(ref, account),
+  );
+}
+
+@Riverpod(keepAlive: true)
+Future<ItemRepository> itemRepository(Ref ref) async {
+  final account = await _activeAccountId(ref);
+  return ItemRepository(
+    SnapshotStore(ref.watch(vaaniDatabaseProvider), account),
+    _backendOf(ref, account),
+  );
+}
+
+@Riverpod(keepAlive: true)
+Future<HomeRepository> homeRepository(Ref ref) async {
+  final account = await _activeAccountId(ref);
+  return HomeRepository(
+    SnapshotStore(ref.watch(vaaniDatabaseProvider), account),
+    _backendOf(ref, account),
+  );
+}
+
+@Riverpod(keepAlive: true)
+Future<ProgressRepository> progressRepository(Ref ref) async {
+  final account = await _activeAccountId(ref);
+  return ProgressRepository(
+    ref.watch(vaaniDatabaseProvider),
+    account,
+    _backendOf(ref, account),
+  );
+}
+
+@Riverpod(keepAlive: true)
+Future<DownloadRepository> downloadRepository(Ref ref) async {
+  final account = await _activeAccountId(ref);
+  final downloads = DownloadRepository(
+    ref.watch(vaaniDatabaseProvider),
+    account,
+    _backendOf(ref, account),
+    ref.watch(fileFetcherProvider),
+    ref.watch(downloadsDirectoryProvider),
+  );
+  ref.onDispose(downloads.dispose);
+  return downloads;
+}
+
+@Riverpod(keepAlive: true)
+Future<PlaybackRepository> playbackRepository(Ref ref) async {
+  final account = await _activeAccountId(ref);
+  return PlaybackRepository(
+    ref.watch(vaaniDatabaseProvider),
+    account,
+    _backendOf(ref, account),
+    await ref.watch(progressRepositoryProvider.future),
+    await ref.watch(downloadRepositoryProvider.future),
+    isOffline: () => ref.mounted && ref.read(backendProvider).hasError,
+  );
+}
+
+/// While a backend is open: sends what was kept for later, resumes
+/// downloads and applies what the server pushes. Listen to it from the app
+/// root.
+@Riverpod(keepAlive: true)
+void backgroundSync(Ref ref) {
+  StreamSubscription<BackendEvent>? events;
+  ref.onDispose(() => events?.cancel());
+  ref.listen(backendProvider, (_, next) async {
+    await events?.cancel();
+    events = null;
+    if (next case AsyncData(value: final backend)) {
+      try {
+        final progress = await ref.read(progressRepositoryProvider.future);
+        final playback = await ref.read(playbackRepositoryProvider.future);
+        final downloads = await ref.read(downloadRepositoryProvider.future);
+        final items = await ref.read(itemRepositoryProvider.future);
+        final libraries = await ref.read(libraryRepositoryProvider.future);
+        if (!ref.mounted || ref.read(backendProvider).value != backend) return;
+        playback.uploadInBackground();
+        progress.syncInBackground();
+        unawaited(downloads.resume());
+        events = backend.events?.events.listen(
+          (event) =>
+              switch (event) {
+                ProgressChanged(progress: final p) => progress.applyRemote(p),
+                ItemChanged(:final itemId) => items.changed(itemId),
+                ItemRemoved(:final itemId) => items.removed(itemId),
+                LibrariesChanged() => libraries.refreshAll(),
+                UserChanged() => Future<void>.value(),
+              }.catchError((Object e, StackTrace st) {
+                _logger.info('Could not apply ${event.runtimeType}', e, st);
+              }),
+          onError: (Object e, StackTrace st) =>
+              _logger.info('Server events failed', e, st),
+        );
+      } on Object catch (e, st) {
+        _logger.warning('Background sync could not start', e, st);
+      }
+    }
+  }, fireImmediately: true);
+}

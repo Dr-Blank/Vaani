@@ -240,3 +240,387 @@ final class BackendProvider
 }
 
 String _$backendHash() => r'7af5255ef727288771b8eea397dc9194b3a43434';
+
+/// Where downloaded files go. Overridden at startup.
+
+@ProviderFor(downloadsDirectory)
+final downloadsDirectoryProvider = DownloadsDirectoryProvider._();
+
+/// Where downloaded files go. Overridden at startup.
+
+final class DownloadsDirectoryProvider
+    extends $FunctionalProvider<Directory, Directory, Directory>
+    with $Provider<Directory> {
+  /// Where downloaded files go. Overridden at startup.
+  DownloadsDirectoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'downloadsDirectoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$downloadsDirectoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<Directory> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Directory create(Ref ref) {
+    return downloadsDirectory(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Directory value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Directory>(value),
+    );
+  }
+}
+
+String _$downloadsDirectoryHash() =>
+    r'9ba41dc42d6fe12cb1e697d4b279321d1052f152';
+
+@ProviderFor(fileFetcher)
+final fileFetcherProvider = FileFetcherProvider._();
+
+final class FileFetcherProvider
+    extends $FunctionalProvider<FileFetcher, FileFetcher, FileFetcher>
+    with $Provider<FileFetcher> {
+  FileFetcherProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'fileFetcherProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$fileFetcherHash();
+
+  @$internal
+  @override
+  $ProviderElement<FileFetcher> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  FileFetcher create(Ref ref) {
+    return fileFetcher(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FileFetcher value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FileFetcher>(value),
+    );
+  }
+}
+
+String _$fileFetcherHash() => r'1d142edf2bab9fdcc7023207c91e970b27faad16';
+
+@ProviderFor(libraryRepository)
+final libraryRepositoryProvider = LibraryRepositoryProvider._();
+
+final class LibraryRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<LibraryRepository>,
+          LibraryRepository,
+          FutureOr<LibraryRepository>
+        >
+    with
+        $FutureModifier<LibraryRepository>,
+        $FutureProvider<LibraryRepository> {
+  LibraryRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'libraryRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$libraryRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<LibraryRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<LibraryRepository> create(Ref ref) {
+    return libraryRepository(ref);
+  }
+}
+
+String _$libraryRepositoryHash() => r'9727e7b29bacbfd4fa9662cfe5b3a7283c3da626';
+
+@ProviderFor(itemRepository)
+final itemRepositoryProvider = ItemRepositoryProvider._();
+
+final class ItemRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ItemRepository>,
+          ItemRepository,
+          FutureOr<ItemRepository>
+        >
+    with $FutureModifier<ItemRepository>, $FutureProvider<ItemRepository> {
+  ItemRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'itemRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$itemRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ItemRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ItemRepository> create(Ref ref) {
+    return itemRepository(ref);
+  }
+}
+
+String _$itemRepositoryHash() => r'778fd71059f8ef6b177293af4ac2509b73e42387';
+
+@ProviderFor(homeRepository)
+final homeRepositoryProvider = HomeRepositoryProvider._();
+
+final class HomeRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<HomeRepository>,
+          HomeRepository,
+          FutureOr<HomeRepository>
+        >
+    with $FutureModifier<HomeRepository>, $FutureProvider<HomeRepository> {
+  HomeRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'homeRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$homeRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<HomeRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<HomeRepository> create(Ref ref) {
+    return homeRepository(ref);
+  }
+}
+
+String _$homeRepositoryHash() => r'791643bbe033977602257418ba13244a3086353b';
+
+@ProviderFor(progressRepository)
+final progressRepositoryProvider = ProgressRepositoryProvider._();
+
+final class ProgressRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ProgressRepository>,
+          ProgressRepository,
+          FutureOr<ProgressRepository>
+        >
+    with
+        $FutureModifier<ProgressRepository>,
+        $FutureProvider<ProgressRepository> {
+  ProgressRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'progressRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$progressRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ProgressRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ProgressRepository> create(Ref ref) {
+    return progressRepository(ref);
+  }
+}
+
+String _$progressRepositoryHash() =>
+    r'02da8e0a7d4018b572808ef0de7445dc57634ca1';
+
+@ProviderFor(downloadRepository)
+final downloadRepositoryProvider = DownloadRepositoryProvider._();
+
+final class DownloadRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<DownloadRepository>,
+          DownloadRepository,
+          FutureOr<DownloadRepository>
+        >
+    with
+        $FutureModifier<DownloadRepository>,
+        $FutureProvider<DownloadRepository> {
+  DownloadRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'downloadRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$downloadRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<DownloadRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<DownloadRepository> create(Ref ref) {
+    return downloadRepository(ref);
+  }
+}
+
+String _$downloadRepositoryHash() =>
+    r'9549db72a2cf4d2585aa85d98e30bd6eb8637e04';
+
+@ProviderFor(playbackRepository)
+final playbackRepositoryProvider = PlaybackRepositoryProvider._();
+
+final class PlaybackRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<PlaybackRepository>,
+          PlaybackRepository,
+          FutureOr<PlaybackRepository>
+        >
+    with
+        $FutureModifier<PlaybackRepository>,
+        $FutureProvider<PlaybackRepository> {
+  PlaybackRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'playbackRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$playbackRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<PlaybackRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<PlaybackRepository> create(Ref ref) {
+    return playbackRepository(ref);
+  }
+}
+
+String _$playbackRepositoryHash() =>
+    r'b64370cf006d2258b6859eeceb993eefb2481563';
+
+/// While a backend is open: sends what was kept for later, resumes
+/// downloads and applies what the server pushes. Listen to it from the app
+/// root.
+
+@ProviderFor(backgroundSync)
+final backgroundSyncProvider = BackgroundSyncProvider._();
+
+/// While a backend is open: sends what was kept for later, resumes
+/// downloads and applies what the server pushes. Listen to it from the app
+/// root.
+
+final class BackgroundSyncProvider extends $FunctionalProvider<void, void, void>
+    with $Provider<void> {
+  /// While a backend is open: sends what was kept for later, resumes
+  /// downloads and applies what the server pushes. Listen to it from the app
+  /// root.
+  BackgroundSyncProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'backgroundSyncProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$backgroundSyncHash();
+
+  @$internal
+  @override
+  $ProviderElement<void> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  void create(Ref ref) {
+    return backgroundSync(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$backgroundSyncHash() => r'a5f33298945916ada1b5361b4f16e42a4153069a';

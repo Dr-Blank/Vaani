@@ -192,9 +192,9 @@ final class _Playback implements PlaybackApi {
     );
   });
 
-  /// Listening time always counts. The position only moves when the session
-  /// is newer than the progress on the server, so a later update made
-  /// elsewhere wins.
+  /// Listening time always counts. The position moves unless the progress on
+  /// the server is newer than the session, so a later update made elsewhere
+  /// wins; on a tie the session does.
   @override
   Future<void> syncOffline(List<ListeningSession> sessions) => _b._call(() {
     _b._need(Capability.offlineSessionSync);
@@ -214,7 +214,7 @@ final class _Playback implements PlaybackApi {
       _b._history[session.id] = session;
       final key = MemoryBackend._key(session.itemId, session.episodeId);
       final current = _b._progress[key];
-      if (current == null || session.updatedAt.isAfter(current.lastUpdate)) {
+      if (current == null || !current.lastUpdate.isAfter(session.updatedAt)) {
         _b._savePosition(
           session.itemId,
           session.episodeId,

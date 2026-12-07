@@ -359,7 +359,7 @@ final class PersonalizedViewProvider
   PersonalizedView create() => PersonalizedView();
 }
 
-String _$personalizedViewHash() => r'425e89d99d7e4712b4d6a688f3a12442bd66584f';
+String _$personalizedViewHash() => r'37e2de8a91675da5ecee0a8e808146c126f67632';
 
 /// fetch the personalized view
 
