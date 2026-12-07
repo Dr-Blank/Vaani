@@ -182,6 +182,166 @@ final class ActiveAccountProvider
 
 String _$activeAccountHash() => r'7d17a1c2ab3712004d46146b0cbbe0d6b248e9c3';
 
+/// Every account on this device, without credentials.
+
+@ProviderFor(allAccounts)
+final allAccountsProvider = AllAccountsProvider._();
+
+/// Every account on this device, without credentials.
+
+final class AllAccountsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Account>>,
+          List<Account>,
+          Stream<List<Account>>
+        >
+    with $FutureModifier<List<Account>>, $StreamProvider<List<Account>> {
+  /// Every account on this device, without credentials.
+  AllAccountsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'allAccountsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$allAccountsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Account>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Account>> create(Ref ref) {
+    return allAccounts(ref);
+  }
+}
+
+String _$allAccountsHash() => r'214434d59c7d02dccd90413f56e98a022f9328a4';
+
+/// The library the active account browses; null until one is chosen.
+
+@ProviderFor(ActiveLibrary)
+final activeLibraryProvider = ActiveLibraryProvider._();
+
+/// The library the active account browses; null until one is chosen.
+final class ActiveLibraryProvider
+    extends $NotifierProvider<ActiveLibrary, LibraryId?> {
+  /// The library the active account browses; null until one is chosen.
+  ActiveLibraryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activeLibraryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activeLibraryHash();
+
+  @$internal
+  @override
+  ActiveLibrary create() => ActiveLibrary();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LibraryId? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LibraryId?>(value),
+    );
+  }
+}
+
+String _$activeLibraryHash() => r'1920182c2e413349ae9c72f5c13c986adc1b514d';
+
+/// The library the active account browses; null until one is chosen.
+
+abstract class _$ActiveLibrary extends $Notifier<LibraryId?> {
+  LibraryId? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<LibraryId?, LibraryId?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<LibraryId?, LibraryId?>,
+              LibraryId?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// What the UI does to accounts beyond signing in.
+
+@ProviderFor(AccountActions)
+final accountActionsProvider = AccountActionsProvider._();
+
+/// What the UI does to accounts beyond signing in.
+final class AccountActionsProvider
+    extends $NotifierProvider<AccountActions, void> {
+  /// What the UI does to accounts beyond signing in.
+  AccountActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'accountActionsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$accountActionsHash();
+
+  @$internal
+  @override
+  AccountActions create() => AccountActions();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$accountActionsHash() => r'fe74acbab9009540f3f1d842f9163f71b5a4bc06';
+
+/// What the UI does to accounts beyond signing in.
+
+abstract class _$AccountActions extends $Notifier<void> {
+  void build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<void, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<void, void>,
+              void,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The backend of the active account. Rebuilt only when the account, its
 /// kind or its server URL change: renewed tokens are stored without a
 /// rebuild, so requests in flight survive a refresh; the same goes for the
@@ -572,7 +732,7 @@ final class PlaybackRepositoryProvider
 }
 
 String _$playbackRepositoryHash() =>
-    r'b64370cf006d2258b6859eeceb993eefb2481563';
+    r'640684bc9c2dbeeb64b3dfcad579fe682c252c57';
 
 /// While a backend is open: sends what was kept for later, resumes
 /// downloads and applies what the server pushes. Listen to it from the app

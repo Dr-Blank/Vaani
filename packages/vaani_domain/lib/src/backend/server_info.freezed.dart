@@ -17,7 +17,9 @@ T _$identity<T>(T value) => value;
 mixin _$ServerInfo {
 
  BackendKind get backendKind; Uri get url;/// Semver as the server reports it.
- String get version; String? get name; Set<AuthMethod> get authMethods; Set<Capability> get capabilities;
+ String get version; String? get name; Set<AuthMethod> get authMethods;/// Label the server's admin set for the [AuthMethod.oidc] button, such
+/// as the identity provider's name.
+ String? get oidcButtonText; Set<Capability> get capabilities;
 /// Create a copy of ServerInfo
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +33,20 @@ $ServerInfoCopyWith<ServerInfo> get copyWith => _$ServerInfoCopyWithImpl<ServerI
 @override
 bool operator ==(Object other) {
   final _this = this as ServerInfo;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServerInfo&&(identical(other.backendKind, _this.backendKind) || other.backendKind == _this.backendKind)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.authMethods, _this.authMethods)&&const DeepCollectionEquality().equals(other.capabilities, _this.capabilities));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServerInfo&&(identical(other.backendKind, _this.backendKind) || other.backendKind == _this.backendKind)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.authMethods, _this.authMethods)&&(identical(other.oidcButtonText, _this.oidcButtonText) || other.oidcButtonText == _this.oidcButtonText)&&const DeepCollectionEquality().equals(other.capabilities, _this.capabilities));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ServerInfo;
-  return Object.hash(runtimeType,_this.backendKind,_this.url,_this.version,_this.name,const DeepCollectionEquality().hash(_this.authMethods),const DeepCollectionEquality().hash(_this.capabilities));
+  return Object.hash(runtimeType,_this.backendKind,_this.url,_this.version,_this.name,const DeepCollectionEquality().hash(_this.authMethods),_this.oidcButtonText,const DeepCollectionEquality().hash(_this.capabilities));
 }
 
 @override
 String toString() {
   final _this = this as ServerInfo;
-  return 'ServerInfo(backendKind: ${_this.backendKind}, url: ${_this.url}, version: ${_this.version}, name: ${_this.name}, authMethods: ${_this.authMethods}, capabilities: ${_this.capabilities})';
+  return 'ServerInfo(backendKind: ${_this.backendKind}, url: ${_this.url}, version: ${_this.version}, name: ${_this.name}, authMethods: ${_this.authMethods}, oidcButtonText: ${_this.oidcButtonText}, capabilities: ${_this.capabilities})';
 }
 
 
@@ -55,7 +57,7 @@ abstract mixin class $ServerInfoCopyWith<$Res>  {
   factory $ServerInfoCopyWith(ServerInfo value, $Res Function(ServerInfo) _then) = _$ServerInfoCopyWithImpl;
 @useResult
 $Res call({
- BackendKind backendKind, Uri url, String version, String? name, Set<AuthMethod> authMethods, Set<Capability> capabilities
+ BackendKind backendKind, Uri url, String version, String? name, Set<AuthMethod> authMethods, String? oidcButtonText, Set<Capability> capabilities
 });
 
 
@@ -72,14 +74,15 @@ class _$ServerInfoCopyWithImpl<$Res>
 
 /// Create a copy of ServerInfo
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? backendKind = null,Object? url = null,Object? version = null,Object? name = freezed,Object? authMethods = null,Object? capabilities = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? backendKind = null,Object? url = null,Object? version = null,Object? name = freezed,Object? authMethods = null,Object? oidcButtonText = freezed,Object? capabilities = null,}) {
   return _then(ServerInfo(
 backendKind: null == backendKind ? _self.backendKind : backendKind // ignore: cast_nullable_to_non_nullable
 as BackendKind,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as Uri,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,authMethods: null == authMethods ? _self.authMethods : authMethods // ignore: cast_nullable_to_non_nullable
-as Set<AuthMethod>,capabilities: null == capabilities ? _self.capabilities : capabilities // ignore: cast_nullable_to_non_nullable
+as Set<AuthMethod>,oidcButtonText: freezed == oidcButtonText ? _self.oidcButtonText : oidcButtonText // ignore: cast_nullable_to_non_nullable
+as String?,capabilities: null == capabilities ? _self.capabilities : capabilities // ignore: cast_nullable_to_non_nullable
 as Set<Capability>,
   ));
 }
@@ -165,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BackendKind backendKind,  Uri url,  String version,  String? name,  Set<AuthMethod> authMethods,  Set<Capability> capabilities)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BackendKind backendKind,  Uri url,  String version,  String? name,  Set<AuthMethod> authMethods,  String? oidcButtonText,  Set<Capability> capabilities)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ServerInfo() when $default != null:
-return $default(_that.backendKind,_that.url,_that.version,_that.name,_that.authMethods,_that.capabilities);case _:
+return $default(_that.backendKind,_that.url,_that.version,_that.name,_that.authMethods,_that.oidcButtonText,_that.capabilities);case _:
   return orElse();
 
 }
@@ -186,10 +189,10 @@ return $default(_that.backendKind,_that.url,_that.version,_that.name,_that.authM
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BackendKind backendKind,  Uri url,  String version,  String? name,  Set<AuthMethod> authMethods,  Set<Capability> capabilities)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BackendKind backendKind,  Uri url,  String version,  String? name,  Set<AuthMethod> authMethods,  String? oidcButtonText,  Set<Capability> capabilities)  $default,) {final _that = this;
 switch (_that) {
 case _ServerInfo():
-return $default(_that.backendKind,_that.url,_that.version,_that.name,_that.authMethods,_that.capabilities);case _:
+return $default(_that.backendKind,_that.url,_that.version,_that.name,_that.authMethods,_that.oidcButtonText,_that.capabilities);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +209,10 @@ return $default(_that.backendKind,_that.url,_that.version,_that.name,_that.authM
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BackendKind backendKind,  Uri url,  String version,  String? name,  Set<AuthMethod> authMethods,  Set<Capability> capabilities)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BackendKind backendKind,  Uri url,  String version,  String? name,  Set<AuthMethod> authMethods,  String? oidcButtonText,  Set<Capability> capabilities)?  $default,) {final _that = this;
 switch (_that) {
 case _ServerInfo() when $default != null:
-return $default(_that.backendKind,_that.url,_that.version,_that.name,_that.authMethods,_that.capabilities);case _:
+return $default(_that.backendKind,_that.url,_that.version,_that.name,_that.authMethods,_that.oidcButtonText,_that.capabilities);case _:
   return null;
 
 }
@@ -221,7 +224,7 @@ return $default(_that.backendKind,_that.url,_that.version,_that.name,_that.authM
 @JsonSerializable()
 
 class _ServerInfo implements ServerInfo {
-  const _ServerInfo({required this.backendKind, required this.url, required this.version, this.name,  Set<AuthMethod> authMethods = const {},  Set<Capability> capabilities = const {}}): _authMethods = authMethods,_capabilities = capabilities;
+  const _ServerInfo({required this.backendKind, required this.url, required this.version, this.name,  Set<AuthMethod> authMethods = const {}, this.oidcButtonText,  Set<Capability> capabilities = const {}}): _authMethods = authMethods,_capabilities = capabilities;
   factory _ServerInfo.fromJson(Map<String, dynamic> json) => _$ServerInfoFromJson(json);
 
 @override final  BackendKind backendKind;
@@ -236,6 +239,9 @@ class _ServerInfo implements ServerInfo {
   return EqualUnmodifiableSetView(_authMethods);
 }
 
+/// Label the server's admin set for the [AuthMethod.oidc] button, such
+/// as the identity provider's name.
+@override final  String? oidcButtonText;
  final  Set<Capability> _capabilities;
 @override@JsonKey() Set<Capability> get capabilities {
   if (_capabilities is EqualUnmodifiableSetView) return _capabilities;
@@ -257,18 +263,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServerInfo&&(identical(other.backendKind, backendKind) || other.backendKind == backendKind)&&(identical(other.url, url) || other.url == url)&&(identical(other.version, version) || other.version == version)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.authMethods, _authMethods)&&const DeepCollectionEquality().equals(other.capabilities, _capabilities));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServerInfo&&(identical(other.backendKind, backendKind) || other.backendKind == backendKind)&&(identical(other.url, url) || other.url == url)&&(identical(other.version, version) || other.version == version)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.authMethods, _authMethods)&&(identical(other.oidcButtonText, oidcButtonText) || other.oidcButtonText == oidcButtonText)&&const DeepCollectionEquality().equals(other.capabilities, _capabilities));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,backendKind,url,version,name,const DeepCollectionEquality().hash(_authMethods),const DeepCollectionEquality().hash(_capabilities));
+    return Object.hash(runtimeType,backendKind,url,version,name,const DeepCollectionEquality().hash(_authMethods),oidcButtonText,const DeepCollectionEquality().hash(_capabilities));
 }
 
 @override
 String toString() {
-    return 'ServerInfo(backendKind: $backendKind, url: $url, version: $version, name: $name, authMethods: $authMethods, capabilities: $capabilities)';
+    return 'ServerInfo(backendKind: $backendKind, url: $url, version: $version, name: $name, authMethods: $authMethods, oidcButtonText: $oidcButtonText, capabilities: $capabilities)';
 }
 
 
@@ -279,7 +285,7 @@ abstract mixin class _$ServerInfoCopyWith<$Res> implements $ServerInfoCopyWith<$
   factory _$ServerInfoCopyWith(_ServerInfo value, $Res Function(_ServerInfo) _then) = __$ServerInfoCopyWithImpl;
 @override @useResult
 $Res call({
- BackendKind backendKind, Uri url, String version, String? name, Set<AuthMethod> authMethods, Set<Capability> capabilities
+ BackendKind backendKind, Uri url, String version, String? name, Set<AuthMethod> authMethods, String? oidcButtonText, Set<Capability> capabilities
 });
 
 
@@ -296,14 +302,15 @@ class __$ServerInfoCopyWithImpl<$Res>
 
 /// Create a copy of ServerInfo
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? backendKind = null,Object? url = null,Object? version = null,Object? name = freezed,Object? authMethods = null,Object? capabilities = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? backendKind = null,Object? url = null,Object? version = null,Object? name = freezed,Object? authMethods = null,Object? oidcButtonText = freezed,Object? capabilities = null,}) {
   return _then(_ServerInfo(
 backendKind: null == backendKind ? _self.backendKind : backendKind // ignore: cast_nullable_to_non_nullable
 as BackendKind,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as Uri,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,authMethods: null == authMethods ? _self._authMethods : authMethods // ignore: cast_nullable_to_non_nullable
-as Set<AuthMethod>,capabilities: null == capabilities ? _self._capabilities : capabilities // ignore: cast_nullable_to_non_nullable
+as Set<AuthMethod>,oidcButtonText: freezed == oidcButtonText ? _self.oidcButtonText : oidcButtonText // ignore: cast_nullable_to_non_nullable
+as String?,capabilities: null == capabilities ? _self._capabilities : capabilities // ignore: cast_nullable_to_non_nullable
 as Set<Capability>,
   ));
 }

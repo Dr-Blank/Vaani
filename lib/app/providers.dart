@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/backend_registry.dart';
@@ -41,6 +42,94 @@ AccountRepository accountRepository(Ref ref) => AccountRepository(
 @Riverpod(keepAlive: true)
 Stream<Account?> activeAccount(Ref ref) =>
     ref.watch(accountRepositoryProvider).watchActive();
+
+/// Every account on this device, without credentials.
+@Riverpod(keepAlive: true)
+Stream<List<Account>> allAccounts(Ref ref) =>
+    ref.watch(accountRepositoryProvider).watchAll();
+
+/// The library the active account browses; null until one is chosen.
+@Riverpod(keepAlive: true)
+class ActiveLibrary extends _$ActiveLibrary {
+  @override
+  LibraryId? build() =>
+      ref.watch(activeAccountProvider.select((a) => a.value?.activeLibraryId));
+
+  Future<void> choose(LibraryId? library) async {
+    final account = ref.read(activeAccountProvider).value;
+    if (account == null) return;
+    await ref
+        .read(accountRepositoryProvider)
+        .setActiveLibrary(account.id, library);
+  }
+}
+
+/// What the UI does to accounts beyond signing in.
+@Riverpod(keepAlive: true)
+class AccountActions extends _$AccountActions {
+  @override
+  void build() {}
+
+  Future<void> switchTo(AccountId id) =>
+      ref.read(accountRepositoryProvider).setActive(id);
+
+  /// Ends the session on the server where possible, forgets the account and
+  /// deletes its downloads. Offline, the account is still forgotten.
+  /// A server that takes longer than [serverTimeout] to answer is not
+  /// waited for.
+  Future<void> signOut(
+    AccountId id, {
+    Duration serverTimeout = const Duration(seconds: 10),
+  }) async {
+    final accounts = ref.read(accountRepositoryProvider);
+    final isActive = ref.read(activeAccountProvider).value?.id == id;
+    final open = switch (ref.read(backendProvider)) {
+      AsyncData(:final value) when isActive => value,
+      _ => null,
+    };
+    // Otherwise a backend is opened only to end the session.
+    final opened = open == null
+        ? await _tryOpen(accounts, id, serverTimeout)
+        : null;
+    final backend = open ?? opened;
+    // Only the active account downloads; it must stop before its files go.
+    final running = isActive
+        ? ref.read(downloadRepositoryProvider).value
+        : null;
+    await DownloadRepository.forgetAccount(
+      ref.read(vaaniDatabaseProvider),
+      ref.read(fileFetcherProvider),
+      ref.read(downloadsDirectoryProvider),
+      id,
+      running: running,
+    );
+    try {
+      await accounts.remove(id, backend: backend);
+    } finally {
+      await opened?.close();
+    }
+    if (isActive) {
+      final rest = await accounts.watchAll().first;
+      if (rest.firstOrNull case final next?) await accounts.setActive(next.id);
+    }
+  }
+
+  Future<MediaBackend?> _tryOpen(
+    AccountRepository accounts,
+    AccountId id,
+    Duration timeout,
+  ) async {
+    final opening = accounts.open(id);
+    try {
+      return await opening.timeout(timeout);
+    } on Exception catch (e) {
+      _logger.info('Signing out without reaching the server', e);
+      // A backend that opens after all is closed again.
+      unawaited(opening.then((b) => b.close(), onError: (Object _) {}));
+      return null;
+    }
+  }
+}
 
 /// The backend of the active account. Rebuilt only when the account, its
 /// kind or its server URL change: renewed tokens are stored without a

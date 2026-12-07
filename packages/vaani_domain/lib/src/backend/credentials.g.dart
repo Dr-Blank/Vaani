@@ -28,14 +28,3 @@ ApiKeyCredentials _$ApiKeyCredentialsFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ApiKeyCredentialsToJson(ApiKeyCredentials instance) =>
     <String, dynamic>{'key': instance.key, 'runtimeType': instance.$type};
-
-LegacyTokenCredentials _$LegacyTokenCredentialsFromJson(
-  Map<String, dynamic> json,
-) => LegacyTokenCredentials(
-  json['token'] as String,
-  $type: json['runtimeType'] as String?,
-);
-
-Map<String, dynamic> _$LegacyTokenCredentialsToJson(
-  LegacyTokenCredentials instance,
-) => <String, dynamic>{'token': instance.token, 'runtimeType': instance.$type};

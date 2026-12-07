@@ -7,10 +7,11 @@ import 'package:http/http.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart';
+import 'package:vaani/app/legacy_api.dart';
+import 'package:vaani/app/providers.dart';
+import 'package:vaani_domain/vaani_domain.dart' show LibraryId;
 import 'package:vaani/db/cache_manager.dart';
 import 'package:vaani/models/error_response.dart';
-import 'package:vaani/settings/api_settings_provider.dart';
-import 'package:vaani/settings/models/authenticated_user.dart';
 import 'package:vaani/shared/extensions/obfuscation.dart';
 
 part 'api_provider.g.dart';
@@ -23,72 +24,10 @@ typedef ResponseErrorHandler = void Function(
 
 final _logger = Logger('api_provider');
 
-Uri makeBaseUrl(String address) {
-  if (!address.startsWith('http') && !address.startsWith('https')) {
-    address = 'https://$address';
-  }
-  if (!Uri.parse(address).isAbsolute) {
-    throw ArgumentError.value(address, 'address', 'Invalid address');
-  }
-  return Uri.parse(address);
-}
-
-/// get the api instance for the given base url
-@riverpod
-AudiobookshelfApi audiobookshelfApi(Ref ref, Uri? baseUrl) {
-  // try to get the base url from app settings
-  final apiSettings = ref.watch(apiSettingsProvider);
-  baseUrl ??= apiSettings.activeServer?.serverUrl;
-  return AudiobookshelfApi(baseUrl: makeBaseUrl(baseUrl.toString()));
-}
-
-/// get the api instance for the authenticated user
-///
-/// if the user is not authenticated throw an error
+/// The signed-in shelfsdk client of the active account; throws when signed
+/// out.
 @Riverpod(keepAlive: true)
-AudiobookshelfApi authenticatedApi(Ref ref) {
-  final user = ref.watch(apiSettingsProvider.select((s) => s.activeUser));
-  if (user == null) {
-    _logger.severe('No active user can not provide authenticated api');
-    throw StateError('No active user');
-  }
-  return AudiobookshelfApi(
-    baseUrl: makeBaseUrl(user.server.serverUrl.toString()),
-    token: user.authToken,
-  );
-}
-
-/// ping the server to check if it is reachable
-@riverpod
-FutureOr<bool> isServerAlive(Ref ref, String address) async {
-  if (address.isEmpty) {
-    return false;
-  }
-
-  try {
-    return await AudiobookshelfApi(baseUrl: makeBaseUrl(address)).server
-            .ping() ??
-        false;
-  } catch (e) {
-    return false;
-  }
-}
-
-/// fetch status of server
-@riverpod
-FutureOr<ServerStatusResponse?> serverStatus(
-  Ref ref,
-  Uri baseUrl, [
-  ResponseErrorHandler? responseErrorHandler,
-]) async {
-  _logger.fine('fetching server status: ${baseUrl.obfuscate()}');
-  final api = ref.watch(audiobookshelfApiProvider(baseUrl));
-  final res = await api.server.status(
-    responseErrorHandler: responseErrorHandler,
-  );
-  _logger.fine('server status: $res');
-  return res;
-}
+AudiobookshelfApi authenticatedApi(Ref ref) => ref.watch(legacyApiProvider);
 
 /// fetch the personalized view
 @riverpod
@@ -96,32 +35,34 @@ class PersonalizedView extends _$PersonalizedView {
   @override
   Stream<List<Shelf>> build() async* {
     final api = ref.watch(authenticatedApiProvider);
-    final apiSettings = ref.watch(apiSettingsProvider);
-    final user = apiSettings.activeUser;
-    if (user == null) {
+    final userId = ref.watch(
+      activeAccountProvider.select((a) => a.value?.userId),
+    );
+    if (userId == null) {
       _logger.warning('no active user');
       yield [];
       return;
     }
-    if (apiSettings.activeLibraryId == null) {
+    final libraryId = ref.watch(activeLibraryProvider)?.value;
+    if (libraryId == null) {
       // set it to default user library by logging in and getting the library id
-      final login = await ref.read(loginProvider().future);
+      final login = await ref.read(loginProvider.future);
       if (login == null) {
         _logger.shout('failed to login, not building personalized view');
         yield [];
         return;
       }
-      ref
-          .read(apiSettingsProvider.notifier)
-          .updateState(
-            apiSettings.copyWith(activeLibraryId: login.userDefaultLibraryId),
-          );
+      if (login.userDefaultLibraryId case final id?) {
+        // Choosing the library rebuilds this view, so it stays loading
+        // until then rather than showing home empty.
+        await ref.read(activeLibraryProvider.notifier).choose(LibraryId(id));
+        return;
+      }
       yield [];
       return;
     }
     // try to find in cache
-    // final cacheKey = 'personalizedView:${apiSettings.activeLibraryId}';
-    final key = 'personalizedView:${apiSettings.activeLibraryId! + user.id}';
+    final key = 'personalizedView:${libraryId + userId}';
     final cachedRes =
         await apiResponseCacheManager.getFileFromMemory(key) ??
         await apiResponseCacheManager.getFileFromCache(key);
@@ -142,10 +83,7 @@ class PersonalizedView extends _$PersonalizedView {
 
     // ! exaggerated delay
     // await Future.delayed(const Duration(seconds: 2));
-    final res = await fetchPersonalizedShelves(
-      api,
-      apiSettings.activeLibraryId!,
-    );
+    final res = await fetchPersonalizedShelves(api, libraryId);
     // debugPrint('personalizedView: ${res!.map((e) => e).toSet()}');
     // save to cache
     if (res != null) {
@@ -213,19 +151,8 @@ FutureOr<User> me(Ref ref) async {
 }
 
 @riverpod
-FutureOr<LoginResponse?> login(Ref ref, {AuthenticatedUser? user}) async {
-  if (user == null) {
-    // try to get the user from settings
-    final apiSettings = ref.watch(apiSettingsProvider);
-    user = apiSettings.activeUser;
-    if (user == null) {
-      _logger.severe('no active user to login');
-      return null;
-    }
-    _logger.fine('no user provided, using active user: ${user.obfuscate()}');
-  }
-  final api = ref.watch(audiobookshelfApiProvider(user.server.serverUrl));
-  api.token = user.authToken;
+FutureOr<LoginResponse?> login(Ref ref) async {
+  final api = ref.watch(authenticatedApiProvider);
   var errorResponseHandler = ErrorResponseHandler();
   _logger.fine('logging in with authenticated api');
   final res = await api.misc.authorize(

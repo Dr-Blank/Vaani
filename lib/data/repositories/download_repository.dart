@@ -347,11 +347,39 @@ class DownloadRepository {
           .write(const DownloadedFilesCompanion(done: Value(true)));
 
   String _group(_Key key) =>
-      '${_account.value}/${key.item.value}/${key.episode?.value ?? ''}';
+      _groupOf(_account, key.item.value, key.episode?.value ?? '');
+
+  static String _groupOf(AccountId account, String item, String episode) =>
+      '${account.value}/$item/$episode';
+
+  /// Stops every download of [account] and deletes its files. [running] is
+  /// the repository downloading for it, if any: a download in flight is
+  /// cancelled and waited for, so no file lands after the folder is gone.
+  static Future<void> forgetAccount(
+    VaaniDatabase db,
+    FileFetcher fetcher,
+    Directory root,
+    AccountId account, {
+    DownloadRepository? running,
+  }) async {
+    final ofAccount = db.downloads.accountId.equals(account.value);
+    final rows = await (db.select(db.downloads)..where((_) => ofAccount)).get();
+    // A running download stops once its row is gone.
+    await (db.delete(db.downloads)..where((_) => ofAccount)).go();
+    for (final row in rows) {
+      await fetcher.cancel(_groupOf(account, row.itemId, row.episodeId));
+    }
+    await running?.dispose();
+    final dir = accountDirectory(root, account);
+    if (await dir.exists()) await dir.delete(recursive: true);
+  }
+
+  /// Where the files of [account] live under [root].
+  static Directory accountDirectory(Directory root, AccountId account) =>
+      Directory(p.join(root.path, _segment(account.value)));
 
   String _dir(_Key key) => p.joinAll([
-    _root.path,
-    _segment(_account.value),
+    accountDirectory(_root, _account).path,
     _segment(key.item.value),
     if (key.episode case final episode?) _segment(episode.value),
   ]);

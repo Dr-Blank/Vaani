@@ -116,7 +116,6 @@ final class AbsBackend implements MediaBackend {
       token: switch (credentials) {
         TokenCredentials(:final accessToken) => accessToken,
         ApiKeyCredentials(:final key) => key,
-        LegacyTokenCredentials(:final token) => token,
       },
       refreshToken: switch (credentials) {
         TokenCredentials(:final refreshToken) => refreshToken,
@@ -170,8 +169,7 @@ final class AbsBackend implements MediaBackend {
         ),
       );
 
-  /// A token without a refresh token is taken for an API key: legacy tokens
-  /// only come from storage, through [open].
+  /// A token without a refresh token is an API key.
   static Credentials _credentialsOf(abs.AudiobookshelfApi api) =>
       switch ((api.token, api.refreshToken)) {
         (final access?, final refresh?) => Credentials.tokens(
@@ -190,6 +188,11 @@ final class AbsBackend implements MediaBackend {
 
   /// What to store for this account. Changes when tokens are renewed.
   Credentials get credentials => _credentials;
+
+  /// The shelfsdk client behind this backend, for app code that still calls
+  /// shelfsdk directly. It shares this backend's tokens and their renewal;
+  /// it is closed with the backend.
+  abs.AudiobookshelfApi get legacyApi => _api;
 
   /// Feed episodes from the last [PodcastApi.checkNewEpisodes], by podcast and
   /// the id given to them there; downloading needs their enclosures.

@@ -2,7 +2,9 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
-import 'package:vaani/api/server_provider.dart';
+import 'package:vaani/app/backend_gate.dart';
+import 'package:vaani/app/providers.dart';
+import 'package:vaani/app/startup.dart';
 import 'package:vaani/db/storage.dart';
 import 'package:vaani/features/downloads/providers/download_manager.dart';
 import 'package:vaani/features/logging/core/logger.dart';
@@ -13,7 +15,6 @@ import 'package:vaani/features/player/providers/audiobook_player.dart'
 import 'package:vaani/features/shake_detection/providers/shake_detector.dart';
 import 'package:vaani/features/sleep_timer/providers/sleep_timer_provider.dart';
 import 'package:vaani/router/router.dart';
-import 'package:vaani/settings/api_settings_provider.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/theme/providers/system_theme_provider.dart';
 import 'package:vaani/theme/providers/theme_from_cover_provider.dart';
@@ -33,7 +34,7 @@ void main() async {
   await configurePlayer(loadOrCreateAppSettings().notificationSettings);
 
   // run the app
-  runApp(const ProviderScope(child: _EagerInitialization(child: MyApp())));
+  runApp(const AppStartup(child: _EagerInitialization(child: MyApp())));
 }
 
 var routerConfig = const MyAppRouter().config;
@@ -43,10 +44,10 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final servers = ref.watch(audiobookShelfServerProvider);
-    final apiSettings = ref.watch(apiSettingsProvider);
-
-    final needOnboarding = apiSettings.activeUser == null || servers.isEmpty;
+    final needOnboarding = switch (ref.watch(activeAccountProvider)) {
+      AsyncData(value: null) => true,
+      _ => false,
+    };
 
     if (needOnboarding) {
       routerConfig.goNamed(Routes.onboarding.name);
@@ -129,7 +130,7 @@ class MyApp extends ConsumerWidget {
           // Bridge Theme & Localizations for third-party packages still on package:flutter/material.dart
           // ignore: deprecated_member_use
           return MaterialUiCompatibilityBridge(
-            child: child ?? const SizedBox.shrink(),
+            child: BackendGate(child: child ?? const SizedBox.shrink()),
           );
         },
       );
@@ -161,6 +162,7 @@ class _EagerInitialization extends ConsumerWidget {
       ref.watch(playbackReporterProvider);
       ref.watch(simpleDownloadManagerProvider);
       ref.watch(shakeDetectorProvider);
+      ref.watch(backgroundSyncProvider);
     } catch (e) {
       debugPrintStack(stackTrace: StackTrace.current, label: e.toString());
       appLogger.severe(e.toString());

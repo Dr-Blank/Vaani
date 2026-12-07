@@ -94,6 +94,53 @@ void main() {
     expect(descriptor.opened.single.credentials, const Credentials.apiKey('k'));
   });
 
+  group('browser sign-in', () {
+    final redirectUri = Uri.parse('vaani://callback');
+
+    Future<FakeBrowserSignIn> start() async => await repo.startBrowserSignIn(
+      BackendKind.memory,
+      url,
+      redirectUri: redirectUri,
+    ) as FakeBrowserSignIn;
+
+    test('the redirect back stores the account and activates it', () async {
+      final signIn = await start();
+
+      final account = await repo.completeBrowserSignIn(
+        BackendKind.memory,
+        url,
+        signIn,
+        signIn.success,
+      );
+
+      expect(signIn.redirectUri, redirectUri);
+      expect(await repo.active(), account);
+      expect(
+        await repo.credentials(account.id),
+        const Credentials.tokens(
+          accessToken: 'access-oidc-u1',
+          refreshToken: 'refresh-oidc-u1',
+        ),
+      );
+      expect(descriptor.backends.single.closed, true);
+    });
+
+    test('a refused redirect stores nothing', () async {
+      final signIn = await start();
+
+      await expectLater(
+        repo.completeBrowserSignIn(
+          BackendKind.memory,
+          url,
+          signIn,
+          redirectUri.replace(queryParameters: {'error': 'access_denied'}),
+        ),
+        throwsA(isA<UnauthorizedException>()),
+      );
+      expect(await repo.watchAll().first, isEmpty);
+    });
+  });
+
   test('open uses the stored credentials and stores renewed ones', () async {
     final account = await signIn();
 

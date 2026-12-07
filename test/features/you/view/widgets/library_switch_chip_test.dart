@@ -2,16 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart' show Library;
+import 'package:vaani/app/providers.dart';
 import 'package:vaani/features/you/view/widgets/library_switch_chip.dart';
-import 'package:vaani/settings/api_settings_provider.dart';
-import 'package:vaani/settings/models/api_settings.dart' as model;
+import 'package:vaani_domain/vaani_domain.dart' show LibraryId;
 
-class _FakeApiSettings extends ApiSettings {
-  _FakeApiSettings(this.value);
-  final model.ApiSettings value;
+class _FakeActiveLibrary extends ActiveLibrary {
+  _FakeActiveLibrary(this.value);
+  final LibraryId? value;
 
   @override
-  model.ApiSettings build() => value;
+  LibraryId? build() => value;
 }
 
 void main() {
@@ -23,9 +23,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          apiSettingsProvider.overrideWith(
-            () => _FakeApiSettings(
-              model.ApiSettings(activeLibraryId: activeLibraryId),
+          activeLibraryProvider.overrideWith(
+            () => _FakeActiveLibrary(
+              activeLibraryId == null ? null : LibraryId(activeLibraryId),
             ),
           ),
         ],

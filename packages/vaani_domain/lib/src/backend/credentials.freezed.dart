@@ -24,10 +24,6 @@ Credentials _$CredentialsFromJson(
           return ApiKeyCredentials.fromJson(
             json
           );
-                case 'legacyToken':
-          return LegacyTokenCredentials.fromJson(
-            json
-          );
         
           default:
             throw CheckedFromJsonException(
@@ -86,13 +82,12 @@ extension CredentialsPatterns on Credentials {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( TokenCredentials value)?  tokens,TResult Function( ApiKeyCredentials value)?  apiKey,TResult Function( LegacyTokenCredentials value)?  legacyToken,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( TokenCredentials value)?  tokens,TResult Function( ApiKeyCredentials value)?  apiKey,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case TokenCredentials() when tokens != null:
 return tokens(_that);case ApiKeyCredentials() when apiKey != null:
-return apiKey(_that);case LegacyTokenCredentials() when legacyToken != null:
-return legacyToken(_that);case _:
+return apiKey(_that);case _:
   return orElse();
 
 }
@@ -110,13 +105,12 @@ return legacyToken(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( TokenCredentials value)  tokens,required TResult Function( ApiKeyCredentials value)  apiKey,required TResult Function( LegacyTokenCredentials value)  legacyToken,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( TokenCredentials value)  tokens,required TResult Function( ApiKeyCredentials value)  apiKey,}){
 final _that = this;
 switch (_that) {
 case TokenCredentials():
 return tokens(_that);case ApiKeyCredentials():
-return apiKey(_that);case LegacyTokenCredentials():
-return legacyToken(_that);}
+return apiKey(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -130,13 +124,12 @@ return legacyToken(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( TokenCredentials value)?  tokens,TResult? Function( ApiKeyCredentials value)?  apiKey,TResult? Function( LegacyTokenCredentials value)?  legacyToken,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( TokenCredentials value)?  tokens,TResult? Function( ApiKeyCredentials value)?  apiKey,}){
 final _that = this;
 switch (_that) {
 case TokenCredentials() when tokens != null:
 return tokens(_that);case ApiKeyCredentials() when apiKey != null:
-return apiKey(_that);case LegacyTokenCredentials() when legacyToken != null:
-return legacyToken(_that);case _:
+return apiKey(_that);case _:
   return null;
 
 }
@@ -153,12 +146,11 @@ return legacyToken(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String accessToken,  String refreshToken)?  tokens,TResult Function( String key)?  apiKey,TResult Function( String token)?  legacyToken,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String accessToken,  String refreshToken)?  tokens,TResult Function( String key)?  apiKey,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case TokenCredentials() when tokens != null:
 return tokens(_that.accessToken,_that.refreshToken);case ApiKeyCredentials() when apiKey != null:
-return apiKey(_that.key);case LegacyTokenCredentials() when legacyToken != null:
-return legacyToken(_that.token);case _:
+return apiKey(_that.key);case _:
   return orElse();
 
 }
@@ -176,12 +168,11 @@ return legacyToken(_that.token);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String accessToken,  String refreshToken)  tokens,required TResult Function( String key)  apiKey,required TResult Function( String token)  legacyToken,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String accessToken,  String refreshToken)  tokens,required TResult Function( String key)  apiKey,}) {final _that = this;
 switch (_that) {
 case TokenCredentials():
 return tokens(_that.accessToken,_that.refreshToken);case ApiKeyCredentials():
-return apiKey(_that.key);case LegacyTokenCredentials():
-return legacyToken(_that.token);}
+return apiKey(_that.key);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -195,12 +186,11 @@ return legacyToken(_that.token);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String accessToken,  String refreshToken)?  tokens,TResult? Function( String key)?  apiKey,TResult? Function( String token)?  legacyToken,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String accessToken,  String refreshToken)?  tokens,TResult? Function( String key)?  apiKey,}) {final _that = this;
 switch (_that) {
 case TokenCredentials() when tokens != null:
 return tokens(_that.accessToken,_that.refreshToken);case ApiKeyCredentials() when apiKey != null:
-return apiKey(_that.key);case LegacyTokenCredentials() when legacyToken != null:
-return legacyToken(_that.token);case _:
+return apiKey(_that.key);case _:
   return null;
 
 }
@@ -353,81 +343,6 @@ class _$ApiKeyCredentialsCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? key = null,}) {
   return _then(ApiKeyCredentials(
 null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class LegacyTokenCredentials implements Credentials {
-  const LegacyTokenCredentials(this.token, { String? $type}): $type = $type ?? 'legacyToken';
-  factory LegacyTokenCredentials.fromJson(Map<String, dynamic> json) => _$LegacyTokenCredentialsFromJson(json);
-
- final  String token;
-
-@JsonKey(name: 'runtimeType')
-final String $type;
-
-
-/// Create a copy of Credentials
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$LegacyTokenCredentialsCopyWith<LegacyTokenCredentials> get copyWith => _$LegacyTokenCredentialsCopyWithImpl<LegacyTokenCredentials>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$LegacyTokenCredentialsToJson(this, );
-}
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is LegacyTokenCredentials&&(identical(other.token, token) || other.token == token));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode {
-    return Object.hash(runtimeType,token);
-}
-
-@override
-String toString() {
-    return 'Credentials.legacyToken(token: $token)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $LegacyTokenCredentialsCopyWith<$Res> implements $CredentialsCopyWith<$Res> {
-  factory $LegacyTokenCredentialsCopyWith(LegacyTokenCredentials value, $Res Function(LegacyTokenCredentials) _then) = _$LegacyTokenCredentialsCopyWithImpl;
-@useResult
-$Res call({
- String token
-});
-
-
-
-
-}
-/// @nodoc
-class _$LegacyTokenCredentialsCopyWithImpl<$Res>
-    implements $LegacyTokenCredentialsCopyWith<$Res> {
-  _$LegacyTokenCredentialsCopyWithImpl(this._self, this._then);
-
-  final LegacyTokenCredentials _self;
-  final $Res Function(LegacyTokenCredentials) _then;
-
-/// Create a copy of Credentials
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? token = null,}) {
-  return _then(LegacyTokenCredentials(
-null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

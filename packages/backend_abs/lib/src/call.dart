@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:json_annotation/json_annotation.dart';
@@ -56,7 +57,10 @@ Future<T?> absCallOrNull<T>(
   } on FormatException catch (e) {
     throw ServerException(status: 200, message: 'not JSON: ${e.message}');
   } on http.ClientException catch (e) {
+    if (_isRefused(e)) throw ConnectionRefusedException(e.message, e);
     throw NetworkException(e.message, e);
+  } on TlsException catch (e) {
+    throw NetworkException('secure connection failed: ${e.message}', e);
   } on TimeoutException catch (e) {
     throw NetworkException('timed out', e);
   }
@@ -66,6 +70,13 @@ Future<T?> absCallOrNull<T>(
   }
   return result;
 }
+
+/// ECONNREFUSED on Linux and Android, macOS and iOS, and Windows.
+const _refusedCodes = {111, 61, 10061};
+
+bool _isRefused(http.ClientException e) =>
+    e is SocketException &&
+    _refusedCodes.contains((e as SocketException).osError?.errorCode);
 
 BackendException exceptionForResponse(http.Response response, [Object? error]) {
   final path = response.request?.url.path;

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:vaani/app/providers.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani/data/models/account.dart';
 import 'package:vaani/data/repositories/account_repository.dart';
+import 'package:vaani/data/repositories/download_repository.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 import '../data/fakes.dart';
@@ -17,12 +19,15 @@ void main() {
   late FakeDescriptor descriptor;
   late ProviderContainer container;
   late AccountRepository repo;
+  late Directory downloads;
+  late FakeFetcher fetcher;
 
   setUp(() async {
+    fetcher = FakeFetcher();
     db = memoryDatabase();
     addTearDown(db.close);
     descriptor = FakeDescriptor(seed: (userId) => librarySeed(userId: userId));
-    final downloads = await Directory.systemTemp.createTemp('downloads');
+    downloads = await Directory.systemTemp.createTemp('downloads');
     addTearDown(() => downloads.delete(recursive: true));
     container = ProviderContainer.test(
       overrides: [
@@ -31,7 +36,7 @@ void main() {
           BackendRegistry([descriptor]),
         ),
         downloadsDirectoryProvider.overrideWithValue(downloads),
-        fileFetcherProvider.overrideWithValue(FakeFetcher()),
+        fileFetcherProvider.overrideWithValue(fetcher),
       ],
     );
     repo = container.read(accountRepositoryProvider);
@@ -269,5 +274,112 @@ void main() {
 
     await expectLater(backend(), throwsA(isA<NoActiveAccountException>()));
     expect(opened.closed, true);
+  });
+
+  test('a chosen library is kept on the active account', () async {
+    await signIn('u1');
+    await pumpEventQueue();
+    container.listen(activeLibraryProvider, (_, _) {});
+
+    await container
+        .read(activeLibraryProvider.notifier)
+        .choose(const LibraryId('lib'));
+    await pumpEventQueue();
+
+    expect(container.read(activeLibraryProvider), const LibraryId('lib'));
+    expect((await repo.active())?.activeLibraryId, const LibraryId('lib'));
+  });
+
+  group('signOut', () {
+    Future<File> downloadedFile(AccountId account) async {
+      final file = File(
+        '${DownloadRepository.accountDirectory(downloads, account).path}/a/1.mp3',
+      );
+      await file.create(recursive: true);
+      return file;
+    }
+
+    test('of the active account ends its session, deletes its downloads and '
+        'switches to another account', () async {
+      final other = await signIn('u1');
+      final active = await signIn('u2');
+      await backend();
+      final opened = descriptor.backends.last;
+      final file = await downloadedFile(active.id);
+      final kept = await downloadedFile(other.id);
+
+      await container.read(accountActionsProvider.notifier).signOut(active.id);
+      await pumpEventQueue();
+
+      expect(opened.loggedOut, true);
+      expect(await file.exists(), false);
+      expect(await kept.exists(), true);
+      expect(await repo.watchAll().first, [other]);
+      expect(container.read(activeAccountProvider).value?.id, other.id);
+    });
+
+    test('of another account offline forgets it and leaves the active one '
+        'signed in', () async {
+      final other = await signIn('u1');
+      final active = await signIn('u2');
+      await backend();
+      final activeBackend = descriptor.backends.last;
+      descriptor.failOpen = const NetworkException('offline');
+
+      await container.read(accountActionsProvider.notifier).signOut(other.id);
+
+      expect(activeBackend.loggedOut, false);
+      expect((await repo.watchAll().first).map((a) => a.id), [active.id]);
+      expect(container.read(activeAccountProvider).value?.id, active.id);
+    });
+
+    test('a server that never answers does not hold it up', () async {
+      final other = await signIn('u1');
+      await signIn('u2');
+      await backend();
+      descriptor.openGate = Completer();
+
+      await container
+          .read(accountActionsProvider.notifier)
+          .signOut(other.id, serverTimeout: const Duration(milliseconds: 50));
+
+      expect(
+        (await repo.watchAll().first).map((a) => a.id),
+        isNot(contains(other.id)),
+      );
+    });
+
+    test(
+      'a download in flight is stopped before its files are deleted',
+      () async {
+        final active = await signIn('u1');
+        final opened = await backend();
+        container.listen(downloadRepositoryProvider, (_, _) {});
+        final downloadRepo = await container.read(
+          downloadRepositoryProvider.future,
+        );
+        fetcher.gate = Completer();
+        await downloadRepo.enqueue(await opened.items.get(alpha));
+        await pumpEventQueue();
+
+        final signingOut = container
+            .read(accountActionsProvider.notifier)
+            .signOut(active.id);
+        await pumpEventQueue();
+        // The fetch in flight finishes only now, after the cancel.
+        fetcher.gate!.complete();
+        await signingOut;
+        await pumpEventQueue();
+
+        expect(fetcher.cancelled, isNotEmpty);
+        expect(
+          await DownloadRepository.accountDirectory(
+            downloads,
+            active.id,
+          ).exists(),
+          false,
+        );
+      },
+    );
   });
 }

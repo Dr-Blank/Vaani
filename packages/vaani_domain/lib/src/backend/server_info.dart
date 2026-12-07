@@ -42,6 +42,10 @@ abstract class ServerInfo with _$ServerInfo {
     required String version,
     String? name,
     @Default({}) Set<AuthMethod> authMethods,
+
+    /// Label the server's admin set for the [AuthMethod.oidc] button, such
+    /// as the identity provider's name.
+    String? oidcButtonText,
     @Default({}) Set<Capability> capabilities,
   }) = _ServerInfo;
 

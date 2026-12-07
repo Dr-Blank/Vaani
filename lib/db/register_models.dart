@@ -8,18 +8,6 @@ Future registerModels() async {
     'AppSettings',
     ((json) => AppSettings.fromJson(json)),
   );
-  Hive.registerAdapter<ApiSettings>(
-    'ApiSettings',
-    ((json) => ApiSettings.fromJson(json)),
-  );
-  Hive.registerAdapter<AudiobookShelfServer>(
-    'AudiobookShelfServer',
-    ((json) => AudiobookShelfServer.fromJson(json)),
-  );
-  Hive.registerAdapter<AuthenticatedUser>(
-    'AuthenticatedUser',
-    ((json) => AuthenticatedUser.fromJson(json)),
-  );
   Hive.registerAdapter<BookSettings>(
     'BookSettings',
     ((json) => BookSettings.fromJson(json)),

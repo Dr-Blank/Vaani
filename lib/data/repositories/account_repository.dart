@@ -107,6 +107,26 @@ class AccountRepository {
     return _keep(kind, url, signedIn.backend, signedIn.credentials);
   }
 
+  /// Starts a browser sign-in on [url] that comes back to [redirectUri];
+  /// finish it with [completeBrowserSignIn].
+  Future<BrowserSignIn> startBrowserSignIn(
+    BackendKind kind,
+    Uri url, {
+    required Uri redirectUri,
+  }) => _registry[kind].startBrowserSignIn(url, redirectUri: redirectUri);
+
+  /// Finishes [signIn] with the [redirect] the browser came back with,
+  /// stores the account and makes it active.
+  Future<Account> completeBrowserSignIn(
+    BackendKind kind,
+    Uri url,
+    BrowserSignIn signIn,
+    Uri redirect,
+  ) async {
+    final signedIn = await signIn.complete(redirect);
+    return _keep(kind, url, signedIn.backend, signedIn.credentials);
+  }
+
   /// Signs in with an API key made on the server, stores the account and
   /// makes it active.
   Future<Account> signInWithApiKey(

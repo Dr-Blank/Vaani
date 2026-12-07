@@ -1,12 +1,9 @@
-import 'package:hooks_riverpod/hooks_riverpod.dart'
-    show Ref, ProviderListenableSelect;
 import 'package:logging/logging.dart' show Logger;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:shelfsdk/audiobookshelf_api.dart' show Library;
 import 'package:vaani/api/api_provider.dart' show authenticatedApiProvider;
-import 'package:vaani/settings/api_settings_provider.dart'
-    show apiSettingsProvider;
+import 'package:vaani/app/providers.dart' show activeLibraryProvider;
 part 'library_provider.g.dart';
 
 final _logger = Logger('LibraryProvider');
@@ -33,14 +30,12 @@ Future<Library?> library(Ref ref, String id) async {
 
 @riverpod
 Future<Library?> currentLibrary(Ref ref) async {
-  final libraryId = ref.watch(
-    apiSettingsProvider.select((s) => s.activeLibraryId),
-  );
+  final libraryId = ref.watch(activeLibraryProvider);
   if (libraryId == null) {
     _logger.warning('No active library id found');
     return null;
   }
-  return await ref.watch(libraryProvider(libraryId).future);
+  return await ref.watch(libraryProvider(libraryId.value).future);
 }
 
 @riverpod

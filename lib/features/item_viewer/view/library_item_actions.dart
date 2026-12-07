@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart' as shelfsdk;
 import 'package:vaani/api/api_provider.dart';
 import 'package:vaani/api/library_item_provider.dart';
+import 'package:vaani/app/providers.dart';
 import 'package:vaani/constants/hero_tag_conventions.dart';
 import 'package:vaani/features/downloads/providers/download_manager.dart'
     show
@@ -22,7 +23,6 @@ import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/features/player/providers/player_form.dart';
 import 'package:vaani/main.dart';
 import 'package:vaani/router/router.dart';
-import 'package:vaani/settings/api_settings_provider.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/shared/extensions/model_conversions.dart';
 import 'package:vaani/shared/utils.dart';
@@ -49,7 +49,9 @@ class LibraryItemActions extends HookConsumerWidget {
       );
     }
     final downloadHistory = ref.watch(downloadHistoryProvider(group: item.id));
-    final apiSettings = ref.watch(apiSettingsProvider);
+    final serverUrl = ref.watch(
+      activeAccountProvider.select((a) => a.value?.serverUrl),
+    );
 
     return _ActionsLayout(
       playButton: _LibraryItemPlayButton(item: item),
@@ -67,13 +69,10 @@ class LibraryItemActions extends HookConsumerWidget {
           tooltip: 'Share item',
           onPressed: () {
             appLogger.fine('Sharing');
-            var currentServerUrl = apiSettings.activeServer!.serverUrl;
-            if (!currentServerUrl.hasScheme) {
-              currentServerUrl = Uri.https(currentServerUrl.toString());
-            }
+            if (serverUrl == null) return;
             handleLaunchUrl(
               Uri.parse(
-                currentServerUrl.toString() +
+                serverUrl.toString() +
                     (Routes.libraryItem.pathParamName != null
                         ? Routes.libraryItem.fullPath.replaceAll(
                             ':${Routes.libraryItem.pathParamName!}',

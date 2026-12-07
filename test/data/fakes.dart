@@ -121,6 +121,9 @@ class FakeDescriptor implements BackendDescriptor {
 
   /// While set, [open] fails with it, as when the server can't be reached.
   BackendException? failOpen;
+
+  /// While set, [open] waits for it, as for a server that doesn't answer.
+  Completer<void>? openGate;
   final _users = <Uri, String>{};
   final opened = <({Uri url, Credentials credentials})>[];
   final backends = <TrackedBackend>[];
@@ -154,11 +157,27 @@ class FakeDescriptor implements BackendDescriptor {
   }
 
   @override
+  Future<BrowserSignIn> startBrowserSignIn(
+    Uri url, {
+    required Uri redirectUri,
+  }) async => FakeBrowserSignIn(redirectUri, () {
+    _users[url] = userId;
+    return (
+      backend: _backend(userId),
+      credentials: Credentials.tokens(
+        accessToken: 'access-oidc-$userId',
+        refreshToken: 'refresh-oidc-$userId',
+      ),
+    );
+  });
+
+  @override
   Future<MediaBackend> open(
     Uri url,
     Credentials credentials, {
     CredentialsChanged? onCredentialsChanged,
   }) async {
+    await openGate?.future;
     if (failOpen case final error?) throw error;
     opened.add((url: url, credentials: credentials));
     lastOnCredentialsChanged = onCredentialsChanged;
@@ -170,4 +189,36 @@ class FakeDescriptor implements BackendDescriptor {
     backends.add(backend);
     return backend;
   }
+}
+
+/// Signs in when the redirect carries `code=ok` and this sign-in's state.
+class FakeBrowserSignIn implements BrowserSignIn {
+  FakeBrowserSignIn(this.redirectUri, this._signIn);
+
+  final Uri redirectUri;
+  final SignedIn Function() _signIn;
+  bool cancelled = false;
+
+  @override
+  Uri get authorizeUrl =>
+      Uri.parse('https://idp.test/authorize?state=$state&to=$redirectUri');
+
+  @override
+  String get state => 'st-${identityHashCode(this)}';
+
+  /// The redirect the identity provider sends back on success.
+  Uri get success =>
+      redirectUri.replace(queryParameters: {'code': 'ok', 'state': state});
+
+  @override
+  Future<SignedIn> complete(Uri redirect) async {
+    final query = redirect.queryParameters;
+    if (query['code'] != 'ok' || query['state'] != state) {
+      throw const UnauthorizedException('redirect');
+    }
+    return _signIn();
+  }
+
+  @override
+  void cancel() => cancelled = true;
 }

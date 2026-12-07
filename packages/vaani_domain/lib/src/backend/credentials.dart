@@ -18,10 +18,6 @@ sealed class Credentials with _$Credentials {
   /// Long-lived key made on the server. Can't be renewed.
   const factory Credentials.apiKey(String key) = ApiKeyCredentials;
 
-  /// Token saved by Vaani versions before token auth. ABS 2.x still accepts
-  /// it; ABS 3 does not.
-  const factory Credentials.legacyToken(String token) = LegacyTokenCredentials;
-
   factory Credentials.fromJson(Map<String, dynamic> json) =>
       _$CredentialsFromJson(json);
 }
