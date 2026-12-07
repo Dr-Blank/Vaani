@@ -41,6 +41,11 @@ final class NetworkException extends BackendException {
   final Object? cause;
 }
 
+/// The host was reached but nothing accepts connections on that port.
+final class ConnectionRefusedException extends NetworkException {
+  const ConnectionRefusedException([super.message, super.cause]);
+}
+
 /// The server answered with an error, or with a body Vaani can't read.
 final class ServerException extends BackendException {
   const ServerException({required this.status, this.body, String? message})

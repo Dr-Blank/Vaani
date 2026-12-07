@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -19,8 +20,10 @@ void main() {
   late ProviderContainer container;
   late AccountRepository repo;
   late Directory downloads;
+  late FakeFetcher fetcher;
 
   setUp(() async {
+    fetcher = FakeFetcher();
     db = memoryDatabase();
     addTearDown(db.close);
     descriptor = FakeDescriptor(seed: (userId) => librarySeed(userId: userId));
@@ -33,7 +36,7 @@ void main() {
           BackendRegistry([descriptor]),
         ),
         downloadsDirectoryProvider.overrideWithValue(downloads),
-        fileFetcherProvider.overrideWithValue(FakeFetcher()),
+        fileFetcherProvider.overrideWithValue(fetcher),
       ],
     );
     repo = container.read(accountRepositoryProvider);
@@ -329,5 +332,54 @@ void main() {
       expect((await repo.watchAll().first).map((a) => a.id), [active.id]);
       expect(container.read(activeAccountProvider).value?.id, active.id);
     });
+
+    test('a server that never answers does not hold it up', () async {
+      final other = await signIn('u1');
+      await signIn('u2');
+      await backend();
+      descriptor.openGate = Completer();
+
+      await container
+          .read(accountActionsProvider.notifier)
+          .signOut(other.id, serverTimeout: const Duration(milliseconds: 50));
+
+      expect(
+        (await repo.watchAll().first).map((a) => a.id),
+        isNot(contains(other.id)),
+      );
+    });
+
+    test(
+      'a download in flight is stopped before its files are deleted',
+      () async {
+        final active = await signIn('u1');
+        final opened = await backend();
+        container.listen(downloadRepositoryProvider, (_, _) {});
+        final downloadRepo = await container.read(
+          downloadRepositoryProvider.future,
+        );
+        fetcher.gate = Completer();
+        await downloadRepo.enqueue(await opened.items.get(alpha));
+        await pumpEventQueue();
+
+        final signingOut = container
+            .read(accountActionsProvider.notifier)
+            .signOut(active.id);
+        await pumpEventQueue();
+        // The fetch in flight finishes only now, after the cancel.
+        fetcher.gate!.complete();
+        await signingOut;
+        await pumpEventQueue();
+
+        expect(fetcher.cancelled, isNotEmpty);
+        expect(
+          await DownloadRepository.accountDirectory(
+            downloads,
+            active.id,
+          ).exists(),
+          false,
+        );
+      },
+    );
   });
 }

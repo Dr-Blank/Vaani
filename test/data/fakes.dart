@@ -121,6 +121,9 @@ class FakeDescriptor implements BackendDescriptor {
 
   /// While set, [open] fails with it, as when the server can't be reached.
   BackendException? failOpen;
+
+  /// While set, [open] waits for it, as for a server that doesn't answer.
+  Completer<void>? openGate;
   final _users = <Uri, String>{};
   final opened = <({Uri url, Credentials credentials})>[];
   final backends = <TrackedBackend>[];
@@ -174,6 +177,7 @@ class FakeDescriptor implements BackendDescriptor {
     Credentials credentials, {
     CredentialsChanged? onCredentialsChanged,
   }) async {
+    await openGate?.future;
     if (failOpen case final error?) throw error;
     opened.add((url: url, credentials: credentials));
     lastOnCredentialsChanged = onCredentialsChanged;

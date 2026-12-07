@@ -26,7 +26,9 @@ Future<ServerInfo?> serverProbe(Ref ref, Uri url) async =>
 Duration? _noRetry(int retryCount, Object error) => null;
 
 /// The server at a typed [address]. Without a scheme, https is tried first
-/// and plain http only when no server answers over https.
+/// and plain http only when no server answers over https or the connection
+/// is refused. A failed secure connection or a timeout is not retried over
+/// http: someone on the network could cause them to force plain http.
 @Riverpod(retry: _noRetry)
 Future<ServerInfo?> serverAt(Ref ref, String address) async {
   final url = parseServerUrl(address);
@@ -35,15 +37,22 @@ Future<ServerInfo?> serverAt(Ref ref, String address) async {
   if (hasScheme(address)) return ref.watch(probe);
   try {
     if (await ref.watch(probe) case final server?) return server;
-  } on TooOldException {
-    rethrow;
-  } on BackendException {
-    // Nothing answered over https; plain http is tried next.
+  } on ConnectionRefusedException {
+    // Nothing listens for https there; plain http is tried next.
   }
   return ref.watch(serverProbeProvider(url.replace(scheme: 'http')).future);
 }
 
 typedef PendingBrowserSignIn = ({ServerInfo server, BrowserSignIn signIn});
+
+/// A redirect came back for a browser sign-in this run of the app did not
+/// start, such as one started before the app was closed.
+class BrowserSignInLostException implements Exception {
+  const BrowserSignInLostException();
+
+  @override
+  String toString() => 'BrowserSignInLostException';
+}
 
 /// Browser sign-ins waiting for the redirect back, by state. Kept while the
 /// user is in the browser, even though no screen watches them.
@@ -52,8 +61,14 @@ class PendingBrowserSignIns extends _$PendingBrowserSignIns {
   @override
   Map<String, PendingBrowserSignIn> build() => const {};
 
-  void add(ServerInfo server, BrowserSignIn signIn) =>
-      state = {...state, signIn.state: (server: server, signIn: signIn)};
+  /// Only the newest sign-in can still come back: earlier ones were left in
+  /// the browser, so they are cancelled.
+  void add(ServerInfo server, BrowserSignIn signIn) {
+    for (final pending in state.values) {
+      pending.signIn.cancel();
+    }
+    state = {signIn.state: (server: server, signIn: signIn)};
+  }
 
   PendingBrowserSignIn? take(String? key) {
     final pending = state[key];
@@ -111,26 +126,38 @@ class SignIn extends _$SignIn {
     }
   }
 
-  /// Finishes the browser sign-in that [redirect] came back for.
-  Future<Account?> completeInBrowser(Uri redirect) => _run(() {
-    final pending = ref
-        .read(pendingBrowserSignInsProvider.notifier)
-        .take(redirect.queryParameters['state']);
-    if (pending == null) {
-      throw const UnauthorizedException('no sign-in waits for this redirect');
+  /// Finishes the browser sign-in that [redirect] came back for. The same
+  /// redirect delivered again keeps the account it signed into.
+  Future<Account?> completeInBrowser(Uri redirect) async {
+    final state = redirect.queryParameters['state'];
+    if (_completed case (final done, final account) when done == state) {
+      return account;
     }
-    final server = pending.server;
-    return ref
-        .read(accountRepositoryProvider)
-        .completeBrowserSignIn(
-          server.backendKind,
-          server.url,
-          pending.signIn,
-          redirect,
-        );
-  });
+    final account = await _run(() {
+      final pending = ref
+          .read(pendingBrowserSignInsProvider.notifier)
+          .take(state);
+      if (pending == null) throw const BrowserSignInLostException();
+      final server = pending.server;
+      return ref
+          .read(accountRepositoryProvider)
+          .completeBrowserSignIn(
+            server.backendKind,
+            server.url,
+            pending.signIn,
+            redirect,
+          );
+    });
+    if (account != null && state != null) _completed = (state, account);
+    return account;
+  }
 
+  /// The browser sign-in last completed, by its state.
+  (String, Account)? _completed;
+
+  /// Runs one sign-in at a time: a second tap while one runs is ignored.
   Future<Account?> _run(Future<Account> Function() signIn) async {
+    if (state.isLoading) return null;
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
       final account = await signIn();
@@ -143,6 +170,8 @@ class SignIn extends _$SignIn {
     return result.value;
   }
 
+  /// Waits at most [_activeTimeout], so the sign-in can't hang when the
+  /// screen goes away or the account never shows up as active.
   Future<void> _untilActive(AccountId id) async {
     if (!ref.mounted) return;
     final active = Completer<void>();
@@ -150,9 +179,11 @@ class SignIn extends _$SignIn {
       if (next.value?.id == id && !active.isCompleted) active.complete();
     }, fireImmediately: true);
     try {
-      await active.future;
+      await active.future.timeout(_activeTimeout, onTimeout: () {});
     } finally {
       sub.close();
     }
   }
+
+  static const _activeTimeout = Duration(seconds: 5);
 }

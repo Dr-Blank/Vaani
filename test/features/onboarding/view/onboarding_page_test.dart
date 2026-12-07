@@ -132,8 +132,8 @@ void main() {
     for (final (why, https) in [
       ('nothing answers over https', () async => null),
       (
-        'https cannot connect',
-        () async => throw const NetworkException('refused'),
+        'https is refused',
+        () async => throw const ConnectionRefusedException('refused'),
       ),
     ]) {
       testWidgets('plain http is tried when $why, with the warning', (
@@ -154,6 +154,27 @@ void main() {
         expect(find.byTooltip('Server found'), findsOneWidget);
         expect(find.text('Username'), findsOneWidget);
         expect(find.text('This connection is not encrypted'), findsOneWidget);
+      });
+    }
+
+    for (final (why, failure) in [
+      (
+        'the secure connection fails',
+        const NetworkException('secure connection failed'),
+      ),
+      ('https times out', const NetworkException('timed out')),
+    ]) {
+      testWidgets('plain http is not tried when $why', (tester) async {
+        final probed = <Uri>[];
+        await connect(tester, 'abs.example.com', (url) async {
+          probed.add(url);
+          if (url.isScheme('https')) throw failure;
+          return _server(url, {AuthMethod.password});
+        });
+
+        expect(probed.map((u) => u.scheme), ['https']);
+        expect(find.text('Username'), findsNothing);
+        expect(find.text('Try again'), findsOneWidget);
       });
     }
 

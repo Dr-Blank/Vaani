@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:backend_abs/backend_abs.dart';
 import 'package:http/http.dart' as http;
@@ -219,6 +220,41 @@ void main() {
       });
 
       expect(backend.libraries.list(), throwsA(isA<NetworkException>()));
+      expect(
+        backend.libraries.list(),
+        throwsA(isNot(isA<ConnectionRefusedException>())),
+      );
+    });
+
+    test('a refused connection says so', () async {
+      final backend = await _backend({
+        '/api/libraries': (_) => throw _SocketClientException(
+          const OSError('Connection refused', 111),
+        ),
+      });
+
+      expect(
+        backend.libraries.list(),
+        throwsA(isA<ConnectionRefusedException>()),
+      );
+    });
+
+    test('a failed TLS handshake is NetworkException, not refused', () async {
+      final backend = await _backend({
+        '/api/libraries': (_) =>
+            throw const HandshakeException('CERTIFICATE_VERIFY_FAILED'),
+      });
+
+      expect(
+        backend.libraries.list(),
+        throwsA(
+          isA<NetworkException>().having(
+            (e) => e,
+            'refused',
+            isNot(isA<ConnectionRefusedException>()),
+          ),
+        ),
+      );
     });
 
     test('a body that is not JSON is ServerException', () async {
@@ -380,4 +416,20 @@ void main() {
       await subscription.cancel();
     });
   });
+}
+
+/// A socket error as package:http reports it: a ClientException that is
+/// also a SocketException.
+class _SocketClientException extends http.ClientException
+    implements SocketException {
+  _SocketClientException(this.osError) : super(osError.message);
+
+  @override
+  final OSError osError;
+
+  @override
+  InternetAddress? get address => null;
+
+  @override
+  int? get port => null;
 }

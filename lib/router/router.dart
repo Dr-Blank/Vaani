@@ -33,18 +33,23 @@ final GlobalKey<NavigatorState> sectionHomeNavigatorKey =
 
 // GoRouter configuration
 class MyAppRouter {
-  const MyAppRouter();
+  const MyAppRouter({this.initialLocation});
+
+  /// Where the app starts; home unless given.
+  final String? initialLocation;
 
   GoRouter get config => GoRouter(
-    initialLocation: Routes.home.localPath,
+    initialLocation: initialLocation ?? Routes.home.localPath,
     debugLogDiagnostics: true,
     routes: [
       // sign in page
       GoRoute(
         path: Routes.onboarding.localPath,
         name: Routes.onboarding.name,
+        // Only the app passes a server, never a link from outside: a link
+        // must not make the app contact a host and ask for a password.
         builder: (context, state) =>
-            OnboardingPage(server: state.uri.queryParameters['server']),
+            OnboardingPage(server: state.extra as String?),
         routes: [
           // open id callback
           GoRoute(

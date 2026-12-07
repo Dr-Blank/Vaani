@@ -20,9 +20,11 @@ Map<String, dynamic> _json(String name) =>
 
 /// An ABS server with OpenID sign-in that allows only [_redirect].
 class _Server {
-  _Server({this.version = _version});
+  _Server({this.version = _version, Uri? signInPage})
+    : signInPage = signInPage ?? _idp;
 
   final String version;
+  final Uri signInPage;
   final requests = <http.Request>[];
 
   int count(String path) => requests.where((r) => r.url.path == path).length;
@@ -47,7 +49,7 @@ class _Server {
           '',
           302,
           headers: {
-            'location': '$_idp',
+            'location': '$signInPage',
             'set-cookie': 'connect.sid=sess; Path=/; HttpOnly',
           },
         );
@@ -77,6 +79,31 @@ class _Server {
     clientId: 'Vaani',
     client: client,
   );
+
+  /// Starts as the app does, with a client the sign-in owns; [closed] tells
+  /// whether the sign-in closed it.
+  Future<BrowserSignIn> startOwning() => http.runWithClient(
+    () =>
+        startAbsBrowserSignIn(_base, redirectUri: _redirect, clientId: 'Vaani'),
+    () => owned,
+  );
+
+  late final owned = _ClosingClient(client);
+  bool get closed => owned.closed;
+}
+
+class _ClosingClient extends http.BaseClient {
+  _ClosingClient(this._inner);
+
+  final http.Client _inner;
+  bool closed = false;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) =>
+      _inner.send(request);
+
+  @override
+  void close() => closed = true;
 }
 
 void main() {
@@ -146,6 +173,56 @@ void main() {
     );
     expect(server.count('/auth/openid/callback'), 0);
   });
+
+  group('the client is closed', () {
+    test('after a redirect carrying an error', () async {
+      final server = _Server();
+      final signIn = await server.startOwning();
+
+      await expectLater(
+        signIn.complete(
+          _redirect.replace(queryParameters: {'error': 'access_denied'}),
+        ),
+        throwsA(isA<UnauthorizedException>()),
+      );
+      expect(server.closed, true);
+    });
+
+    test('after a redirect with another state', () async {
+      final server = _Server();
+      final signIn = await server.startOwning();
+
+      await expectLater(
+        signIn.complete(
+          _redirect.replace(queryParameters: {'code': 'c1', 'state': 'x'}),
+        ),
+        throwsA(isA<UnauthorizedException>()),
+      );
+      expect(server.closed, true);
+    });
+
+    test('when cancelled', () async {
+      final server = _Server();
+      final signIn = await server.startOwning();
+
+      signIn.cancel();
+
+      expect(server.closed, true);
+    });
+  });
+
+  for (final page in [
+    'intent://x?state=s1#Intent;end',
+    'file:///etc/passwd?state=s1',
+    'https:///no-host?state=s1',
+  ]) {
+    test('a sign-in page that is no web address ($page) is refused', () async {
+      final server = _Server(signInPage: Uri.parse(page));
+
+      await expectLater(server.startOwning(), throwsA(isA<ServerException>()));
+      expect(server.closed, true);
+    });
+  }
 
   test('a redirect carrying an error is Unauthorized', () async {
     final server = _Server();

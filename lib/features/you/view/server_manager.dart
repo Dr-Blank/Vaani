@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/data/models/account.dart';
@@ -45,7 +46,7 @@ class ServerManagerPage extends ConsumerWidget {
                 title: const Text('Add account on this server'),
                 onTap: () => context.pushNamed(
                   Routes.onboarding.name,
-                  queryParameters: {'server': server.toString()},
+                  extra: server.toString(),
                 ),
               ),
               const Divider(),
@@ -75,21 +76,50 @@ class _AccountTile extends ConsumerWidget {
       onTap: isActive
           ? null
           : () async {
-              await actions.switchTo(account.id);
-              if (context.mounted) context.goNamed(Routes.home.name);
+              if (await _attempt(
+                    context,
+                    "Couldn't switch to ${account.username}",
+                    () => actions.switchTo(account.id),
+                  ) &&
+                  context.mounted) {
+                context.goNamed(Routes.home.name);
+              }
             },
       trailing: IconButton(
         tooltip: 'Sign out',
         icon: const Icon(Icons.logout),
         onPressed: () async {
-          if (await _confirmSignOut(context, account)) {
-            await actions.signOut(account.id);
+          if (await _confirmSignOut(context, account) && context.mounted) {
+            await _attempt(
+              context,
+              "Couldn't sign out ${account.username}",
+              () => actions.signOut(account.id),
+            );
           }
         },
       ),
     );
   }
+
+  /// Runs [action]; on failure tells the user [failed] and returns false.
+  static Future<bool> _attempt(
+    BuildContext context,
+    String failed,
+    Future<void> Function() action,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await action();
+      return true;
+    } on Exception catch (e, st) {
+      _logger.warning(failed, e, st);
+      messenger.showSnackBar(SnackBar(content: Text('$failed. Try again.')));
+      return false;
+    }
+  }
 }
+
+final _logger = Logger('Accounts');
 
 String _address(Uri url) =>
     '${url.host}${url.hasPort ? ':${url.port}' : ''}${url.path}';

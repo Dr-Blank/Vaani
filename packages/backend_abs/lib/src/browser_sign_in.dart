@@ -58,6 +58,15 @@ Future<BrowserSignIn> startAbsBrowserSignIn(
         message: 'no sign-in page, state or cookie from /auth/openid',
       );
     }
+    // The app opens this address; only a web page may come back, not an
+    // app link or a file the server picked.
+    if (!authorizeUrl.isScheme('https') && !authorizeUrl.isScheme('http') ||
+        authorizeUrl.host.isEmpty) {
+      throw ServerException(
+        status: response?.statusCode ?? 0,
+        message: 'sign-in page is not a web address: ${authorizeUrl.scheme}',
+      );
+    }
     return _AbsBrowserSignIn(
       api,
       client,
@@ -95,17 +104,17 @@ class _AbsBrowserSignIn implements BrowserSignIn {
 
   @override
   Future<SignedIn> complete(Uri redirect) async {
-    final query = redirect.queryParameters;
-    if (query['error'] case final error?) {
-      throw UnauthorizedException(
-        'sign-in failed: ${query['error_description'] ?? error}',
-      );
-    }
-    final code = query['code'];
-    if (code == null || query['state'] != state) {
-      throw const UnauthorizedException('sign-in redirect does not match');
-    }
     try {
+      final query = redirect.queryParameters;
+      if (query['error'] case final error?) {
+        throw UnauthorizedException(
+          'sign-in failed: ${query['error_description'] ?? error}',
+        );
+      }
+      final code = query['code'];
+      if (code == null || query['state'] != state) {
+        throw const UnauthorizedException('sign-in redirect does not match');
+      }
       await absCall(
         (onResponse) => _api.server.oauth2Callback(
           code: code,

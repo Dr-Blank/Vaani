@@ -75,7 +75,12 @@ class AccountActions extends _$AccountActions {
 
   /// Ends the session on the server where possible, forgets the account and
   /// deletes its downloads. Offline, the account is still forgotten.
-  Future<void> signOut(AccountId id) async {
+  /// A server that takes longer than [serverTimeout] to answer is not
+  /// waited for.
+  Future<void> signOut(
+    AccountId id, {
+    Duration serverTimeout = const Duration(seconds: 10),
+  }) async {
     final accounts = ref.read(accountRepositoryProvider);
     final isActive = ref.read(activeAccountProvider).value?.id == id;
     final open = switch (ref.read(backendProvider)) {
@@ -83,8 +88,21 @@ class AccountActions extends _$AccountActions {
       _ => null,
     };
     // Otherwise a backend is opened only to end the session.
-    final opened = open == null ? await _tryOpen(accounts, id) : null;
+    final opened = open == null
+        ? await _tryOpen(accounts, id, serverTimeout)
+        : null;
     final backend = open ?? opened;
+    // Only the active account downloads; it must stop before its files go.
+    final running = isActive
+        ? ref.read(downloadRepositoryProvider).value
+        : null;
+    await DownloadRepository.forgetAccount(
+      ref.read(vaaniDatabaseProvider),
+      ref.read(fileFetcherProvider),
+      ref.read(downloadsDirectoryProvider),
+      id,
+      running: running,
+    );
     try {
       await accounts.remove(id, backend: backend);
     } finally {
@@ -94,21 +112,20 @@ class AccountActions extends _$AccountActions {
       final rest = await accounts.watchAll().first;
       if (rest.firstOrNull case final next?) await accounts.setActive(next.id);
     }
-    final files = DownloadRepository.accountDirectory(
-      ref.read(downloadsDirectoryProvider),
-      id,
-    );
-    if (await files.exists()) await files.delete(recursive: true);
   }
 
   Future<MediaBackend?> _tryOpen(
     AccountRepository accounts,
     AccountId id,
+    Duration timeout,
   ) async {
+    final opening = accounts.open(id);
     try {
-      return await accounts.open(id);
+      return await opening.timeout(timeout);
     } on Exception catch (e) {
       _logger.info('Signing out without reaching the server', e);
+      // A backend that opens after all is closed again.
+      unawaited(opening.then((b) => b.close(), onError: (Object _) {}));
       return null;
     }
   }

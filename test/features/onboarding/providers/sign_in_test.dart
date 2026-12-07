@@ -103,7 +103,7 @@ void main() {
       },
     );
 
-    test('a redirect no sign-in waits for is refused', () async {
+    test('a redirect no sign-in waits for says the sign-in expired', () async {
       await notifier().startInBrowser(server);
 
       final account = await notifier().completeInBrowser(
@@ -115,9 +115,85 @@ void main() {
       expect(account, isNull);
       expect(
         container.read(signInProvider).error,
-        isA<UnauthorizedException>(),
+        isA<BrowserSignInLostException>(),
       );
       expect(container.read(pendingBrowserSignInsProvider), hasLength(1));
+    });
+
+    test('starting again cancels the sign-in left in the browser', () async {
+      await notifier().startInBrowser(server);
+      final first =
+          container.read(pendingBrowserSignInsProvider).values.single.signIn
+              as FakeBrowserSignIn;
+
+      await notifier().startInBrowser(server);
+
+      expect(first.cancelled, true);
+      final pending = container.read(pendingBrowserSignInsProvider);
+      expect(pending.keys, isNot(contains(first.state)));
+      expect(pending, hasLength(1));
+    });
+
+    test('the same redirect delivered twice keeps the account', () async {
+      await notifier().startInBrowser(server);
+      final signIn =
+          container.read(pendingBrowserSignInsProvider).values.single.signIn
+              as FakeBrowserSignIn;
+
+      final first = await notifier().completeInBrowser(signIn.success);
+      final again = await notifier().completeInBrowser(signIn.success);
+
+      expect(first, isNotNull);
+      expect(again, first);
+      expect(container.read(signInProvider).value, first);
+    });
+  });
+
+  test('a second tap while signing in sends nothing more', () async {
+    final first = notifier().withPassword(
+      server,
+      username: 'ann',
+      password: 'secret',
+    );
+    final second = await notifier().withPassword(
+      server,
+      username: 'ann',
+      password: 'secret',
+    );
+
+    expect(second, isNull);
+    expect(await first, isNotNull);
+    expect(descriptor.backends, hasLength(1));
+  });
+
+  group('when the account never shows as active', () {
+    setUp(() {
+      final db = memoryDatabase();
+      addTearDown(db.close);
+      container = ProviderContainer.test(
+        overrides: [
+          vaaniDatabaseProvider.overrideWithValue(db),
+          backendRegistryProvider.overrideWithValue(
+            BackendRegistry([descriptor]),
+          ),
+          activeAccountProvider.overrideWith((ref) => Stream.value(null)),
+        ],
+      );
+      container.listen(signInProvider, (_, _) {});
+    });
+
+    test('the sign-in still finishes, after a short wait', () async {
+      final watch = Stopwatch()..start();
+
+      final account = await notifier().withPassword(
+        server,
+        username: 'ann',
+        password: 'secret',
+      );
+
+      expect(account, isNotNull);
+      expect(container.read(signInProvider).value, account);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 8)));
     });
 
     test('the sign-in waits while no screen watches it', () async {
