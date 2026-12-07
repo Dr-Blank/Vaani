@@ -475,6 +475,22 @@ void main() {
       expect((await b.stats!.stats()).totalTime, const Duration(minutes: 20));
     });
 
+    test('on a tie the session wins, as on ABS', () async {
+      final at = t0.add(const Duration(hours: 1));
+      final b = backend0(
+        from: seed(
+          progress: [progressAt(alpha, const Duration(minutes: 50), at)],
+        ),
+      );
+
+      await b.playback.syncOffline([offline(at, const Duration(minutes: 25))]);
+
+      expect(
+        (await b.progress.get(alpha))!.position,
+        const Duration(minutes: 25),
+      );
+    });
+
     test('uploading the same session twice counts its time once', () async {
       final b = backend0();
       final session = offline(t0, const Duration(minutes: 20));

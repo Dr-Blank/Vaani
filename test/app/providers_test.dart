@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/app/backend_registry.dart';
@@ -8,6 +10,7 @@ import 'package:vaani/data/repositories/account_repository.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 import '../data/fakes.dart';
+import '../data/seed.dart';
 
 void main() {
   late VaaniDatabase db;
@@ -15,16 +18,20 @@ void main() {
   late ProviderContainer container;
   late AccountRepository repo;
 
-  setUp(() {
+  setUp(() async {
     db = memoryDatabase();
     addTearDown(db.close);
-    descriptor = FakeDescriptor();
+    descriptor = FakeDescriptor(seed: (userId) => librarySeed(userId: userId));
+    final downloads = await Directory.systemTemp.createTemp('downloads');
+    addTearDown(() => downloads.delete(recursive: true));
     container = ProviderContainer.test(
       overrides: [
         vaaniDatabaseProvider.overrideWithValue(db),
         backendRegistryProvider.overrideWithValue(
           BackendRegistry([descriptor]),
         ),
+        downloadsDirectoryProvider.overrideWithValue(downloads),
+        fileFetcherProvider.overrideWithValue(FakeFetcher()),
       ],
     );
     repo = container.read(accountRepositoryProvider);
@@ -151,6 +158,106 @@ void main() {
 
     await repo.setActive(one.id);
     expect((await backend()).auth.currentUser.id, 'u1');
+  });
+
+  group('repositories', () {
+    Future<List<Object>> repositories() async => [
+      await container.read(libraryRepositoryProvider.future),
+      await container.read(itemRepositoryProvider.future),
+      await container.read(homeRepositoryProvider.future),
+      await container.read(progressRepositoryProvider.future),
+      await container.read(downloadRepositoryProvider.future),
+      await container.read(playbackRepositoryProvider.future),
+    ];
+
+    test('survive renewed tokens and a reopened backend', () async {
+      await signIn('u1');
+      await backend();
+      final before = await repositories();
+
+      descriptor.lastOnCredentialsChanged!(
+        const Credentials.tokens(accessToken: 'a2', refreshToken: 'r2'),
+      );
+      container.invalidate(backendProvider);
+      await backend();
+
+      final after = await repositories();
+      for (final (i, repository) in before.indexed) {
+        expect(after[i], same(repository));
+      }
+      expect(descriptor.opened, hasLength(2));
+    });
+
+    test('are rebuilt for another account', () async {
+      await signIn('u1');
+      final before = await repositories();
+
+      await signIn('u2');
+      await pumpEventQueue();
+
+      final after = await repositories();
+      for (final (i, repository) in before.indexed) {
+        expect(after[i], isNot(same(repository)));
+      }
+    });
+
+    test('show cached data while the backend cannot be opened', () async {
+      await signIn('u1');
+      final libraries = await container.read(libraryRepositoryProvider.future);
+      await libraries.refreshAll();
+
+      descriptor.failOpen = const NetworkException('offline');
+      container.invalidate(backendProvider);
+
+      expect((await libraries.watchAll().first).map((l) => l.name), [
+        'Books',
+        'Podcasts',
+      ]);
+    });
+
+    test('a backend for another account is never used', () async {
+      await signIn('u1');
+      final progress = await container.read(progressRepositoryProvider.future);
+      await signIn('u2');
+      await pumpEventQueue();
+
+      await expectLater(
+        progress.sync(),
+        throwsA(isA<NoActiveAccountException>()),
+      );
+    });
+  });
+
+  group('background sync', () {
+    test('once the backend opens, sends what was saved offline', () async {
+      await signIn('u1');
+      descriptor.failOpen = const NetworkException('offline');
+      final progress = await container.read(progressRepositoryProvider.future);
+      final change = progressAt(alpha, const Duration(minutes: 7), t0);
+      await progress.save(change);
+      container.listen(backgroundSyncProvider, (_, _) {});
+
+      descriptor.failOpen = null;
+      container.invalidate(backendProvider);
+      final opened = await backend();
+      await pumpEventQueue();
+
+      expect(await opened.progress.get(alpha), change);
+    });
+
+    test('applies progress the server pushes', () async {
+      await signIn('u1');
+      container.listen(backgroundSyncProvider, (_, _) {});
+      final opened = await backend();
+      await pumpEventQueue();
+
+      final remote = progressAt(alpha, const Duration(minutes: 30), t0);
+      await opened.progress.update(remote);
+      await pumpEventQueue();
+
+      final progress = await container.read(progressRepositoryProvider.future);
+      expect(await progress.get(alpha), remote);
+    });
   });
 
   test('signing out closes the backend', () async {

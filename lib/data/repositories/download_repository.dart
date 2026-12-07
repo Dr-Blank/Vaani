@@ -1,0 +1,378 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
+import 'package:synchronized/synchronized.dart';
+import 'package:vaani/data/downloads/file_fetcher.dart';
+import 'package:vaani/data/local/database.dart';
+import 'package:vaani/data/models/download.dart';
+import 'package:vaani/data/models/item_media.dart';
+import 'package:vaani/data/repositories/account_repository.dart';
+import 'package:vaani/data/repositories/backend_source.dart';
+import 'package:vaani_domain/vaani_domain.dart';
+
+final _logger = Logger('DownloadRepository');
+
+typedef _Key = ({ItemId item, EpisodeId? episode});
+
+/// Items of one account downloaded for offline play, one at a time.
+///
+/// File URLs and auth headers are asked for again right before each file
+/// and each retry: stored ones break when the server URL changes or the
+/// token expires.
+class DownloadRepository {
+  DownloadRepository(
+    this._db,
+    this._account,
+    this._backend,
+    this._fetcher,
+    this._root, {
+    DateTime Function()? clock,
+    this.attempts = 3,
+  }) : _now = clock ?? DateTime.now;
+
+  final VaaniDatabase _db;
+  final AccountId _account;
+  final BackendSource _backend;
+  final FileFetcher _fetcher;
+
+  /// Where downloads of all accounts go.
+  final Directory _root;
+  final DateTime Function() _now;
+
+  /// Tries per download before it is marked failed.
+  final int attempts;
+
+  Future<void>? _pumping;
+  var _disposed = false;
+  final _enqueueLock = Lock();
+
+  Stream<List<Download>> watchAll() => _watch(null);
+
+  Stream<Download?> watch(ItemId item, {EpisodeId? episode}) =>
+      _watch((item: item, episode: episode)).map((all) => all.firstOrNull);
+
+  Stream<List<Download>> _watch(_Key? only) {
+    final query = _db.select(_db.downloads).join([
+      leftOuterJoin(
+        _db.downloadedFiles,
+        _db.downloadedFiles.accountId.equalsExp(_db.downloads.accountId) &
+            _db.downloadedFiles.itemId.equalsExp(_db.downloads.itemId) &
+            _db.downloadedFiles.episodeId.equalsExp(_db.downloads.episodeId),
+      ),
+    ])..where(_db.downloads.accountId.equals(_account.value));
+    if (only != null) {
+      query.where(
+        _db.downloads.itemId.equals(only.item.value) &
+            _db.downloads.episodeId.equals(only.episode?.value ?? ''),
+      );
+    }
+    query.orderBy([OrderingTerm.asc(_db.downloads.addedAt)]);
+    return query.watch().map((rows) {
+      final downloads =
+          <(String, String), (DownloadRow, List<DownloadedFileRow>)>{};
+      for (final row in rows) {
+        final download = row.readTable(_db.downloads);
+        final entry = downloads[(download.itemId, download.episodeId)] ??= (
+          download,
+          [],
+        );
+        if (row.readTableOrNull(_db.downloadedFiles) case final file?) {
+          entry.$2.add(file);
+        }
+      }
+      return [
+        for (final (download, files) in downloads.values)
+          Download(
+            item: download.item,
+            episode: _episode(download.episodeId),
+            state: download.state,
+            filesDone: files.where((f) => f.done).length,
+            filesTotal: files.length,
+            bytesTotal: files.any((f) => f.size == null)
+                ? null
+                : files.fold<int>(0, (sum, f) => sum + f.size!),
+            addedAt: download.addedAt,
+          ),
+      ];
+    });
+  }
+
+  /// Queues [item], or [episode] of a podcast, unless it is queued or done
+  /// already; a failed one is tried again.
+  Future<void> enqueue(ItemDetail item, {EpisodeId? episode}) async {
+    if (item is PodcastDetail && episode == null) {
+      throw ArgumentError.value(episode, 'episode', 'needed for a podcast');
+    }
+    // One at a time, so a double tap doesn't queue the item twice.
+    await _enqueueLock.synchronized(() => _enqueue(item, episode));
+  }
+
+  Future<void> _enqueue(ItemDetail item, EpisodeId? episode) async {
+    final key = (item: item.summary.id, episode: episode);
+    final existing = await _row(key);
+    if (existing != null) {
+      if (existing.state == DownloadState.failed) {
+        await retry(key.item, episode: episode);
+      }
+      return;
+    }
+    final files = await (await _backend()).playback.downloadFiles(
+      key.item,
+      episode: episode,
+    );
+    for (final file in files) {
+      _path(key, file.relativePath);
+    }
+    await _db.transaction(() async {
+      await _db
+          .into(_db.downloads)
+          .insert(
+            DownloadsCompanion.insert(
+              accountId: _account.value,
+              itemId: key.item.value,
+              episodeId: episode?.value ?? '',
+              item: item,
+              state: DownloadState.queued,
+              addedAt: _now(),
+            ),
+          );
+      for (final (position, file) in files.indexed) {
+        await _db
+            .into(_db.downloadedFiles)
+            .insert(
+              DownloadedFilesCompanion.insert(
+                accountId: _account.value,
+                itemId: key.item.value,
+                episodeId: episode?.value ?? '',
+                position: position,
+                relativePath: file.relativePath,
+                size: Value(file.size),
+                done: false,
+              ),
+            );
+      }
+    });
+    _pump();
+  }
+
+  Future<void> retry(ItemId item, {EpisodeId? episode}) async {
+    await _setState((item: item, episode: episode), DownloadState.queued);
+    _pump();
+  }
+
+  /// Picks up downloads that were queued or running when the app stopped.
+  Future<void> resume() async {
+    // While downloading, the one marked running really is.
+    if (_pumping != null) return;
+    await (_db.update(_db.downloads)..where(
+          (d) =>
+              d.accountId.equals(_account.value) &
+              d.state.equalsValue(DownloadState.running),
+        ))
+        .write(const DownloadsCompanion(state: Value(DownloadState.queued)));
+    _pump();
+  }
+
+  /// Stops [item] downloading and deletes its files.
+  Future<void> remove(ItemId item, {EpisodeId? episode}) async {
+    final key = (item: item, episode: episode);
+    await _db
+        .delete(_db.downloads)
+        .delete(
+          DownloadsCompanion(
+            accountId: Value(_account.value),
+            itemId: Value(item.value),
+            episodeId: Value(episode?.value ?? ''),
+          ),
+        );
+    await _fetcher.cancel(_group(key));
+    final dir = Directory(_dir(key));
+    if (dir.existsSync()) await dir.delete(recursive: true);
+  }
+
+  /// The parts of [item] (or [episode]) on the device, by track index, also
+  /// while the rest is still downloading. Empty when the files don't line up
+  /// with the item's tracks, e.g. the item changed on the server since.
+  Future<Map<int, Uri>> localTracks(
+    ItemDetail item, {
+    EpisodeId? episode,
+  }) async {
+    final key = (item: item.summary.id, episode: episode);
+    final files = await _files(key);
+    if (files.isEmpty) return const {};
+    final tracks = item.media(episode).tracks;
+    if (tracks.length != files.length) {
+      _logger.warning(
+        'Download of ${key.item.value} does not match its tracks; streaming',
+      );
+      return const {};
+    }
+    final local = <int, Uri>{};
+    for (final (i, track) in tracks.indexed) {
+      if (!files[i].done) continue;
+      final path = _path(key, files[i].relativePath);
+      if (File(path).existsSync()) {
+        local[track.index] = Uri.file(path);
+      } else {
+        _logger.warning('Downloaded ${files[i].relativePath} is missing');
+      }
+    }
+    return local;
+  }
+
+  /// Finishes the download running now, then stops.
+  Future<void> dispose() async {
+    _disposed = true;
+    await _pumping;
+  }
+
+  void _pump() {
+    if (_disposed) return;
+    _pumping ??= _drain()
+        .catchError((Object e, StackTrace st) {
+          _logger.severe('Downloads stopped', e, st);
+        })
+        .whenComplete(() {
+          _pumping = null;
+        });
+  }
+
+  Future<void> _drain() async {
+    while (!_disposed) {
+      final next =
+          await (_db.select(_db.downloads)
+                ..where(
+                  (d) =>
+                      d.accountId.equals(_account.value) &
+                      d.state.equalsValue(DownloadState.queued),
+                )
+                ..orderBy([(d) => OrderingTerm.asc(d.addedAt)])
+                ..limit(1))
+              .getSingleOrNull();
+      if (next == null) return;
+      final keepGoing = await _download((
+        item: ItemId(next.itemId),
+        episode: _episode(next.episodeId),
+      ));
+      if (!keepGoing) return;
+    }
+  }
+
+  /// False when no download can go on now: the account is no longer active,
+  /// so it stays queued for when it is again.
+  Future<bool> _download(_Key key) async {
+    await _setState(key, DownloadState.running);
+    for (var attempt = 1; attempt <= attempts; attempt++) {
+      try {
+        final backend = await _backend();
+        final current = {
+          for (final file in await backend.playback.downloadFiles(
+            key.item,
+            episode: key.episode,
+          ))
+            file.relativePath: file,
+        };
+        for (final row in await _files(key)) {
+          if (row.done) continue;
+          final file =
+              current[row.relativePath] ??
+              (throw NotFoundException('file ${row.relativePath}'));
+          await _fetcher.fetch(
+            uri: file.uri,
+            headers: {...file.headers, ...await backend.auth.requestHeaders()},
+            path: _path(key, row.relativePath),
+            group: _group(key),
+          );
+          await _markDone(key, row.position);
+        }
+        await _setState(key, DownloadState.done);
+        return true;
+      } on NoActiveAccountException {
+        await _setState(key, DownloadState.queued);
+        return false;
+      } on Object catch (e, st) {
+        // Errors too: a download must end failed, never stuck running.
+        if (await _row(key) == null) return true;
+        _logger.warning(
+          'Download of ${key.item.value} failed ($attempt/$attempts)',
+          e,
+          st,
+        );
+      }
+    }
+    await _setState(key, DownloadState.failed);
+    return true;
+  }
+
+  Future<DownloadRow?> _row(_Key key) =>
+      (_db.select(_db.downloads)..where(
+            (d) =>
+                d.accountId.equals(_account.value) &
+                d.itemId.equals(key.item.value) &
+                d.episodeId.equals(key.episode?.value ?? ''),
+          ))
+          .getSingleOrNull();
+
+  Future<List<DownloadedFileRow>> _files(_Key key) =>
+      (_db.select(_db.downloadedFiles)
+            ..where(
+              (f) =>
+                  f.accountId.equals(_account.value) &
+                  f.itemId.equals(key.item.value) &
+                  f.episodeId.equals(key.episode?.value ?? ''),
+            )
+            ..orderBy([(f) => OrderingTerm.asc(f.position)]))
+          .get();
+
+  Future<void> _setState(_Key key, DownloadState state) =>
+      (_db.update(_db.downloads)..where(
+            (d) =>
+                d.accountId.equals(_account.value) &
+                d.itemId.equals(key.item.value) &
+                d.episodeId.equals(key.episode?.value ?? ''),
+          ))
+          .write(DownloadsCompanion(state: Value(state)));
+
+  Future<void> _markDone(_Key key, int position) =>
+      (_db.update(_db.downloadedFiles)..where(
+            (f) =>
+                f.accountId.equals(_account.value) &
+                f.itemId.equals(key.item.value) &
+                f.episodeId.equals(key.episode?.value ?? '') &
+                f.position.equals(position),
+          ))
+          .write(const DownloadedFilesCompanion(done: Value(true)));
+
+  String _group(_Key key) =>
+      '${_account.value}/${key.item.value}/${key.episode?.value ?? ''}';
+
+  String _dir(_Key key) => p.joinAll([
+    _root.path,
+    _segment(_account.value),
+    _segment(key.item.value),
+    if (key.episode case final episode?) _segment(episode.value),
+  ]);
+
+  /// An id as one folder name. `.` and `..` would point at this or the
+  /// parent folder, so their dots are escaped too.
+  static String _segment(String id) => switch (Uri.encodeComponent(id)) {
+    '.' || '..' => id.replaceAll('.', '%2E'),
+    final encoded => encoded,
+  };
+
+  /// Throws when [relativePath] from the server would land outside the
+  /// item's folder.
+  String _path(_Key key, String relativePath) {
+    final dir = _dir(key);
+    final path = p.normalize(p.join(dir, relativePath));
+    if (!p.isWithin(dir, path)) {
+      throw FormatException('download path escapes its folder', relativePath);
+    }
+    return path;
+  }
+
+  static EpisodeId? _episode(String id) => id.isEmpty ? null : EpisodeId(id);
+}

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -360,26 +359,13 @@ class MemoryBackend implements MediaBackend {
     DateTime at,
   ) {
     final key = _key(item, episode);
-    final old = _progress[key];
-    final finished = duration > Duration.zero && position >= duration;
-    final progress = Progress(
+    final progress = Progress.played(
       itemId: item,
       episodeId: episode,
       position: position,
       duration: duration,
-      fraction: duration == Duration.zero
-          ? 0
-          : min(1, position.inMicroseconds / duration.inMicroseconds),
-      isFinished: finished || (old?.isFinished ?? false),
-      finishedAt: old?.finishedAt ?? (finished ? at : null),
-      lastUpdate: at,
-      // As on ABS: moving the position brings a hidden item back.
-      hideFromContinueListening:
-          old != null &&
-          old.hideFromContinueListening &&
-          old.position == position,
-      ebookLocation: old?.ebookLocation,
-      ebookProgress: old?.ebookProgress,
+      at: at,
+      previous: _progress[key],
     );
     _progress[key] = progress;
     _emit(ProgressChanged(progress));

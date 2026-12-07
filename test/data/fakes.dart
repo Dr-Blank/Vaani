@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:backend_memory/backend_memory.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:vaani/app/backend_registry.dart';
+import 'package:vaani/data/downloads/file_fetcher.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -61,12 +65,62 @@ class _TrackedAuth implements AuthApi {
   }
 }
 
+/// Writes the URL into the file instead of downloading, and records what it
+/// was asked for.
+class FakeFetcher implements FileFetcher {
+  final fetched = <({Uri uri, Map<String, String> headers, String path})>[];
+  final cancelled = <String>[];
+
+  /// Fetches to fail before they succeed again.
+  int failures = 0;
+
+  /// File names that always fail.
+  final failing = <String>{};
+
+  /// Thrown by the next fetch, then cleared.
+  Object? throwOnce;
+
+  /// While set, fetches wait for it.
+  Completer<void>? gate;
+
+  @override
+  Future<void> fetch({
+    required Uri uri,
+    required Map<String, String> headers,
+    required String path,
+    required String group,
+    void Function(double progress)? onProgress,
+  }) async {
+    await gate?.future;
+    if (throwOnce case final error?) {
+      throwOnce = null;
+      throw error;
+    }
+    if (failures > 0 || failing.contains(path.split('/').last)) {
+      if (failures > 0) failures--;
+      throw const FetchException('broken pipe');
+    }
+    fetched.add((uri: uri, headers: headers, path: path));
+    final file = File(path);
+    await file.parent.create(recursive: true);
+    await file.writeAsString('$uri');
+  }
+
+  @override
+  Future<void> cancel(String group) async => cancelled.add(group);
+}
+
 /// Stands in for a real backend kind: signs anyone in as [userId] and
 /// records what it opened.
 class FakeDescriptor implements BackendDescriptor {
-  FakeDescriptor({this.userId = 'u1'});
+  FakeDescriptor({this.userId = 'u1', MemorySeed Function(String userId)? seed})
+    : _seed = seed ?? seedFor;
 
+  final MemorySeed Function(String userId) _seed;
   String userId;
+
+  /// While set, [open] fails with it, as when the server can't be reached.
+  BackendException? failOpen;
   final _users = <Uri, String>{};
   final opened = <({Uri url, Credentials credentials})>[];
   final backends = <TrackedBackend>[];
@@ -105,13 +159,14 @@ class FakeDescriptor implements BackendDescriptor {
     Credentials credentials, {
     CredentialsChanged? onCredentialsChanged,
   }) async {
+    if (failOpen case final error?) throw error;
     opened.add((url: url, credentials: credentials));
     lastOnCredentialsChanged = onCredentialsChanged;
     return _backend(_users[url] ?? userId);
   }
 
   TrackedBackend _backend(String user) {
-    final backend = TrackedBackend(seedFor(user));
+    final backend = TrackedBackend(_seed(user));
     backends.add(backend);
     return backend;
   }
