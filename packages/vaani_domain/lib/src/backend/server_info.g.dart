@@ -16,6 +16,7 @@ _ServerInfo _$ServerInfoFromJson(Map<String, dynamic> json) => _ServerInfo(
           ?.map((e) => $enumDecode(_$AuthMethodEnumMap, e))
           .toSet() ??
       const {},
+  oidcButtonText: json['oidcButtonText'] as String?,
   capabilities:
       (json['capabilities'] as List<dynamic>?)
           ?.map((e) => $enumDecode(_$CapabilityEnumMap, e))
@@ -32,6 +33,7 @@ Map<String, dynamic> _$ServerInfoToJson(_ServerInfo instance) =>
       'authMethods': instance.authMethods
           .map((e) => _$AuthMethodEnumMap[e]!)
           .toList(),
+      'oidcButtonText': instance.oidcButtonText,
       'capabilities': instance.capabilities
           .map((e) => _$CapabilityEnumMap[e]!)
           .toList(),

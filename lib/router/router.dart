@@ -7,7 +7,7 @@ import 'package:vaani/features/item_viewer/view/library_item_page.dart';
 import 'package:vaani/features/library_browser/view/library_browser_page.dart';
 import 'package:vaani/features/logging/view/logs_page.dart';
 import 'package:vaani/features/onboarding/view/callback_page.dart';
-import 'package:vaani/features/onboarding/view/onboarding_single_page.dart';
+import 'package:vaani/features/onboarding/view/onboarding_page.dart';
 import 'package:vaani/features/you/view/server_manager.dart';
 import 'package:vaani/features/you/view/you_page.dart';
 import 'package:vaani/main.dart';
@@ -43,7 +43,8 @@ class MyAppRouter {
       GoRoute(
         path: Routes.onboarding.localPath,
         name: Routes.onboarding.name,
-        builder: (context, state) => const OnboardingSinglePage(),
+        builder: (context, state) =>
+            OnboardingPage(server: state.uri.queryParameters['server']),
         routes: [
           // open id callback
           GoRoute(
@@ -246,20 +247,11 @@ class MyAppRouter {
   );
 
   Page handleCallback(BuildContext context, GoRouterState state) {
-    // extract the code and state from the uri
-    final code = state.uri.queryParameters['code'];
-    final stateParam = state.uri.queryParameters['state'];
-    appLogger.fine('deep linking callback: code: $code, state: $stateParam');
-
-    var callbackPage = CallbackPage(
-      code: code,
-      state: stateParam,
-      key: ValueKey(stateParam),
-    );
+    appLogger.fine('Browser sign-in came back');
     return buildPageWithDefaultTransition(
       context: context,
       state: state,
-      child: callbackPage,
+      child: CallbackPage(key: ValueKey(state.uri), redirect: state.uri),
     );
   }
 }

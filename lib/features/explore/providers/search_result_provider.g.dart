@@ -70,7 +70,7 @@ final class SearchResultProvider
   }
 }
 
-String _$searchResultHash() => r'33785de298ad0d53c9d21e8fec88ba2f22f1363f';
+String _$searchResultHash() => r'9dffa91b2e22acd1322218fbc2433ec0a38eac94';
 
 /// The provider for the search result.
 

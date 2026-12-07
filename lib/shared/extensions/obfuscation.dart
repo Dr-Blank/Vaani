@@ -1,9 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shelfsdk/audiobookshelf_api.dart' as shelfsdk;
-import 'package:vaani/settings/models/api_settings.dart';
-import 'package:vaani/settings/models/audiobookshelf_server.dart';
-import 'package:vaani/settings/models/authenticated_user.dart';
 
 // bool kReleaseMode = true;
 
@@ -47,62 +44,6 @@ extension ObfuscateURI on Uri {
 }
 
 bool _isTokenKey(String key) => key.toLowerCase().contains('token');
-
-extension ObfuscateList<T> on List<T> {
-  List<T> obfuscate() {
-    return map((e) {
-      if (e is AuthenticatedUser) {
-        return e.obfuscate() as T;
-      } else if (e is AudiobookShelfServer) {
-        return e.obfuscate() as T;
-      } else if (e is Uri) {
-        return e.obfuscate() as T;
-      } else {
-        return e;
-      }
-    }).toList();
-  }
-}
-
-extension ObfuscateSet<T> on Set<T> {
-  Set<T> obfuscate() {
-    return toList().obfuscate().toSet();
-  }
-}
-
-extension ObfuscateAuthenticatedUser on AuthenticatedUser {
-  AuthenticatedUser obfuscate() {
-    if (!kReleaseMode) {
-      return this;
-    }
-    return copyWith(
-      username: username == null ? null : 'usernameObfuscated',
-      authToken: 'authTokenObfuscated',
-      server: server.obfuscate(),
-    );
-  }
-}
-
-extension ObfuscateServer on AudiobookShelfServer {
-  AudiobookShelfServer obfuscate() {
-    if (!kReleaseMode) {
-      return this;
-    }
-    return copyWith(serverUrl: serverUrl.obfuscate());
-  }
-}
-
-extension ObfuscateApiSettings on ApiSettings {
-  ApiSettings obfuscate() {
-    if (!kReleaseMode) {
-      return this;
-    }
-    return copyWith(
-      activeServer: activeServer?.obfuscate(),
-      activeUser: activeUser?.obfuscate(),
-    );
-  }
-}
 
 extension ObfuscateRequest on http.BaseRequest {
   http.BaseRequest obfuscate() {

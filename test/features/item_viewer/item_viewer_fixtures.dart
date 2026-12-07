@@ -11,9 +11,10 @@ import 'package:vaani/api/library_item_provider.dart' as provider;
 import 'package:vaani/features/downloads/providers/download_manager.dart';
 import 'package:vaani/features/player/core/audiobook_player.dart' as core;
 import 'package:vaani/features/player/providers/audiobook_player.dart';
-import 'package:vaani/settings/api_settings_provider.dart';
+import 'package:vaani/app/providers.dart';
+import 'package:vaani/data/models/account.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
-import 'package:vaani/settings/models/api_settings.dart' as api_model;
+import 'package:vaani_domain/vaani_domain.dart' show AccountId, BackendKind;
 import 'package:vaani/settings/models/app_settings.dart' as model;
 
 const itemId = 'li_1';
@@ -192,11 +193,6 @@ class _FakeSettings extends AppSettings {
   );
 }
 
-class _FakeApiSettings extends ApiSettings {
-  @override
-  api_model.ApiSettings build() => const api_model.ApiSettings();
-}
-
 class _FakePlayer extends AudiobookPlayer {
   @override
   core.AudiobookPlayer build() =>
@@ -233,7 +229,17 @@ class ItemViewerHarness {
       ),
       coverImageProvider.overrideWith2((_) => _NeverLoadingCover()),
       appSettingsProvider.overrideWith(_FakeSettings.new),
-      apiSettingsProvider.overrideWith(_FakeApiSettings.new),
+      activeAccountProvider.overrideWith(
+        (ref) => Stream.value(
+          Account(
+            id: const AccountId('acc'),
+            kind: BackendKind.audiobookshelf,
+            serverUrl: Uri.parse('http://localhost'),
+            userId: 'u1',
+            username: 'user',
+          ),
+        ),
+      ),
       audiobookPlayerProvider.overrideWith(_FakePlayer.new),
       meProvider.overrideWith((ref) => user),
       isItemDownloadingProvider.overrideWith2((_) => _NotDownloading()),

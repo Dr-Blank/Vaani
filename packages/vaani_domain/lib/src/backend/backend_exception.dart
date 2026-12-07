@@ -50,6 +50,15 @@ final class ServerException extends BackendException {
   final String? body;
 }
 
+/// The server won't send a browser sign-in back to [redirectUri]; an admin
+/// has to allow that URI in the server's sign-in settings.
+final class RedirectUriNotAllowedException extends BackendException {
+  RedirectUriNotAllowedException(this.redirectUri)
+    : super('redirect URI not allowed: $redirectUri');
+
+  final Uri redirectUri;
+}
+
 /// The server is older than the oldest version Vaani supports.
 final class TooOldException extends BackendException {
   const TooOldException({required this.version, required this.minimum})

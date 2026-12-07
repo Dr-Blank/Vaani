@@ -349,9 +349,12 @@ class DownloadRepository {
   String _group(_Key key) =>
       '${_account.value}/${key.item.value}/${key.episode?.value ?? ''}';
 
+  /// Where the files of [account] live under [root].
+  static Directory accountDirectory(Directory root, AccountId account) =>
+      Directory(p.join(root.path, _segment(account.value)));
+
   String _dir(_Key key) => p.joinAll([
-    _root.path,
-    _segment(_account.value),
+    accountDirectory(_root, _account).path,
     _segment(key.item.value),
     if (key.episode case final episode?) _segment(episode.value),
   ]);

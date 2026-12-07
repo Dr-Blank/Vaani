@@ -1,8 +1,8 @@
 import 'package:backend_abs/backend_abs.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
-/// A backend just signed into, with what to store to open it again.
-typedef SignedIn = ({MediaBackend backend, Credentials credentials});
+/// Names the app to the server's identity provider in a browser sign-in.
+const _clientId = 'Vaani';
 
 /// How the app finds, signs into and opens one kind of backend.
 abstract interface class BackendDescriptor {
@@ -19,6 +19,10 @@ abstract interface class BackendDescriptor {
     required String username,
     required String password,
   });
+
+  /// Starts a browser sign-in ([AuthMethod.oidc]) that comes back to
+  /// [redirectUri].
+  Future<BrowserSignIn> startBrowserSignIn(Uri url, {required Uri redirectUri});
 
   /// Opens with stored [credentials], or an API key the user entered.
   /// Renewed credentials are reported through [onCredentialsChanged].
@@ -78,6 +82,13 @@ class AbsDescriptor implements BackendDescriptor {
     );
     return (backend: backend, credentials: backend.credentials);
   }
+
+  @override
+  Future<BrowserSignIn> startBrowserSignIn(
+    Uri url, {
+    required Uri redirectUri,
+  }) =>
+      startAbsBrowserSignIn(url, redirectUri: redirectUri, clientId: _clientId);
 
   @override
   Future<MediaBackend> open(

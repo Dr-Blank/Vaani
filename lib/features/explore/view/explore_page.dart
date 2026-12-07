@@ -8,11 +8,11 @@ import 'package:shelfsdk/audiobookshelf_api.dart';
 import 'package:vaani/api/api_provider.dart';
 import 'package:vaani/api/image_provider.dart';
 import 'package:vaani/api/library_item_provider.dart';
+import 'package:vaani/app/providers.dart';
 import 'package:vaani/constants/hero_tag_conventions.dart';
 import 'package:vaani/features/explore/providers/search_controller.dart';
 import 'package:vaani/features/explore/view/search_result_page.dart';
 import 'package:vaani/router/router.dart';
-import 'package:vaani/settings/api_settings_provider.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/shared/extensions/model_conversions.dart';
 import 'package:vaani/shared/widgets/shelves/book_shelf.dart';
@@ -44,7 +44,7 @@ class MySearchBar extends HookConsumerWidget {
     final searchController = ref.watch(globalSearchControllerProvider);
     final searchBarFocusNode = useFocusNode();
     final api = ref.watch(authenticatedApiProvider);
-    final settings = ref.watch(apiSettingsProvider);
+    final library = ref.watch(activeLibraryProvider);
 
     // The query currently being searched for. If null, there is no pending
     // request.
@@ -60,7 +60,7 @@ class MySearchBar extends HookConsumerWidget {
 
       // In a real application, there should be some error handling here.
       final options = await api.libraries.search(
-        libraryId: settings.activeLibraryId!,
+        libraryId: library!.value,
         query: query,
         limit: 3,
       );

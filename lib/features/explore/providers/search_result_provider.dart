@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart';
 import 'package:vaani/api/api_provider.dart';
-import 'package:vaani/settings/api_settings_provider.dart';
+import 'package:vaani/app/providers.dart';
 
 part 'search_result_provider.g.dart';
 
@@ -13,10 +13,10 @@ FutureOr<LibrarySearchResponse?> searchResult(
   int limit = 25,
 }) async {
   final api = ref.watch(authenticatedApiProvider);
-  final apiSettings = ref.watch(apiSettingsProvider);
+  final library = ref.watch(activeLibraryProvider);
 
   return await api.libraries.search(
-    libraryId: apiSettings.activeLibraryId!,
+    libraryId: library!.value,
     query: query,
     limit: limit,
   );

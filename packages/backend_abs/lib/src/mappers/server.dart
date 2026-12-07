@@ -19,6 +19,10 @@ ServerInfo mapServerInfo(AbsUrls urls, abs.ServerStatusResponse status) {
         },
       if (capabilities.contains(Capability.apiKeyLogin)) AuthMethod.apiKey,
     },
+    oidcButtonText: switch (status.authFormData?.authOpenIDButtonText) {
+      final text? when text.trim().isNotEmpty => text.trim(),
+      _ => null,
+    },
     capabilities: capabilities,
   );
 }

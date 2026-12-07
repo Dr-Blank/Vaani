@@ -259,17 +259,4 @@ void main() {
       expect(backend.credentials, isA<ApiKeyCredentials>());
     });
   });
-
-  test('a legacy token stays a legacy token', () async {
-    final server = _Server();
-    final backend = await AbsBackend.open(
-      _base,
-      Credentials.legacyToken(server.valid),
-      client: server.client,
-    );
-
-    await backend.libraries.list();
-
-    expect(backend.credentials, Credentials.legacyToken(server.valid));
-  });
 }

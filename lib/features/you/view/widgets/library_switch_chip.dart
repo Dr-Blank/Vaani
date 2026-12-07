@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart' show Library;
 import 'package:vaani/api/library_provider.dart';
-import 'package:vaani/settings/api_settings_provider.dart'
-    show apiSettingsProvider;
+import 'package:vaani/app/providers.dart' show activeLibraryProvider;
+import 'package:vaani_domain/vaani_domain.dart' show LibraryId;
 import 'package:vaani/shared/icons/abs_icons.dart';
 
 import 'dart:io' show Platform;
@@ -18,9 +18,7 @@ class LibrarySwitchChip extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final activeLibraryId = ref.watch(
-      apiSettingsProvider.select((s) => s.activeLibraryId),
-    );
+    final activeLibraryId = ref.watch(activeLibraryProvider)?.value;
     // The saved library may belong to another server after switching accounts.
     final activeLibrary =
         libraries.firstWhereOrNull((lib) => lib.id == activeLibraryId) ??
@@ -130,9 +128,7 @@ class _LibrarySelectionContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final librariesAsyncValue = ref.watch(librariesProvider);
-    final currentLibraryId = ref.watch(
-      apiSettingsProvider.select((settings) => settings.activeLibraryId),
-    );
+    final currentLibraryId = ref.watch(activeLibraryProvider)?.value;
     final errorColor = Theme.of(context).colorScheme.error;
     return librariesAsyncValue.when(
       // --- Loading State ---
@@ -197,14 +193,9 @@ class _LibrarySelectionContent extends ConsumerWidget {
                   appLogger.info(
                     'Selected library: ${library.name} (ID: ${library.id})',
                   );
-                  // Get current settings state
-                  final currentSettings = ref.read(apiSettingsProvider);
-                  // Update the active library ID
                   ref
-                      .read(apiSettingsProvider.notifier)
-                      .updateState(
-                        currentSettings.copyWith(activeLibraryId: library.id),
-                      );
+                      .read(activeLibraryProvider.notifier)
+                      .choose(LibraryId(library.id));
                   // Close the dialog/bottom sheet
                   Navigator.pop(context);
                 },

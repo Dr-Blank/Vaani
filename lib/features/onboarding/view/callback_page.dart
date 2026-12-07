@@ -1,104 +1,49 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:vaani/features/onboarding/providers/oauth_provider.dart';
-import 'package:vaani/features/onboarding/view/user_login_with_password.dart';
-import 'package:vaani/models/error_response.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vaani/features/onboarding/providers/sign_in.dart';
+import 'package:vaani/features/onboarding/view/sign_in_error.dart';
 import 'package:vaani/router/router.dart';
 
+/// Where the browser comes back to after a browser sign-in; finishes it and
+/// goes home.
 class CallbackPage extends HookConsumerWidget {
-  CallbackPage({super.key, this.state, this.code});
+  const CallbackPage({super.key, required this.redirect});
 
-  final String? state;
-  final String? code;
-
-  final serverErrorResponse = ErrorResponseHandler();
+  final Uri redirect;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (state == null || code == null) {
-      return _SomethingWentWrong(
-        message:
-            'OAuth callback missing state or code\nGot: State: $state, Code: $code',
+    final signIn = ref.watch(signInProvider);
+    useEffect(() {
+      Future.microtask(
+        () => ref.read(signInProvider.notifier).completeInBrowser(redirect),
       );
-    }
+      return null;
+    }, [redirect]);
+    ref.listen(signInProvider, (_, next) {
+      if (next case AsyncData(value: _?)) context.goNamed(Routes.home.name);
+    });
 
-    final flows = ref.read(oauthFlowsProvider);
-
-    // check if the state is in the flows
-    if (!flows.containsKey(state)) {
-      return const _SomethingWentWrong(message: 'State not found');
-    }
-
-    // get the token
-    final loginAuthToken = ref.watch(
-      loginInExchangeForCodeProvider(
-        oauthState: state!,
-        code: code!,
-        responseHandler: serverErrorResponse,
-      ),
-    );
     return Scaffold(
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Contacting server...\nPlease wait\n\nGot:'
-              '\nState: $state\nCode: $code',
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: switch (signIn) {
+            AsyncError(:final error) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(signInErrorText(error), textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => context.goNamed(Routes.onboarding.name),
+                  child: const Text('Back to sign-in'),
+                ),
+              ],
             ),
-            loginAuthToken.when(
-              data: (authenticationToken) {
-                if (authenticationToken == null) {
-                  handleServerError(context, serverErrorResponse);
-                  return const BackToLoginButton();
-                }
-                return Text('Token: $authenticationToken');
-              },
-              loading: () => const CircularProgressIndicator(),
-              error: (error, _) {
-                handleServerError(context, serverErrorResponse, e: error);
-                return Column(
-                  children: [
-                    Text('Error with OAuth flow: $error'),
-                    const BackToLoginButton(),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class BackToLoginButton extends StatelessWidget {
-  const BackToLoginButton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton(
-      onPressed: () {
-        GoRouter.of(context).goNamed(Routes.onboarding.name);
-      },
-      child: const Text('Return to login'),
-    );
-  }
-}
-
-class _SomethingWentWrong extends StatelessWidget {
-  const _SomethingWentWrong({this.message = 'Error with OAuth flow'});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [Text(message), const BackToLoginButton()],
+            _ => const CircularProgressIndicator(),
+          },
         ),
       ),
     );

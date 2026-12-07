@@ -111,7 +111,7 @@ final class CurrentLibraryProvider
   }
 }
 
-String _$currentLibraryHash() => r'658498a531e04a01e2b3915a3319101285601118';
+String _$currentLibraryHash() => r'68152fb23ef047b3c2142b28469f08b8d6ee53aa';
 
 @ProviderFor(Libraries)
 final librariesProvider = LibrariesProvider._();

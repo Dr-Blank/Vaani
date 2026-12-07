@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/api/api_provider.dart';
+import 'package:vaani/app/providers.dart';
 import 'package:vaani/main.dart';
-import 'package:vaani/router/router.dart';
-import 'package:vaani/settings/api_settings_provider.dart';
 import 'package:vaani/settings/app_settings_provider.dart'
     show appSettingsProvider;
 
@@ -17,7 +15,6 @@ class HomePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final views = ref.watch(personalizedViewProvider);
-    final apiSettings = ref.watch(apiSettingsProvider);
     final scrollController = useScrollController();
     final appSettings = ref.watch(appSettingsProvider);
     final homePageSettings = appSettings.homePageSettings;
@@ -51,12 +48,10 @@ class HomePage extends HookConsumerWidget {
                     const Text('No shelves to display'),
                     // try again button
                     ElevatedButton(
-                      onPressed: () {
-                        ref
-                            .read(apiSettingsProvider.notifier)
-                            .updateState(
-                              apiSettings.copyWith(activeLibraryId: null),
-                            );
+                      onPressed: () async {
+                        await ref
+                            .read(activeLibraryProvider.notifier)
+                            .choose(null);
                         ref.invalidate(personalizedViewProvider);
                       },
                       child: const Text('Try again'),
@@ -105,23 +100,6 @@ class HomePage extends HookConsumerWidget {
           },
           loading: () => const HomePageSkeleton(),
           error: (error, stack) {
-            if (apiSettings.activeUser == null ||
-                apiSettings.activeServer == null) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('Error: $error'),
-                    ElevatedButton(
-                      onPressed: () {
-                        GoRouter.of(context).goNamed(Routes.onboarding.name);
-                      },
-                      child: const Text('Go to login'),
-                    ),
-                  ],
-                ),
-              );
-            }
             return Text('Error: $error');
           },
         ),
