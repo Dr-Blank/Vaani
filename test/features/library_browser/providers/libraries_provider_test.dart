@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/app/backend_registry.dart';
 import 'package:vaani/app/providers.dart';
+import 'package:vaani/data/local/database.dart';
+import 'package:vaani/data/local/snapshot_store.dart';
 import 'package:vaani/features/library_browser/providers/libraries_provider.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -93,6 +95,30 @@ void main() {
       async.elapse(const Duration(seconds: 1));
 
       expect(container.read(currentLibraryProvider).value?.name, 'Podcasts');
+    });
+  });
+
+  test('the current library follows a renamed library', () {
+    signedIn((async, container, _) {
+      container.listen(currentLibraryProvider, (_, _) {});
+      unawaited(container.read(activeLibraryProvider.notifier).choose(pods));
+      async.elapse(const Duration(seconds: 1));
+      expect(container.read(currentLibraryProvider).value?.name, 'Podcasts');
+
+      final account = container.read(activeAccountProvider).value!.id;
+      unawaited(
+        SnapshotStore(container.read(vaaniDatabaseProvider), account).put(
+          SnapshotKind.libraries,
+          '',
+          const [
+            Library(id: books, name: 'Books', mediaKind: MediaKind.book),
+            Library(id: pods, name: 'Shows', mediaKind: MediaKind.podcast),
+          ],
+        ),
+      );
+      async.elapse(const Duration(seconds: 1));
+
+      expect(container.read(currentLibraryProvider).value?.name, 'Shows');
     });
   });
 
