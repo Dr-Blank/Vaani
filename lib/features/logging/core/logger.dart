@@ -14,7 +14,7 @@ Future<String> getLoggingFilePath() async {
 
 /// Filters every log line before it is written. Debug builds keep server
 /// addresses and usernames, which help when debugging.
-final logRedactor = LogRedactor(hideIdentity: kReleaseMode);
+final logRedactor = LogRedactor(hideIdentity: !kDebugMode);
 
 Future<void> initLogging() async {
   final formatter = RedactingFormatter(

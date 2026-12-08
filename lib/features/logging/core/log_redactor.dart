@@ -113,7 +113,7 @@ class LogRedactor {
     ),
     (
       RegExp(
-        r'([?&](?:\w*token|api_?key|code)=)[^&\s#"]+',
+        r'([?&](?:\w*token|api_?key|code|password|secret)=)[^&\s#"]+',
         caseSensitive: false,
       ),
       (m) => '${m[1]}$token',
@@ -128,10 +128,11 @@ class LogRedactor {
 
   static final _email = RegExp(r'[\w.+-]+@(?:[\w-]+\.)+[a-zA-Z]{2,}\b');
 
-  /// A URL's scheme and host. User info was already hidden.
+  /// A URL's scheme and host, an IPv6 host whole with its brackets. User
+  /// info was already hidden.
   static final _urlHost = RegExp(
-    r'\b([a-zA-Z][\w+.-]*)://(<token>@)?([^/\s:?#<>"\x27]+)',
+    r'\b([a-zA-Z][\w+.-]*)://(<token>@)?(\[[^\]\s]*\]|[^/\s:?#<>"\x27]+)',
   );
 
-  static const _localHosts = {'localhost', '127.0.0.1'};
+  static const _localHosts = {'localhost', '127.0.0.1', '[::1]'};
 }

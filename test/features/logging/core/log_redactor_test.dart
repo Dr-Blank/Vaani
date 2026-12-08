@@ -33,13 +33,16 @@ void main() {
       final text = redactor.redact(
         'reply {"accessToken": "a1", "refresh_token":"r1", "password": "pw"} '
         'url /cover?token=t1&w=200 '
+        'form /login?password=p2&secret=s2 '
         'header Authorization: Bearer b1 '
         'jwt $jwt '
         'link https://bob:hunter2@abs.example.org/x '
         'callback vaani://login/callback?code=c1&state=s1',
       );
 
-      for (final secret in ['a1', 'r1', 'pw', 't1', 'b1', jwt, 'hunter2']) {
+      for (final secret in [
+        'a1', 'r1', 'pw', 't1', 'p2', 's2', 'b1', jwt, 'hunter2', //
+      ]) {
         expect(text, isNot(contains(secret)), reason: secret);
       }
       expect(text, isNot(contains('code=c1')));
@@ -112,11 +115,13 @@ void main() {
         redactor.redact(
           'probe typed.example.net failed; '
           'idp https://auth.example.com/authorize?x=1; '
-          'local http://localhost:8080/ and vaani://login/callback',
+          'v6 http://[2001:db8::7]:13378/api; '
+          'local http://localhost:8080/, http://[::1]:80/ and vaani://login/callback',
         ),
         'probe <host-3> failed; '
         'idp https://<host>/authorize?x=1; '
-        'local http://localhost:8080/ and vaani://login/callback',
+        'v6 http://<host>:13378/api; '
+        'local http://localhost:8080/, http://[::1]:80/ and vaani://login/callback',
       );
     });
 
@@ -156,5 +161,7 @@ void main() {
       expect(line, isNot(contains(leak)), reason: leak);
     }
     expect(line, contains('request failed for <user-1>'));
+    expect(line, contains('https://<host-1>/api/me: <token> <token>'));
+    expect(line, contains('#0 open (https://<host-1>/x)'));
   });
 }
