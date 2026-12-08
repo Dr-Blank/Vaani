@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/providers.dart'
     show activeLibraryProvider, homeRepositoryProvider, noRetry;
@@ -10,32 +11,35 @@ import 'package:vaani_domain/vaani_domain.dart' show Shelf;
 part 'home_shelves_provider.g.dart';
 
 /// Home shelves of the active library: cached ones first, then the
-/// server's. With no library chosen yet, the first one is chosen, which
-/// rebuilds this; with none to choose, it fails with [NoLibrariesException]. Not retried by itself: the backend already retries, and
-/// home offers Try again.
+/// server's. When no library is chosen, or the chosen one is not in the
+/// library list (any more), the first listed library is chosen, which
+/// rebuilds this; with none listed it fails with [NoLibrariesException].
+///
+/// Not retried by itself: the backend already retries, and home offers
+/// Try again.
 @Riverpod(retry: noRetry)
 class HomeShelves extends _$HomeShelves {
   @override
   Stream<List<Shelf>> build() async* {
-    final library = ref.watch(activeLibraryProvider);
-    if (library == null) {
-      final libraries = await ref.watch(librariesProvider.future);
-      final first =
-          libraries.firstOrNull ?? (throw const NoLibrariesException());
-      await ref.read(activeLibraryProvider.notifier).choose(first.id);
+    final chosen = ref.watch(activeLibraryProvider);
+    final libraries = await ref.watch(librariesProvider.future);
+    final library =
+        libraries.firstWhereOrNull((l) => l.id == chosen) ??
+        libraries.firstOrNull ??
+        (throw const NoLibrariesException());
+    if (library.id != chosen) {
+      await ref.read(activeLibraryProvider.notifier).choose(library.id);
       return;
     }
     final repository = await ref.watch(homeRepositoryProvider.future);
-    yield* repository.watch(library);
+    yield* repository.watch(library.id);
   }
 
-  /// Asks the server again, reopening a backend that gave up on it.
+  /// Asks the server again, library list included, reopening a backend that
+  /// gave up on it.
   void refresh() {
     reopenIfGaveUp(ref);
-    // With no library yet, the list may have been empty: ask for it again.
-    if (ref.read(activeLibraryProvider) == null) {
-      ref.invalidate(librariesProvider);
-    }
+    ref.invalidate(librariesProvider);
     ref.invalidateSelf();
   }
 }

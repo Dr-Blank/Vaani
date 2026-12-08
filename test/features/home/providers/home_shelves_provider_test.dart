@@ -84,7 +84,48 @@ void main() {
       container.listen(homeShelvesProvider, (_, _) {});
       async.elapse(const Duration(seconds: 1));
 
-      expect(titles(container), containsAll(['Alpha', 'Beta']));
+      expect(titles(container), unorderedEquals(['Alpha', 'Beta']));
+    });
+  });
+
+  test('shows only the chosen library', () {
+    signedIn((async, container, _) {
+      unawaited(container.read(activeLibraryProvider.notifier).choose(pods));
+      async.elapse(const Duration(seconds: 1));
+      container.listen(homeShelvesProvider, (_, _) {});
+      async.elapse(const Duration(seconds: 1));
+
+      expect(titles(container), ['Quiet Cast']);
+    });
+  });
+
+  test('a chosen library the server no longer has gives way to one it has', () {
+    signedIn((async, container, _) {
+      unawaited(
+        container
+            .read(activeLibraryProvider.notifier)
+            .choose(const LibraryId('gone')),
+      );
+      async.elapse(const Duration(seconds: 1));
+      expect(container.read(activeLibraryProvider), const LibraryId('gone'));
+      container.listen(homeShelvesProvider, (_, _) {});
+      async.elapse(const Duration(seconds: 1));
+
+      expect(container.read(activeLibraryProvider), books);
+      expect(titles(container), unorderedEquals(['Alpha', 'Beta']));
+    });
+  });
+
+  test('offline with nothing loaded and no library chosen shows the error, '
+      'not a spinner', () {
+    signedIn((async, container, descriptor) {
+      goOffline(async, container, descriptor);
+      container.listen(homeShelvesProvider, (_, _) {});
+      async.elapse(const Duration(seconds: 1));
+
+      final state = container.read(homeShelvesProvider);
+      expect(state.error, isA<NetworkException>());
+      expect(state.isLoading, false);
     });
   });
 
@@ -101,7 +142,7 @@ void main() {
 
       expect(container.read(activeLibraryProvider), books);
       expect(states.where((s) => s.value?.isEmpty ?? false), isEmpty);
-      expect(titles(container), containsAll(['Alpha', 'Beta']));
+      expect(titles(container), unorderedEquals(['Alpha', 'Beta']));
     });
   });
 
@@ -135,7 +176,7 @@ void main() {
         container.read(homeShelvesProvider.notifier).refresh();
         async.elapse(const Duration(seconds: 1));
 
-        expect(titles(container), containsAll(['Alpha', 'Beta']));
+        expect(titles(container), unorderedEquals(['Alpha', 'Beta']));
       },
       seed: (userId) =>
           librarySeed(userId: userId).copyWith(libraries: libraries),
@@ -155,7 +196,7 @@ void main() {
       container.listen(homeShelvesProvider, (_, _) {});
       async.elapse(const Duration(seconds: 1));
 
-      expect(titles(container), containsAll(['Alpha', 'Beta']));
+      expect(titles(container), unorderedEquals(['Alpha', 'Beta']));
     });
   });
 
@@ -176,7 +217,7 @@ void main() {
       container.read(homeShelvesProvider.notifier).refresh();
       async.elapse(const Duration(seconds: 1));
 
-      expect(titles(container), containsAll(['Alpha', 'Beta']));
+      expect(titles(container), unorderedEquals(['Alpha', 'Beta']));
     });
   });
 }

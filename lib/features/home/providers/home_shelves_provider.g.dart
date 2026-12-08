@@ -9,23 +9,32 @@ part of 'home_shelves_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Home shelves of the active library: cached ones first, then the
-/// server's. With no library chosen yet, the first one is chosen, which
-/// rebuilds this. Not retried by itself: the backend already retries, and
-/// home offers Try again.
+/// server's. When no library is chosen, or the chosen one is not in the
+/// library list (any more), the first listed library is chosen, which
+/// rebuilds this; with none listed it fails with [NoLibrariesException].
+///
+/// Not retried by itself: the backend already retries, and home offers
+/// Try again.
 
 @ProviderFor(HomeShelves)
 final homeShelvesProvider = HomeShelvesProvider._();
 
 /// Home shelves of the active library: cached ones first, then the
-/// server's. With no library chosen yet, the first one is chosen, which
-/// rebuilds this. Not retried by itself: the backend already retries, and
-/// home offers Try again.
+/// server's. When no library is chosen, or the chosen one is not in the
+/// library list (any more), the first listed library is chosen, which
+/// rebuilds this; with none listed it fails with [NoLibrariesException].
+///
+/// Not retried by itself: the backend already retries, and home offers
+/// Try again.
 final class HomeShelvesProvider
     extends $StreamNotifierProvider<HomeShelves, List<Shelf>> {
   /// Home shelves of the active library: cached ones first, then the
-  /// server's. With no library chosen yet, the first one is chosen, which
-  /// rebuilds this. Not retried by itself: the backend already retries, and
-  /// home offers Try again.
+  /// server's. When no library is chosen, or the chosen one is not in the
+  /// library list (any more), the first listed library is chosen, which
+  /// rebuilds this; with none listed it fails with [NoLibrariesException].
+  ///
+  /// Not retried by itself: the backend already retries, and home offers
+  /// Try again.
   HomeShelvesProvider._()
     : super(
         from: null,
@@ -45,12 +54,15 @@ final class HomeShelvesProvider
   HomeShelves create() => HomeShelves();
 }
 
-String _$homeShelvesHash() => r'd6abfa13380a46ff8bc5d9d8575a3f6135f52408';
+String _$homeShelvesHash() => r'ef669786b5691aa7870d3bab63d2818ab514794f';
 
 /// Home shelves of the active library: cached ones first, then the
-/// server's. With no library chosen yet, the first one is chosen, which
-/// rebuilds this. Not retried by itself: the backend already retries, and
-/// home offers Try again.
+/// server's. When no library is chosen, or the chosen one is not in the
+/// library list (any more), the first listed library is chosen, which
+/// rebuilds this; with none listed it fails with [NoLibrariesException].
+///
+/// Not retried by itself: the backend already retries, and home offers
+/// Try again.
 
 abstract class _$HomeShelves extends $StreamNotifier<List<Shelf>> {
   Stream<List<Shelf>> build();
