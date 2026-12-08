@@ -465,7 +465,7 @@ class _BookTitle extends StatelessWidget {
             // pauseBetween: 150.ms,
             // numberOfReps: 3,
             style: _titleStyle(context),
-            itemBookMetadata?.title ?? extraMap?.book?.metadata.title ?? '',
+            itemBookMetadata?.title ?? extraMap?.book?.title ?? '',
           ),
         ),
         // subtitle if available

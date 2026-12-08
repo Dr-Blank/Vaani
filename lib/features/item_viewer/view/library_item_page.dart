@@ -110,12 +110,7 @@ class LibraryItemPage extends HookConsumerWidget {
               // a row of actions like play, download, share, etc
               SliverToBoxAdapter(child: LibraryItemActions(id: itemId)),
               // a expandable section for book description
-              SliverToBoxAdapter(
-                child: LibraryItemDescription(
-                  id: itemId,
-                  cachedDescription: cached?.description,
-                ),
-              ),
+              SliverToBoxAdapter(child: LibraryItemDescription(id: itemId)),
             ],
           ),
         ),
@@ -125,26 +120,16 @@ class LibraryItemPage extends HookConsumerWidget {
 }
 
 class LibraryItemDescription extends HookConsumerWidget {
-  const LibraryItemDescription({
-    super.key,
-    required this.id,
-    this.cachedDescription,
-  });
+  const LibraryItemDescription({super.key, required this.id});
 
   final String id;
-
-  /// Shelf copy of the description, shown until the full item arrives.
-  final String? cachedDescription;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(libraryItemProvider(id)).value;
-    final description = item != null
-        ? item.media.metadata.description ?? 'Sorry, no description found'
-        : cachedDescription;
-    if (description == null) {
-      return const _DescriptionPlaceholder();
-    }
+    if (item == null) return const _DescriptionPlaceholder();
+    final description =
+        item.media.metadata.description ?? 'Sorry, no description found';
     return ExpandableDescription(title: 'About the Book', content: description);
   }
 }

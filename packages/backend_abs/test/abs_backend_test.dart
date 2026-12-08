@@ -190,6 +190,31 @@ void main() {
     expect(ids, isNot(contains((libraries.first as Map)['id'])));
   });
 
+  test('a broken shelf or book does not blank the home page', () async {
+    Map<String, Object> shelf(String id, List<Object> entities) => {
+      'id': id,
+      'label': id,
+      'labelStringKey': id,
+      'type': 'book',
+      'entities': entities,
+      'total': entities.length,
+    };
+    final backend = await _backend({
+      '/api/libraries/lib/personalized': (_) => _ok([
+        shelf('continue-listening', [
+          {'id': 'li_broken', 'mediaType': 'not a type'},
+        ]),
+        {'id': 'broken-shelf', 'type': 'book'},
+        shelf('recently-added', []),
+      ]),
+    });
+
+    final shelves = await backend.home.shelves(const LibraryId('lib'));
+
+    expect(shelves.map((s) => s.id), ['continue-listening', 'recently-added']);
+    expect((shelves.first as ItemShelf).entries, isEmpty);
+  });
+
   group('errors', () {
     test('401 is UnauthorizedException', () async {
       final backend = await _backend({

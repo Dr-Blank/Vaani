@@ -20,20 +20,18 @@ final browserSignInRedirect = Uri.parse(
 /// there. Throws [TooOldException] for a server too old to sign in to.
 /// Not retried by itself: a failure over https moves on to http, and the
 /// screen offers to try again.
-@Riverpod(retry: _noRetry)
+@Riverpod(retry: noRetry)
 Future<ServerInfo?> serverProbe(Ref ref, Uri url) async {
   // Not an account yet, so nothing else hides its address in logs.
   ref.read(logRedactorProvider).addServer(url);
   return (await ref.watch(backendRegistryProvider).probe(url))?.$2;
 }
 
-Duration? _noRetry(int retryCount, Object error) => null;
-
 /// The server at a typed [address]. Without a scheme, https is tried first
 /// and plain http only when no server answers over https or the connection
 /// is refused. A failed secure connection or a timeout is not retried over
 /// http: someone on the network could cause them to force plain http.
-@Riverpod(retry: _noRetry)
+@Riverpod(retry: noRetry)
 Future<ServerInfo?> serverAt(Ref ref, String address) async {
   final url = parseServerUrl(address);
   if (url == null) return null;

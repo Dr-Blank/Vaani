@@ -2,10 +2,9 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart';
-import 'package:vaani/shared/extensions/model_conversions.dart';
 import 'package:vaani/shared/widgets/shelves/author_shelf.dart';
 import 'package:vaani/shared/widgets/shelves/book_shelf.dart';
+import 'package:vaani_domain/vaani_domain.dart';
 
 /// A shelf that displays books/authors/series on the home page
 ///
@@ -24,16 +23,13 @@ class HomeShelf extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return switch (shelf.type) {
-      ShelfType.book => BookHomeShelf(
+    return switch (shelf) {
+      final ItemShelf shelf => BookHomeShelf(
         title: title,
-        shelf: shelf.asLibraryItemShelf,
+        shelf: shelf,
         showPlayButton: showPlayButton,
       ),
-      ShelfType.authors => AuthorHomeShelf(
-        title: title,
-        shelf: shelf.asAuthorShelf,
-      ),
+      final AuthorShelf shelf => AuthorHomeShelf(title: title, shelf: shelf),
       _ => Container(),
     };
   }

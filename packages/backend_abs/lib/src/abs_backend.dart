@@ -578,6 +578,10 @@ final class _Home implements HomeApi {
       (onResponse) => _b._api.libraries.getPersonalized(
         libraryId: library.value,
         responseErrorHandler: onResponse,
+        onItemError: (json, error) => _logger.warning(
+          'Skipping shelf entry ${json['id']}: failed to parse',
+          error,
+        ),
       ),
     );
     return [for (final shelf in shelves) mapShelf(_b._urls, shelf, library)];

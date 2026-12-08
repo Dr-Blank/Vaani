@@ -1,19 +1,16 @@
-// a freezed class to store the settings of the app
-
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart';
+import 'package:vaani_domain/vaani_domain.dart' show BookSummary;
 
 part 'library_item_extras.freezed.dart';
 
-/// any extras when navigating to a library item
+/// Extras when navigating to a library item.
 ///
-/// [shelfId] is the id of the shelf that the item was on before navigating to the item
-/// [book] is the book that the item represents
-/// [heroTagSuffix] is the suffix to use for the hero tag to avoid conflicts
+/// [book] is what the shelf knew about the item, shown until it loads.
+/// [heroTagSuffix] keeps hero tags unique when one item is on two shelves.
 @freezed
 sealed class LibraryItemExtras with _$LibraryItemExtras {
   const factory LibraryItemExtras({
-    BookMinified? book,
+    BookSummary? book,
     @Default('') String heroTagSuffix,
   }) = _LibraryItemExtras;
 }

@@ -8,6 +8,14 @@ import 'package:vaani_domain/vaani_domain.dart';
 
 final _logger = Logger('LibraryRepository');
 
+/// The server has no library this account can see.
+class NoLibrariesException implements Exception {
+  const NoLibrariesException();
+
+  @override
+  String toString() => 'NoLibrariesException';
+}
+
 /// Libraries and their contents, cached per account. Each `watch` stream
 /// shows what is cached, then what the server returns.
 class LibraryRepository {

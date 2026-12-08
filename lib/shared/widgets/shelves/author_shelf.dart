@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart';
-import 'package:vaani/shared/extensions/model_conversions.dart';
 import 'package:vaani/shared/widgets/shelves/home_shelf.dart';
+import 'package:vaani_domain/vaani_domain.dart' show Author, AuthorShelf;
 
 /// A shelf that displays Authors on the home page
 class AuthorHomeShelf extends HookConsumerWidget {
@@ -15,8 +14,8 @@ class AuthorHomeShelf extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return SimpleHomeShelf(
       title: title,
-      children: shelf.entities
-          .map((item) => AuthorOnShelf(item: item))
+      children: shelf.entries
+          .map((author) => AuthorOnShelf(author: author))
           .toList(),
     );
   }
@@ -24,13 +23,12 @@ class AuthorHomeShelf extends HookConsumerWidget {
 
 // a widget to display a item on the shelf
 class AuthorOnShelf extends HookConsumerWidget {
-  const AuthorOnShelf({super.key, required this.item});
+  const AuthorOnShelf({super.key, required this.author});
 
-  final Author item;
+  final Author author;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final author = item.asMinified;
     // final coverImage = ref.watch(coverImageProvider(item));
 
     return Container(
