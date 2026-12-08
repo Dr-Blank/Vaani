@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$LibraryItemExtras {
 
- BookMinified? get book; String get heroTagSuffix;
+ BookSummary? get book; String get heroTagSuffix;
 /// Create a copy of LibraryItemExtras
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $LibraryItemExtrasCopyWith<$Res>  {
   factory $LibraryItemExtrasCopyWith(LibraryItemExtras value, $Res Function(LibraryItemExtras) _then) = _$LibraryItemExtrasCopyWithImpl;
 @useResult
 $Res call({
- BookMinified? book, String heroTagSuffix
+ BookSummary? book, String heroTagSuffix
 });
 
 
@@ -71,7 +71,7 @@ class _$LibraryItemExtrasCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? book = freezed,Object? heroTagSuffix = null,}) {
   return _then(LibraryItemExtras(
 book: freezed == book ? _self.book : book // ignore: cast_nullable_to_non_nullable
-as BookMinified?,heroTagSuffix: null == heroTagSuffix ? _self.heroTagSuffix : heroTagSuffix // ignore: cast_nullable_to_non_nullable
+as BookSummary?,heroTagSuffix: null == heroTagSuffix ? _self.heroTagSuffix : heroTagSuffix // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -154,7 +154,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BookMinified? book,  String heroTagSuffix)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BookSummary? book,  String heroTagSuffix)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LibraryItemExtras() when $default != null:
 return $default(_that.book,_that.heroTagSuffix);case _:
@@ -175,7 +175,7 @@ return $default(_that.book,_that.heroTagSuffix);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BookMinified? book,  String heroTagSuffix)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BookSummary? book,  String heroTagSuffix)  $default,) {final _that = this;
 switch (_that) {
 case _LibraryItemExtras():
 return $default(_that.book,_that.heroTagSuffix);}
@@ -192,7 +192,7 @@ return $default(_that.book,_that.heroTagSuffix);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BookMinified? book,  String heroTagSuffix)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BookSummary? book,  String heroTagSuffix)?  $default,) {final _that = this;
 switch (_that) {
 case _LibraryItemExtras() when $default != null:
 return $default(_that.book,_that.heroTagSuffix);case _:
@@ -210,7 +210,7 @@ class _LibraryItemExtras implements LibraryItemExtras {
   const _LibraryItemExtras({this.book, this.heroTagSuffix = ''});
   
 
-@override final  BookMinified? book;
+@override final  BookSummary? book;
 @override@JsonKey() final  String heroTagSuffix;
 
 /// Create a copy of LibraryItemExtras
@@ -245,7 +245,7 @@ abstract mixin class _$LibraryItemExtrasCopyWith<$Res> implements $LibraryItemEx
   factory _$LibraryItemExtrasCopyWith(_LibraryItemExtras value, $Res Function(_LibraryItemExtras) _then) = __$LibraryItemExtrasCopyWithImpl;
 @override @useResult
 $Res call({
- BookMinified? book, String heroTagSuffix
+ BookSummary? book, String heroTagSuffix
 });
 
 
@@ -265,7 +265,7 @@ class __$LibraryItemExtrasCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? book = freezed,Object? heroTagSuffix = null,}) {
   return _then(_LibraryItemExtras(
 book: freezed == book ? _self.book : book // ignore: cast_nullable_to_non_nullable
-as BookMinified?,heroTagSuffix: null == heroTagSuffix ? _self.heroTagSuffix : heroTagSuffix // ignore: cast_nullable_to_non_nullable
+as BookSummary?,heroTagSuffix: null == heroTagSuffix ? _self.heroTagSuffix : heroTagSuffix // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

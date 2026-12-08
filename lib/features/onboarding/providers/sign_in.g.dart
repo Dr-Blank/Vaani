@@ -37,7 +37,7 @@ final class ServerProbeProvider
     required ServerProbeFamily super.from,
     required Uri super.argument,
   }) : super(
-         retry: _noRetry,
+         retry: noRetry,
          name: r'serverProbeProvider',
          isAutoDispose: true,
          dependencies: null,
@@ -77,7 +77,7 @@ final class ServerProbeProvider
   }
 }
 
-String _$serverProbeHash() => r'5a115af8749a09722c9f7b9e7ce18bb383ce649f';
+String _$serverProbeHash() => r'53c2134293666a8f02fc3063f66fa7efd63ea9b2';
 
 /// The server at [url], or null when no backend this build knows answers
 /// there. Throws [TooOldException] for a server too old to sign in to.
@@ -88,7 +88,7 @@ final class ServerProbeFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ServerInfo?>, Uri> {
   ServerProbeFamily._()
     : super(
-        retry: _noRetry,
+        retry: noRetry,
         name: r'serverProbeProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
@@ -136,7 +136,7 @@ final class ServerAtProvider
     required ServerAtFamily super.from,
     required String super.argument,
   }) : super(
-         retry: _noRetry,
+         retry: noRetry,
          name: r'serverAtProvider',
          isAutoDispose: true,
          dependencies: null,
@@ -176,7 +176,7 @@ final class ServerAtProvider
   }
 }
 
-String _$serverAtHash() => r'884aa4e00d6baa4ac320dcd81b69334cf664d4cc';
+String _$serverAtHash() => r'f0b73ca2f0eb0620d33083a0b9d7f640278edab9';
 
 /// The server at a typed [address]. Without a scheme, https is tried first
 /// and plain http only when no server answers over https or the connection
@@ -187,7 +187,7 @@ final class ServerAtFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ServerInfo?>, String> {
   ServerAtFamily._()
     : super(
-        retry: _noRetry,
+        retry: noRetry,
         name: r'serverAtProvider',
         dependencies: null,
         $allTransitiveDependencies: null,

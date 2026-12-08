@@ -42,6 +42,23 @@ void main() {
     refreshed.complete();
   });
 
+  // Drift re-runs a watched query on any write to its table. Passed on, an
+  // unrelated write rebuilt every watcher, and a watcher that refreshes on
+  // rebuild (home shelves) looped until the test ran out of memory.
+  test('writes that leave a snapshot as it was do not emit it again', () async {
+    final names = <String?>[];
+    final sub = watchName().listen(names.add);
+    await putName('a');
+    await pumpEventQueue();
+
+    await store.put(SnapshotKind.library, 'other', {'name': 'b'});
+    await putName('a');
+    await pumpEventQueue();
+    await sub.cancel();
+
+    expect(names, [null, 'a']);
+  });
+
   test('a failed refresh keeps the cached value and is not an error', () async {
     await putName('old');
 

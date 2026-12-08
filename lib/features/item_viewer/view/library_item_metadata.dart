@@ -42,10 +42,9 @@ class LibraryItemMetadata extends HookConsumerWidget {
       };
     } else {
       final cached = this.cached;
-      duration = cached?.duration.smartBinaryFormat;
-      // a missing year in the shelf data may still come with the full item
-      published = cached?.published;
-      size = cached?.size.readableFileSize;
+      duration = cached?.duration?.smartBinaryFormat;
+      published = null;
+      size = null;
       codec = null;
       lengthTitle = null;
     }

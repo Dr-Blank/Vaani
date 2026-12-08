@@ -4,7 +4,6 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart';
 import 'package:shimmer/shimmer.dart' show Shimmer;
 import 'package:vaani/api/api_provider.dart';
 import 'package:vaani/api/image_provider.dart';
@@ -19,6 +18,7 @@ import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/shared/extensions/model_conversions.dart';
 import 'package:vaani/shared/widgets/shelves/home_shelf.dart';
 import 'package:vaani/theme/providers/theme_from_cover_provider.dart';
+import 'package:vaani_domain/vaani_domain.dart' show BookSummary, ItemShelf;
 
 /// A shelf that displays books on the home page
 class BookHomeShelf extends HookConsumerWidget {
@@ -30,26 +30,23 @@ class BookHomeShelf extends HookConsumerWidget {
   });
 
   final String title;
-  final LibraryItemShelf shelf;
+  final ItemShelf shelf;
   final bool showPlayButton;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SimpleHomeShelf(
       title: title,
-      children: shelf.entities
-          .map(
-            (item) => switch (item.mediaType) {
-              MediaType.book => BookOnShelf(
-                item: item,
-                key: ValueKey(shelf.id + item.id),
-                heroTagSuffix: shelf.id,
-                showPlayButton: showPlayButton,
-              ),
-              _ => Container(),
-            },
-          )
-          .toList(),
+      children: [
+        for (final item in shelf.entries)
+          if (item case final BookSummary book)
+            BookOnShelf(
+              item: book,
+              key: ValueKey(shelf.id + book.id.value),
+              heroTagSuffix: shelf.id,
+              showPlayButton: showPlayButton,
+            ),
+      ],
     );
   }
 }
@@ -63,7 +60,7 @@ class BookOnShelf extends HookConsumerWidget {
     this.showPlayButton = true,
   });
 
-  final LibraryItem item;
+  final BookSummary item;
 
   /// whether to show the play button on the book cover
   final bool showPlayButton;
@@ -73,9 +70,8 @@ class BookOnShelf extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final book = item.media.asBookMinified;
-    final metadata = book.metadata.asBookMetadataMinified;
-    final coverImage = ref.watch(coverImageProvider(item.id));
+    final id = item.id.value;
+    final coverImage = ref.watch(coverImageProvider(id));
     return LayoutBuilder(
       builder: (context, constraints) {
         final height = min(constraints.maxHeight, 500);
@@ -90,8 +86,8 @@ class BookOnShelf extends HookConsumerWidget {
           if (!context.mounted) return;
           context.pushNamed(
             Routes.libraryItem.name,
-            pathParameters: {Routes.libraryItem.pathParamName!: item.id},
-            extra: LibraryItemExtras(book: book, heroTagSuffix: heroTagSuffix),
+            pathParameters: {Routes.libraryItem.pathParamName!: id},
+            extra: LibraryItemExtras(book: item, heroTagSuffix: heroTagSuffix),
           );
         }
 
@@ -117,10 +113,7 @@ class BookOnShelf extends HookConsumerWidget {
                         alignment: Alignment.bottomRight,
                         children: [
                           Hero(
-                            tag:
-                                HeroTagPrefixes.bookCover +
-                                item.id +
-                                heroTagSuffix,
+                            tag: HeroTagPrefixes.bookCover + id + heroTagSuffix,
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(10),
                               child: AnimatedSwitcher(
@@ -164,7 +157,7 @@ class BookOnShelf extends HookConsumerWidget {
                           ),
                           // a play button on the book cover
                           if (showPlayButton)
-                            _BookOnShelfPlayButton(libraryItemId: item.id),
+                            _BookOnShelfPlayButton(libraryItemId: id),
                         ],
                       ),
                     ),
@@ -172,9 +165,9 @@ class BookOnShelf extends HookConsumerWidget {
                   // the title and author of the book
                   // AutoScrollText(
                   Hero(
-                    tag: HeroTagPrefixes.bookTitle + item.id + heroTagSuffix,
+                    tag: HeroTagPrefixes.bookTitle + id + heroTagSuffix,
                     child: Text(
-                      metadata.title ?? '',
+                      item.title,
                       // mode: AutoScrollTextMode.bouncing,
                       // curve: Curves.easeInOut,
                       // velocity: const Velocity(pixelsPerSecond: Offset(15, 0)),
@@ -188,9 +181,9 @@ class BookOnShelf extends HookConsumerWidget {
                   ),
                   const SizedBox(height: 3),
                   Hero(
-                    tag: HeroTagPrefixes.authorName + item.id + heroTagSuffix,
+                    tag: HeroTagPrefixes.authorName + id + heroTagSuffix,
                     child: Text(
-                      metadata.authorName ?? '',
+                      item.authors.map((a) => a.name).join(', '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall,

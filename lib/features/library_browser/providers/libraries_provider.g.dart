@@ -9,19 +9,25 @@ part of 'libraries_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The active account's libraries: cached ones first, then the server's.
+/// Not retried by itself, like home shelves, which wait on it: the backend
+/// already retries, and both screens offer Try again.
 
 @ProviderFor(Libraries)
 final librariesProvider = LibrariesProvider._();
 
 /// The active account's libraries: cached ones first, then the server's.
+/// Not retried by itself, like home shelves, which wait on it: the backend
+/// already retries, and both screens offer Try again.
 final class LibrariesProvider
     extends $StreamNotifierProvider<Libraries, List<Library>> {
   /// The active account's libraries: cached ones first, then the server's.
+  /// Not retried by itself, like home shelves, which wait on it: the backend
+  /// already retries, and both screens offer Try again.
   LibrariesProvider._()
     : super(
         from: null,
         argument: null,
-        retry: null,
+        retry: noRetry,
         name: r'librariesProvider',
         isAutoDispose: true,
         dependencies: null,
@@ -36,9 +42,11 @@ final class LibrariesProvider
   Libraries create() => Libraries();
 }
 
-String _$librariesHash() => r'43ef5ab5a42072456571fec204f4e36e0b27ca10';
+String _$librariesHash() => r'c4591e33907ce0920183975c76c94f1d93cfbe70';
 
 /// The active account's libraries: cached ones first, then the server's.
+/// Not retried by itself, like home shelves, which wait on it: the backend
+/// already retries, and both screens offer Try again.
 
 abstract class _$Libraries extends $StreamNotifier<List<Library>> {
   Stream<List<Library>> build();

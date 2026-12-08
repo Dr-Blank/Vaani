@@ -1,11 +1,13 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:vaani/api/api_provider.dart';
 import 'package:vaani/app/providers.dart';
-import 'package:vaani/main.dart';
+import 'package:vaani/features/home/providers/home_shelves_provider.dart';
+import 'package:vaani/router/router.dart';
 import 'package:vaani/settings/app_settings_provider.dart'
     show appSettingsProvider;
+import 'package:vaani/shared/widgets/load_error.dart';
 
 import '../shared/widgets/shelves/home_shelf.dart';
 
@@ -14,10 +16,11 @@ class HomePage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final views = ref.watch(personalizedViewProvider);
+    final views = ref.watch(homeShelvesProvider);
     final scrollController = useScrollController();
     final appSettings = ref.watch(appSettingsProvider);
     final homePageSettings = appSettings.homePageSettings;
+    void refresh() => ref.read(homeShelvesProvider.notifier).refresh();
     return Scaffold(
       appBar: AppBar(
         title: GestureDetector(
@@ -32,8 +35,7 @@ class HomePage extends HookConsumerWidget {
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOut,
             );
-            // refresh the view
-            ref.invalidate(personalizedViewProvider);
+            refresh();
           },
         ),
       ),
@@ -52,7 +54,7 @@ class HomePage extends HookConsumerWidget {
                         await ref
                             .read(activeLibraryProvider.notifier)
                             .choose(null);
-                        ref.invalidate(personalizedViewProvider);
+                        refresh();
                       },
                       child: const Text('Try again'),
                     ),
@@ -60,31 +62,31 @@ class HomePage extends HookConsumerWidget {
                 ),
               );
             }
-            final shelvesToDisplay = data
-                // .where((element) => !element.id.contains('discover'))
-                .map((shelf) {
-                  appLogger.fine('building shelf ${shelf.label}');
-                  // check if showPlayButton is enabled for the shelf
-                  // using the id of the shelf
-                  final showPlayButton = switch (shelf.id) {
-                    'continue-listening' =>
-                      homePageSettings.showPlayButtonOnContinueListeningShelf,
-                    'continue-series' =>
-                      homePageSettings.showPlayButtonOnContinueSeriesShelf,
-                    'listen-again' =>
-                      homePageSettings.showPlayButtonOnListenAgainShelf,
-                    _ => homePageSettings.showPlayButtonOnAllRemainingShelves,
-                  };
-                  return HomeShelf(
-                    title: shelf.label,
-                    shelf: shelf,
-                    showPlayButton: showPlayButton,
-                  );
-                })
-                .toList();
+            final shelvesToDisplay = data.map((shelf) {
+              // check if showPlayButton is enabled for the shelf
+              // using the id of the shelf
+              final showPlayButton = switch (shelf.id) {
+                'continue-listening' =>
+                  homePageSettings.showPlayButtonOnContinueListeningShelf,
+                'continue-series' =>
+                  homePageSettings.showPlayButtonOnContinueSeriesShelf,
+                'listen-again' =>
+                  homePageSettings.showPlayButtonOnListenAgainShelf,
+                _ => homePageSettings.showPlayButtonOnAllRemainingShelves,
+              };
+              return HomeShelf(
+                title: shelf.label,
+                shelf: shelf,
+                showPlayButton: showPlayButton,
+              );
+            }).toList();
             return RefreshIndicator(
               onRefresh: () async {
-                return ref.refresh(personalizedViewProvider);
+                refresh();
+                // A failure shows as the page's error state.
+                await ref
+                    .read(homeShelvesProvider.future)
+                    .then((_) {}, onError: (Object _) {});
               },
               child: ListView.separated(
                 itemBuilder: (context, index) => shelvesToDisplay[index],
@@ -99,9 +101,17 @@ class HomePage extends HookConsumerWidget {
             );
           },
           loading: () => const HomePageSkeleton(),
-          error: (error, stack) {
-            return Text('Error: $error');
-          },
+          error: (error, stack) => LoadError(
+            error: error,
+            onRetry: refresh,
+            actions: [
+              OutlinedButton.icon(
+                onPressed: () => context.pushNamed(Routes.userManagement.name),
+                icon: const Icon(Icons.manage_accounts_outlined),
+                label: const Text('Accounts'),
+              ),
+            ],
+          ),
         ),
       ),
     );

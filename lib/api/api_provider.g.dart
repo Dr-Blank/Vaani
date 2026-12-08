@@ -63,56 +63,6 @@ final class AuthenticatedApiProvider
 
 String _$authenticatedApiHash() => r'30885eab0891741ac9df23559a3ec61ae188cf20';
 
-/// fetch the personalized view
-
-@ProviderFor(PersonalizedView)
-final personalizedViewProvider = PersonalizedViewProvider._();
-
-/// fetch the personalized view
-final class PersonalizedViewProvider
-    extends $StreamNotifierProvider<PersonalizedView, List<Shelf>> {
-  /// fetch the personalized view
-  PersonalizedViewProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'personalizedViewProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$personalizedViewHash();
-
-  @$internal
-  @override
-  PersonalizedView create() => PersonalizedView();
-}
-
-String _$personalizedViewHash() => r'cacac1ebfc713444d2d99c011266e70135298455';
-
-/// fetch the personalized view
-
-abstract class _$PersonalizedView extends $StreamNotifier<List<Shelf>> {
-  Stream<List<Shelf>> build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<List<Shelf>>, List<Shelf>>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<AsyncValue<List<Shelf>>, List<Shelf>>,
-              AsyncValue<List<Shelf>>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 /// fetch continue listening audiobooks
 
 @ProviderFor(fetchContinueListening)
@@ -192,42 +142,3 @@ final class MeProvider
 }
 
 String _$meHash() => r'b3b6d6d940b465c60d0c29cd6e81ba2fcccab186';
-
-@ProviderFor(login)
-final loginProvider = LoginProvider._();
-
-final class LoginProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<LoginResponse?>,
-          LoginResponse?,
-          FutureOr<LoginResponse?>
-        >
-    with $FutureModifier<LoginResponse?>, $FutureProvider<LoginResponse?> {
-  LoginProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'loginProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$loginHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<LoginResponse?> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<LoginResponse?> create(Ref ref) {
-    return login(ref);
-  }
-}
-
-String _$loginHash() => r'70bbd9b3926dece434702cfa0c85e3bd04d9f314';

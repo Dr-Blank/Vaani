@@ -15,6 +15,7 @@ import 'package:vaani/router/models/library_item_extras.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/settings/models/app_settings.dart' as model;
 import 'package:vaani/shared/widgets/animated_theme_switcher.dart';
+import 'package:vaani_domain/vaani_domain.dart' as domain;
 
 const _itemId = 'li_1';
 
@@ -82,24 +83,17 @@ const _long = _Texts(
   sequence: '12.5',
 );
 
-/// Shelf data for a book in a series: `series` is an object, so it decodes
-/// as [BookMetadataMinifiedSeriesFilter].
-BookMinified _cachedBook(_Texts t) => Media.bookMinified(
-  metadata: MediaMetadata.fromJson({
-    'title': t.title,
-    'subtitle': t.subtitle,
-    'authorName': t.author,
-    'narratorName': t.narrator,
-    'seriesName': '${t.series} #${t.sequence}',
-    'series': {'id': 'se_1', 'name': t.series, 'sequence': t.sequence},
-  }),
-  tags: const [],
-  numTracks: 1,
-  numAudioFiles: 1,
-  numChapters: 1,
+/// Shelf data for a book in a series.
+domain.BookSummary _cachedBook(_Texts t) => domain.BookSummary(
+  id: const domain.ItemId(_itemId),
+  libraryId: const domain.LibraryId('lib_1'),
+  title: t.title,
+  subtitle: t.subtitle,
+  authors: [domain.AuthorRef(name: t.author)],
+  narrators: [t.narrator],
+  series: [domain.SeriesRef(name: t.series, sequence: t.sequence)],
   duration: const Duration(hours: 10),
-  size: 1,
-) as BookMinified;
+);
 
 LibraryItemExpanded _fullItem(_Texts t) => LibraryItem.expanded(
   id: _itemId,

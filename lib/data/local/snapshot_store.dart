@@ -30,14 +30,19 @@ class SnapshotStore {
 
   /// Null while nothing is stored, or when what is stored no longer decodes:
   /// a changed format is fetched again instead of migrated.
+  ///
+  /// Emits only when the stored JSON changes: drift re-runs the query on any
+  /// write to the table, and a watcher that refreshes whenever it is rebuilt
+  /// would otherwise loop.
   Stream<T?> watch<T>(
     SnapshotKind kind,
     String key,
     T Function(Object? json) decode,
-  ) => _query(
-    kind,
-    key,
-  ).watchSingleOrNull().map((row) => row == null ? null : _decode(row, decode));
+  ) => _query(kind, key)
+      .watchSingleOrNull()
+      .map((row) => row?.json)
+      .distinct()
+      .map((json) => json == null ? null : _decode(json, kind, decode));
 
   Future<T?> read<T>(
     SnapshotKind kind,
@@ -45,14 +50,18 @@ class SnapshotStore {
     T Function(Object? json) decode,
   ) async {
     final row = await _query(kind, key).getSingleOrNull();
-    return row == null ? null : _decode(row, decode);
+    return row == null ? null : _decode(row.json, kind, decode);
   }
 
-  T? _decode<T>(SnapshotRow row, T Function(Object? json) decode) {
+  T? _decode<T>(
+    String json,
+    SnapshotKind kind,
+    T Function(Object? json) decode,
+  ) {
     try {
-      return decode(jsonDecode(row.json));
+      return decode(jsonDecode(json));
     } on Object catch (e) {
-      _logger.warning('Dropping unreadable ${row.kind.name} snapshot', e);
+      _logger.warning('Dropping unreadable ${kind.name} snapshot', e);
       return null;
     }
   }

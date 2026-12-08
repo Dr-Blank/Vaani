@@ -1,14 +1,16 @@
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/providers.dart'
-    show activeLibraryProvider, libraryRepositoryProvider;
+    show activeLibraryProvider, libraryRepositoryProvider, noRetry;
 import 'package:vaani/app/reconnect.dart' show reopenIfGaveUp;
 import 'package:vaani_domain/vaani_domain.dart' show Library;
 
 part 'libraries_provider.g.dart';
 
 /// The active account's libraries: cached ones first, then the server's.
-@riverpod
+/// Not retried by itself, like home shelves, which wait on it: the backend
+/// already retries, and both screens offer Try again.
+@Riverpod(retry: noRetry)
 class Libraries extends _$Libraries {
   @override
   Stream<List<Library>> build() async* {

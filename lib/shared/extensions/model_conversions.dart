@@ -33,18 +33,6 @@ extension MediaMetadataConversion on MediaMetadata {
       PodcastMetadataExpanded.fromJson(toJson());
 }
 
-extension AuthorConversion on Author {
-  AuthorExpanded get asExpanded => AuthorExpanded.fromJson(toJson());
-  AuthorMinified get asMinified => AuthorMinified.fromJson(toJson());
-}
-
-extension ShelfConversion on Shelf {
-  LibraryItemShelf get asLibraryItemShelf =>
-      LibraryItemShelf.fromJson(toJson());
-  SeriesShelf get asSeriesShelf => SeriesShelf.fromJson(toJson());
-  AuthorShelf get asAuthorShelf => AuthorShelf.fromJson(toJson());
-}
-
 extension UserConversion on User {
   UserWithSessionAndMostRecentProgress
   get asUserWithSessionAndMostRecentProgress =>

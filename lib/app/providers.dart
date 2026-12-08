@@ -161,6 +161,10 @@ Duration? retryBackend(int retryCount, Object error) => switch (error) {
   _ => null,
 };
 
+/// For providers whose screen offers Try again: the default retry would
+/// show loading instead of the error while it backs off.
+Duration? noRetry(int retryCount, Object error) => null;
+
 /// Where downloaded files go. Overridden at startup.
 @Riverpod(keepAlive: true)
 Directory downloadsDirectory(Ref ref) =>
