@@ -20,7 +20,7 @@ import 'support/screenshot.dart';
 
 class _Shelves extends HomeShelves {
   _Shelves(this._shelves);
-  // A fresh stream per build: Riverpod retries a failed provider.
+  // A fresh stream per build: a rebuild (Try again) listens again.
   final Stream<List<Shelf>> Function() _shelves;
   @override
   Stream<List<Shelf>> build() => _shelves();
