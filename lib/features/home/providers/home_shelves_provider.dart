@@ -28,6 +28,8 @@ class HomeShelves extends _$HomeShelves {
         libraries.firstOrNull ??
         (throw const NoLibrariesException());
     if (library.id != chosen) {
+      // The choice rebuilds this through activeLibraryProvider; until then
+      // home stays loading rather than showing an empty page.
       await ref.read(activeLibraryProvider.notifier).choose(library.id);
       return;
     }
