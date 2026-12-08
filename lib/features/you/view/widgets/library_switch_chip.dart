@@ -1,10 +1,10 @@
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart' show Library;
-import 'package:vaani/api/library_provider.dart';
 import 'package:vaani/app/providers.dart' show activeLibraryProvider;
-import 'package:vaani_domain/vaani_domain.dart' show LibraryId;
+import 'package:vaani/features/library_browser/providers/libraries_provider.dart'
+    show librariesProvider;
+import 'package:vaani_domain/vaani_domain.dart' show Library;
 import 'package:vaani/shared/icons/abs_icons.dart';
 
 import 'dart:io' show Platform;
@@ -18,7 +18,7 @@ class LibrarySwitchChip extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final activeLibraryId = ref.watch(activeLibraryProvider)?.value;
+    final activeLibraryId = ref.watch(activeLibraryProvider);
     // The saved library may belong to another server after switching accounts.
     final activeLibrary =
         libraries.firstWhereOrNull((lib) => lib.id == activeLibraryId) ??
@@ -37,98 +37,88 @@ class LibrarySwitchChip extends HookConsumerWidget {
   }
 }
 
-// --- Helper Function to Show the Switcher ---
+/// Shows the library switcher: a dialog on desktop (and wide web windows), a
+/// bottom sheet elsewhere.
 void showLibrarySwitcher(BuildContext context, WidgetRef ref) {
-  final content = _LibrarySelectionContent();
+  final size = MediaQuery.sizeOf(context);
+  final useDialog = kIsWeb
+      ? size.width > 600
+      : Platform.isLinux || Platform.isMacOS || Platform.isWindows;
 
-  // --- Platform-Specific UI ---
-  bool isDesktop = false;
-  if (!kIsWeb) {
-    // dart:io Platform is not available on web
-    isDesktop = Platform.isLinux || Platform.isMacOS || Platform.isWindows;
-  } else {
-    // Basic web detection (might need refinement based on screen size)
-    // Consider using MediaQuery for a size-based check instead for web/tablet
-    final size = MediaQuery.of(context).size;
-    isDesktop = size.width > 600; // Example threshold for "desktop-like" layout
-  }
-
-  if (isDesktop) {
-    // --- Desktop: Use AlertDialog ---
-    showDialog(
+  if (useDialog) {
+    showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Select Library'),
-        content: SizedBox(
-          // Constrain size for dialogs
-          width: 300, // Adjust as needed
-          // Make content scrollable if list is long
-          child: Scrollbar(child: content),
+      builder: (_) => Dialog(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 360,
+            maxHeight: size.height * 0.6,
+          ),
+          child: const Padding(
+            padding: EdgeInsets.only(top: 24),
+            child: LibrarySwitcher(),
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              // Invalidate the provider to trigger a refetch
-              ref.invalidate(librariesProvider);
-              Navigator.pop(dialogContext);
-            },
-            child: const Text('Refresh'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-        ],
       ),
     );
   } else {
-    // --- Mobile/Tablet: Use BottomSheet ---
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
-      // Make it scrollable and control height
       isScrollControlled: true,
-      constraints: BoxConstraints(
-        maxHeight:
-            MediaQuery.of(context).size.height * 0.6, // Max 60% of screen
-      ),
-      builder: (sheetContext) => Padding(
-        // Add padding within the bottom sheet
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min, // Take minimum necessary height
-          children: [
-            const Text(
-              'Select Library',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            const Divider(),
-            Flexible(
-              // Allow the list to take remaining space and scroll
-              child: Scrollbar(child: content),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.refresh),
-              label: const Text('Refresh'),
-              onPressed: () {
-                // Invalidate the provider to trigger a refetch
-                ref.invalidate(librariesProvider);
-              },
-            ),
-          ],
-        ),
-      ),
+      showDragHandle: true,
+      constraints: BoxConstraints(maxHeight: size.height * 0.6),
+      builder: (_) => const SafeArea(child: LibrarySwitcher()),
     );
   }
 }
 
-// --- Widget for the Selection List Content (Reusable) ---
+/// Title, library list, and Refresh / Cancel: the body of the dialog and
+/// the bottom sheet alike.
+class LibrarySwitcher extends ConsumerWidget {
+  const LibrarySwitcher({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+          child: Text(
+            'Select Library',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        Flexible(child: _LibrarySelectionContent()),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: OverflowBar(
+            alignment: MainAxisAlignment.end,
+            spacing: 8,
+            children: [
+              TextButton.icon(
+                icon: const Icon(Icons.refresh),
+                label: const Text('Refresh'),
+                onPressed: () => ref.read(librariesProvider.notifier).refresh(),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _LibrarySelectionContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final librariesAsyncValue = ref.watch(librariesProvider);
-    final currentLibraryId = ref.watch(activeLibraryProvider)?.value;
+    final currentLibraryId = ref.watch(activeLibraryProvider);
     final errorColor = Theme.of(context).colorScheme.error;
     return librariesAsyncValue.when(
       // --- Loading State ---
@@ -153,8 +143,7 @@ class _LibrarySelectionContent extends ConsumerWidget {
                 icon: const Icon(Icons.refresh),
                 label: const Text('Retry'),
                 onPressed: () {
-                  // Invalidate the provider to trigger a refetch
-                  ref.invalidate(librariesProvider);
+                  ref.read(librariesProvider.notifier).refresh();
                 },
               ),
             ],
@@ -191,11 +180,9 @@ class _LibrarySelectionContent extends ConsumerWidget {
                 trailing: isSelected ? const Icon(Icons.check) : null,
                 onTap: () {
                   appLogger.info(
-                    'Selected library: ${library.name} (ID: ${library.id})',
+                    'Selected library: ${library.name} (ID: ${library.id.value})',
                   );
-                  ref
-                      .read(activeLibraryProvider.notifier)
-                      .choose(LibraryId(library.id));
+                  ref.read(activeLibraryProvider.notifier).choose(library.id);
                   // Close the dialog/bottom sheet
                   Navigator.pop(context);
                 },

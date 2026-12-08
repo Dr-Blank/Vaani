@@ -1,17 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart' show Library;
 import 'package:vaani/app/providers.dart';
+import 'package:vaani/features/library_browser/providers/libraries_provider.dart';
 import 'package:vaani/features/you/view/widgets/library_switch_chip.dart';
-import 'package:vaani_domain/vaani_domain.dart' show LibraryId;
+import 'package:vaani_domain/vaani_domain.dart'
+    show Library, LibraryId, MediaKind, NetworkException;
 
 class _FakeActiveLibrary extends ActiveLibrary {
   _FakeActiveLibrary(this.value);
   final LibraryId? value;
 
+  final chosen = <LibraryId?>[];
+
   @override
   LibraryId? build() => value;
+
+  @override
+  Future<void> choose(LibraryId? library) async => chosen.add(library);
 }
 
 void main() {
@@ -56,22 +62,91 @@ void main() {
     final chip = tester.widget<ActionChip>(find.byType(ActionChip));
     expect(chip.onPressed, isNull);
   });
+
+  group('switcher', () {
+    late _FakeActiveLibrary active;
+    late _FakeLibraries libraries;
+
+    Future<void> openSwitcher(
+      WidgetTester tester,
+      Stream<List<Library>> Function() list,
+    ) async {
+      active = _FakeActiveLibrary(const LibraryId('books'));
+      libraries = _FakeLibraries(list);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            activeLibraryProvider.overrideWith(() => active),
+            librariesProvider.overrideWith(() => libraries),
+          ],
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, ref, _) => TextButton(
+                onPressed: () => showLibrarySwitcher(context, ref),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('choosing a library makes it active and closes', (
+      tester,
+    ) async {
+      await openSwitcher(
+        tester,
+        () => Stream.value([_library('books'), _library('pods')]),
+      );
+
+      await tester.tap(find.text('pods'));
+      await tester.pumpAndSettle();
+
+      expect(active.chosen, [const LibraryId('pods')]);
+      expect(find.byType(LibrarySwitcher), findsNothing);
+    });
+
+    testWidgets('Refresh asks again and stays open', (tester) async {
+      await openSwitcher(tester, () => Stream.value([_library('books')]));
+
+      await tester.tap(find.text('Refresh'));
+      await tester.pumpAndSettle();
+
+      expect(libraries.refreshes, 1);
+      expect(find.byType(LibrarySwitcher), findsOneWidget);
+    });
+
+    testWidgets('a failed load says so and offers Retry', (tester) async {
+      await openSwitcher(
+        tester,
+        () => Stream.error(const NetworkException('offline')),
+      );
+
+      expect(find.textContaining('Error loading libraries'), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+
+      expect(libraries.refreshes, 1);
+    });
+  });
 }
 
-Library _library(String id) => Library.fromJson({
-  'id': id,
-  'name': id,
-  'folders': [],
-  'displayOrder': 1,
-  'icon': 'database',
-  'mediaType': 'book',
-  'provider': 'audible',
-  'settings': <String, dynamic>{
-    'coverAspectRatio': 1,
-    'disableWatcher': false,
-    'skipMatchingMediaWithAsin': false,
-    'skipMatchingMediaWithIsbn': false,
-  },
-  'createdAt': 0,
-  'lastUpdate': 0,
-});
+class _FakeLibraries extends Libraries {
+  _FakeLibraries(this._list);
+  final Stream<List<Library>> Function() _list;
+  int refreshes = 0;
+
+  @override
+  Stream<List<Library>> build() => _list();
+
+  @override
+  void refresh() => refreshes++;
+}
+
+Library _library(String id) => Library(
+  id: LibraryId(id),
+  name: id,
+  mediaKind: MediaKind.book,
+  icon: 'database',
+);

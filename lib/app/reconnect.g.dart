@@ -63,23 +63,20 @@ final class ReconnectChancesProvider
 
 String _$reconnectChancesHash() => r'bef4f04c002b39e5883c7f58ad186c1cf6ec7fcf';
 
-/// Opens the backend again on each [reconnectChances] once it has given up
-/// on an unreachable server; an open backend, or one still retrying, is
-/// left alone. Listen to it from the app root.
+/// Opens the backend again on each [reconnectChances]. Listen to it from the
+/// app root.
 
 @ProviderFor(backendReconnect)
 final backendReconnectProvider = BackendReconnectProvider._();
 
-/// Opens the backend again on each [reconnectChances] once it has given up
-/// on an unreachable server; an open backend, or one still retrying, is
-/// left alone. Listen to it from the app root.
+/// Opens the backend again on each [reconnectChances]. Listen to it from the
+/// app root.
 
 final class BackendReconnectProvider
     extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
-  /// Opens the backend again on each [reconnectChances] once it has given up
-  /// on an unreachable server; an open backend, or one still retrying, is
-  /// left alone. Listen to it from the app root.
+  /// Opens the backend again on each [reconnectChances]. Listen to it from the
+  /// app root.
   BackendReconnectProvider._()
     : super(
         from: null,
@@ -113,4 +110,4 @@ final class BackendReconnectProvider
   }
 }
 
-String _$backendReconnectHash() => r'a1316bf8179c4a59ba6de2ae63582ac36e7833c0';
+String _$backendReconnectHash() => r'f5702cb31f0803e17cb36ef157a1dead300fc067';
