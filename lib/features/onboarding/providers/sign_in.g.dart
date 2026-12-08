@@ -77,7 +77,7 @@ final class ServerProbeProvider
   }
 }
 
-String _$serverProbeHash() => r'9d24e646dcc530ec7545e86faf4dc0b198f42e86';
+String _$serverProbeHash() => r'5a115af8749a09722c9f7b9e7ce18bb383ce649f';
 
 /// The server at [url], or null when no backend this build knows answers
 /// there. Throws [TooOldException] for a server too old to sign in to.
@@ -108,13 +108,17 @@ final class ServerProbeFamily extends $Family
 }
 
 /// The server at a typed [address]. Without a scheme, https is tried first
-/// and plain http only when no server answers over https.
+/// and plain http only when no server answers over https or the connection
+/// is refused. A failed secure connection or a timeout is not retried over
+/// http: someone on the network could cause them to force plain http.
 
 @ProviderFor(serverAt)
 final serverAtProvider = ServerAtFamily._();
 
 /// The server at a typed [address]. Without a scheme, https is tried first
-/// and plain http only when no server answers over https.
+/// and plain http only when no server answers over https or the connection
+/// is refused. A failed secure connection or a timeout is not retried over
+/// http: someone on the network could cause them to force plain http.
 
 final class ServerAtProvider
     extends
@@ -125,7 +129,9 @@ final class ServerAtProvider
         >
     with $FutureModifier<ServerInfo?>, $FutureProvider<ServerInfo?> {
   /// The server at a typed [address]. Without a scheme, https is tried first
-  /// and plain http only when no server answers over https.
+  /// and plain http only when no server answers over https or the connection
+  /// is refused. A failed secure connection or a timeout is not retried over
+  /// http: someone on the network could cause them to force plain http.
   ServerAtProvider._({
     required ServerAtFamily super.from,
     required String super.argument,
@@ -170,10 +176,12 @@ final class ServerAtProvider
   }
 }
 
-String _$serverAtHash() => r'04f2484aad279dfad95696b8d5365a6e2b19ee3d';
+String _$serverAtHash() => r'884aa4e00d6baa4ac320dcd81b69334cf664d4cc';
 
 /// The server at a typed [address]. Without a scheme, https is tried first
-/// and plain http only when no server answers over https.
+/// and plain http only when no server answers over https or the connection
+/// is refused. A failed secure connection or a timeout is not retried over
+/// http: someone on the network could cause them to force plain http.
 
 final class ServerAtFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ServerInfo?>, String> {
@@ -187,7 +195,9 @@ final class ServerAtFamily extends $Family
       );
 
   /// The server at a typed [address]. Without a scheme, https is tried first
-  /// and plain http only when no server answers over https.
+  /// and plain http only when no server answers over https or the connection
+  /// is refused. A failed secure connection or a timeout is not retried over
+  /// http: someone on the network could cause them to force plain http.
 
   ServerAtProvider call(String address) =>
       ServerAtProvider._(argument: address, from: this);
@@ -242,7 +252,7 @@ final class PendingBrowserSignInsProvider
 }
 
 String _$pendingBrowserSignInsHash() =>
-    r'53aa70c44ad7b40d084e8974076c79c43a0d9951';
+    r'a5dc85a8c9004fd9538208e86af33df135f83f59';
 
 /// Browser sign-ins waiting for the redirect back, by state. Kept while the
 /// user is in the browser, even though no screen watches them.
@@ -313,7 +323,7 @@ final class SignInProvider
   }
 }
 
-String _$signInHash() => r'7fc69547fbad84d20e28781fb0b0c3904cfbdc3f';
+String _$signInHash() => r'0bf5a063a3c891e0ba064fcd503f9a19fe531ae6';
 
 /// Signs in to a server found with [serverProbe]. The state is the account
 /// signed into, the sign-in under way, or why it failed.

@@ -126,6 +126,9 @@ class FakeDescriptor implements BackendDescriptor {
   Completer<void>? openGate;
   final _users = <Uri, String>{};
   final opened = <({Uri url, Credentials credentials})>[];
+
+  /// Calls to [open], failed ones included.
+  int attempts = 0;
   final backends = <TrackedBackend>[];
   CredentialsChanged? lastOnCredentialsChanged;
 
@@ -177,6 +180,7 @@ class FakeDescriptor implements BackendDescriptor {
     Credentials credentials, {
     CredentialsChanged? onCredentialsChanged,
   }) async {
+    attempts++;
     await openGate?.future;
     if (failOpen case final error?) throw error;
     opened.add((url: url, credentials: credentials));

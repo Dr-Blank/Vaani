@@ -4,10 +4,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:vaani/app/backend_gate.dart';
 import 'package:vaani/app/providers.dart';
+import 'package:vaani/app/reconnect.dart';
 import 'package:vaani/app/startup.dart';
 import 'package:vaani/db/storage.dart';
 import 'package:vaani/features/downloads/providers/download_manager.dart';
 import 'package:vaani/features/logging/core/logger.dart';
+import 'package:vaani/features/logging/providers/log_redaction.dart';
 import 'package:vaani/features/playback_reporting/providers/playback_reporter_provider.dart';
 import 'package:vaani/features/player/core/init.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart'
@@ -157,12 +159,14 @@ class _EagerInitialization extends ConsumerWidget {
     // Eagerly initialize providers by watching them.
     // By using "watch", the provider will stay alive and not be disposed.
     try {
+      ref.watch(logRedactionProvider);
       ref.watch(simpleAudiobookPlayerProvider);
       ref.watch(sleepTimerProvider);
       ref.watch(playbackReporterProvider);
       ref.watch(simpleDownloadManagerProvider);
       ref.watch(shakeDetectorProvider);
       ref.watch(backgroundSyncProvider);
+      ref.watch(backendReconnectProvider);
     } catch (e) {
       debugPrintStack(stackTrace: StackTrace.current, label: e.toString());
       appLogger.severe(e.toString());
