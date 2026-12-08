@@ -173,6 +173,23 @@ void main() {
     );
   });
 
+  test('one unreadable library does not hide the others', () async {
+    final body = _json('libraries');
+    final libraries = body['libraries'] as List;
+    final broken = {...libraries.first as Map, 'lastUpdate': 'not a time'};
+    final backend = await _backend({
+      '/api/libraries': (_) => _ok({
+        ...body,
+        'libraries': [broken, ...libraries.skip(1)],
+      }),
+    });
+
+    final ids = [for (final l in await backend.libraries.list()) l.id.value];
+
+    expect(ids, hasLength(libraries.length - 1));
+    expect(ids, isNot(contains((libraries.first as Map)['id'])));
+  });
+
   group('errors', () {
     test('401 is UnauthorizedException', () async {
       final backend = await _backend({

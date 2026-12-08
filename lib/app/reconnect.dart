@@ -25,17 +25,22 @@ Raw<Stream<void>> reconnectChances(Ref ref) {
   return chances.stream;
 }
 
-/// Opens the backend again on each [reconnectChances] once it has given up
-/// on an unreachable server; an open backend, or one still retrying, is
-/// left alone. Listen to it from the app root.
+/// Opens the backend again on each [reconnectChances]. Listen to it from the
+/// app root.
 @Riverpod(keepAlive: true)
 void backendReconnect(Ref ref) {
-  final chances = ref.watch(reconnectChancesProvider).listen((_) {
-    if (ref.read(backendProvider) case AsyncError(
-      error: NetworkException() || ServerException(),
-    )) {
-      ref.invalidate(backendProvider);
-    }
-  });
+  final chances = ref
+      .watch(reconnectChancesProvider)
+      .listen((_) => reopenIfGaveUp(ref));
   ref.onDispose(chances.cancel);
+}
+
+/// Opens the backend again if it has given up on an unreachable server; an
+/// open backend, one still retrying, or one refused is left alone.
+void reopenIfGaveUp(Ref ref) {
+  if (ref.read(backendProvider) case AsyncError(
+    error: NetworkException() || ServerException(),
+  )) {
+    ref.invalidate(backendProvider);
+  }
 }

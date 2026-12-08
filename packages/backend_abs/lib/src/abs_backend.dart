@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:http/http.dart' as http;
+import 'package:logging/logging.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -15,6 +16,8 @@ import 'mappers/progress.dart';
 import 'mappers/query.dart';
 import 'mappers/server.dart';
 import 'mappers/sessions.dart';
+
+final _logger = Logger('AbsBackend');
 
 /// [MediaBackend] for Audiobookshelf, on top of shelfsdk. Implements every
 /// optional API: ABS is the reference backend.
@@ -331,8 +334,13 @@ final class _Libraries implements LibraryApi {
   @override
   Future<List<Library>> list() async {
     final libraries = await absCall(
-      (onResponse) =>
-          _b._api.libraries.getAll(responseErrorHandler: onResponse),
+      (onResponse) => _b._api.libraries.getAll(
+        responseErrorHandler: onResponse,
+        onLibraryError: (json, error) => _logger.warning(
+          'Skipping library ${json['id']}: failed to parse',
+          error,
+        ),
+      ),
     );
     return [for (final library in libraries) mapLibrary(library)]
       ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
