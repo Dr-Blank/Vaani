@@ -114,11 +114,13 @@ dependencies:
     path: packages/vaani_domain
   vibration: ^3.1.3
   synchronized: ^3.6.1+1
+  connectivity_plus: ^7.3.2
 dev_dependencies:
   backend_memory:
     path: packages/backend_memory
   build_runner: ^2.4.9
   drift_dev: ^2.35.3
+  fake_async: ^1.3.3
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter

@@ -320,7 +320,7 @@ final class AccountActionsProvider
   }
 }
 
-String _$accountActionsHash() => r'fe74acbab9009540f3f1d842f9163f71b5a4bc06';
+String _$accountActionsHash() => r'f8ba7235d1e52a9af9bc5e7976b90abaceaaae40';
 
 /// What the UI does to accounts beyond signing in.
 

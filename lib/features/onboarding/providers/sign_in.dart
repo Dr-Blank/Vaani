@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/data/models/account.dart';
+import 'package:vaani/features/logging/providers/log_redaction.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/settings/constants.dart';
 import 'package:vaani/shared/server_url.dart';
@@ -20,8 +21,11 @@ final browserSignInRedirect = Uri.parse(
 /// Not retried by itself: a failure over https moves on to http, and the
 /// screen offers to try again.
 @Riverpod(retry: _noRetry)
-Future<ServerInfo?> serverProbe(Ref ref, Uri url) async =>
-    (await ref.watch(backendRegistryProvider).probe(url))?.$2;
+Future<ServerInfo?> serverProbe(Ref ref, Uri url) async {
+  // Not an account yet, so nothing else hides its address in logs.
+  ref.read(logRedactorProvider).addServer(url);
+  return (await ref.watch(backendRegistryProvider).probe(url))?.$2;
+}
 
 Duration? _noRetry(int retryCount, Object error) => null;
 

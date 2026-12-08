@@ -81,6 +81,12 @@ class AccountRepository {
     return row?.credentials;
   }
 
+  /// Every stored token and key, again whenever one changes.
+  Stream<List<String>> watchSecrets() => _db
+      .select(_db.accountCredentials)
+      .watch()
+      .map((rows) => [for (final row in rows) ...row.credentials.secrets]);
+
   Future<void> saveCredentials(AccountId id, Credentials credentials) => _db
       .into(_db.accountCredentials)
       .insertOnConflictUpdate(

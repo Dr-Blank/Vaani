@@ -20,6 +20,24 @@ sealed class Credentials with _$Credentials {
 
   factory Credentials.fromJson(Map<String, dynamic> json) =>
       _$CredentialsFromJson(json);
+
+  const Credentials._();
+
+  /// Every value here that must stay out of logs and screens.
+  List<String> get secrets => switch (this) {
+    TokenCredentials(:final accessToken, :final refreshToken) => [
+      accessToken,
+      refreshToken,
+    ],
+    ApiKeyCredentials(:final key) => [key],
+  };
+
+  // Error messages and logs print credentials with their surrounding objects.
+  @override
+  String toString() => switch (this) {
+    TokenCredentials() => 'Credentials.tokens(<hidden>)',
+    ApiKeyCredentials() => 'Credentials.apiKey(<hidden>)',
+  };
 }
 
 /// Called when the backend renewed its credentials; store [credentials] in

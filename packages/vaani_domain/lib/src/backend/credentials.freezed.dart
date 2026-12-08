@@ -54,10 +54,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => runtimeType.hashCode;
 
-@override
-String toString() {
-    return 'Credentials()';
-}
 
 
 }
@@ -201,8 +197,8 @@ return apiKey(_that.key);case _:
 /// @nodoc
 @JsonSerializable()
 
-class TokenCredentials implements Credentials {
-  const TokenCredentials({required this.accessToken, required this.refreshToken,  String? $type}): $type = $type ?? 'tokens';
+class TokenCredentials extends Credentials {
+  const TokenCredentials({required this.accessToken, required this.refreshToken,  String? $type}): $type = $type ?? 'tokens',super._();
   factory TokenCredentials.fromJson(Map<String, dynamic> json) => _$TokenCredentialsFromJson(json);
 
  final  String accessToken;
@@ -234,10 +230,6 @@ int get hashCode {
     return Object.hash(runtimeType,accessToken,refreshToken);
 }
 
-@override
-String toString() {
-    return 'Credentials.tokens(accessToken: $accessToken, refreshToken: $refreshToken)';
-}
 
 
 }
@@ -278,8 +270,8 @@ as String,
 /// @nodoc
 @JsonSerializable()
 
-class ApiKeyCredentials implements Credentials {
-  const ApiKeyCredentials(this.key, { String? $type}): $type = $type ?? 'apiKey';
+class ApiKeyCredentials extends Credentials {
+  const ApiKeyCredentials(this.key, { String? $type}): $type = $type ?? 'apiKey',super._();
   factory ApiKeyCredentials.fromJson(Map<String, dynamic> json) => _$ApiKeyCredentialsFromJson(json);
 
  final  String key;
@@ -310,10 +302,6 @@ int get hashCode {
     return Object.hash(runtimeType,key);
 }
 
-@override
-String toString() {
-    return 'Credentials.apiKey(key: $key)';
-}
 
 
 }

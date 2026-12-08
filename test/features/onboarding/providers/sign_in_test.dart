@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/app/backend_registry.dart';
 import 'package:vaani/app/providers.dart';
+import 'package:vaani/features/logging/core/log_redactor.dart';
+import 'package:vaani/features/logging/providers/log_redaction.dart';
 import 'package:vaani/features/onboarding/providers/sign_in.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -10,6 +12,7 @@ import '../../../data/fakes.dart';
 void main() {
   late FakeDescriptor descriptor;
   late ProviderContainer container;
+  late LogRedactor redactor;
   final server = ServerInfo(
     backendKind: BackendKind.memory,
     url: Uri.parse('memory://home'),
@@ -20,12 +23,14 @@ void main() {
     final db = memoryDatabase();
     addTearDown(db.close);
     descriptor = FakeDescriptor();
+    redactor = LogRedactor(hideIdentity: true);
     container = ProviderContainer.test(
       overrides: [
         vaaniDatabaseProvider.overrideWithValue(db),
         backendRegistryProvider.overrideWithValue(
           BackendRegistry([descriptor]),
         ),
+        logRedactorProvider.overrideWithValue(redactor),
       ],
     );
     container.listen(signInProvider, (_, _) {});
@@ -206,5 +211,15 @@ void main() {
 
       expect(container.read(pendingBrowserSignInsProvider).keys, [key]);
     });
+  });
+
+  test('a server being checked is hidden in logs before any account '
+      'exists', () async {
+    await container.read(serverAtProvider('typed.example.net').future);
+
+    expect(
+      redactor.redact("Failed host lookup: 'typed.example.net'"),
+      "Failed host lookup: '<host-1>'",
+    );
   });
 }
