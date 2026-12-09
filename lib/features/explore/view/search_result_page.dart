@@ -4,6 +4,7 @@ import 'package:shelfsdk/audiobookshelf_api.dart';
 import 'package:vaani/features/explore/providers/search_result_provider.dart';
 import 'package:vaani/features/explore/view/explore_page.dart';
 import 'package:vaani/shared/extensions/model_conversions.dart';
+import 'package:vaani/shared/quips.dart';
 
 enum SearchResultCategory { books, authors, series, tags, narrators }
 
@@ -41,6 +42,7 @@ class SearchResultPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final results = ref.watch(searchResultProvider(query));
+    final noResults = useQuip(Quips.noSearchResults);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -52,7 +54,7 @@ class SearchResultPage extends HookConsumerWidget {
       body: results.when(
         data: (options) {
           if (options == null) {
-            return const Text('No data found');
+            return Text(noResults);
           }
           if (options is BookLibrarySearchResponse) {
             if (category == null) {

@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:vaani/api/library_item_provider.dart' show libraryItemProvider;
+import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart';
+import 'package:vaani_domain/vaani_domain.dart' show ItemId;
 
 class LibraryItemSliverAppBar extends HookConsumerWidget {
   const LibraryItemSliverAppBar({
@@ -10,14 +11,16 @@ class LibraryItemSliverAppBar extends HookConsumerWidget {
     required this.scrollController,
   });
 
-  final String id;
+  final ItemId id;
   final ScrollController scrollController;
 
   static const double _showTitleThreshold = kToolbarHeight * 0.5;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final item = ref.watch(libraryItemProvider(id)).value;
+    final title = ref.watch(
+      itemDetailsProvider(id).select((d) => d.value?.summary.title),
+    );
 
     final showTitle = useState(false);
 
@@ -61,7 +64,7 @@ class LibraryItemSliverAppBar extends HookConsumerWidget {
             ? Text(
                 // Use a Key to help AnimatedSwitcher differentiate widgets
                 key: const ValueKey('title-text'),
-                item?.media.metadata.title ?? '',
+                title ?? '',
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium,
               )

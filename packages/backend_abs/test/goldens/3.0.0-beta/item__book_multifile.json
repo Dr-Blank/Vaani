@@ -81,6 +81,7 @@
       "startOffset": 0,
       "duration": 10000000,
       "mimeType": "audio/mpeg",
+      "codec": "mp3",
       "size": 40534,
       "fileName": "Part 01.mp3"
     },
@@ -89,6 +90,7 @@
       "startOffset": 10000000,
       "duration": 10000000,
       "mimeType": "audio/mpeg",
+      "codec": "mp3",
       "size": 40534,
       "fileName": "Part 02.mp3"
     },
@@ -97,6 +99,7 @@
       "startOffset": 20000000,
       "duration": 10000000,
       "mimeType": "audio/mpeg",
+      "codec": "mp3",
       "size": 40534,
       "fileName": "Part 03.mp3"
     }

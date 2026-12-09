@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart' as shelfsdk;
 import 'package:vaani/api/api_provider.dart';
-import 'package:vaani/api/image_provider.dart';
+import 'package:vaani/app/cover_image.dart';
 import 'package:vaani/data/repositories/library_repository.dart'
     show NoLibrariesException;
 import 'package:vaani/features/home/providers/home_shelves_provider.dart';
@@ -30,8 +30,8 @@ class _Covers extends CoverImage {
   _Covers(this._covers);
   final Map<String, Uint8List> _covers;
   @override
-  Stream<Uint8List> build(String itemId) =>
-      Stream.value(_covers[itemId] ?? Uint8List(0));
+  Stream<Uint8List> build(ItemId id) =>
+      Stream.value(_covers[id.value] ?? Uint8List(0));
 }
 
 class _Settings extends AppSettings {

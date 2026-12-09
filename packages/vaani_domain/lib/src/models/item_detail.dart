@@ -55,4 +55,19 @@ sealed class ItemDetail with _$ItemDetail {
     BookDetail(:final book) => book,
     PodcastDetail(:final podcast) => podcast,
   };
+
+  /// Bytes of the media files (audio, and a book's ebook); null when no
+  /// file's size is known.
+  int? get mediaSize {
+    final sizes = switch (this) {
+      BookDetail(:final tracks, :final ebook) => [
+        for (final track in tracks) track.size,
+        ebook?.size,
+      ],
+      PodcastDetail(:final episodes) => [
+        for (final episode in episodes) episode.track?.size,
+      ],
+    }.nonNulls;
+    return sizes.isEmpty ? null : sizes.reduce((a, b) => a + b);
+  }
 }

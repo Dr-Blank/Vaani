@@ -1,24 +1,23 @@
 import 'dart:math';
 
-import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shimmer/shimmer.dart' show Shimmer;
-import 'package:vaani/api/api_provider.dart';
-import 'package:vaani/api/image_provider.dart';
-import 'package:vaani/api/library_item_provider.dart' show libraryItemProvider;
+import 'package:vaani/app/cover_image.dart';
 import 'package:vaani/features/item_viewer/view/item_cover_image.dart';
 import 'package:vaani/constants/hero_tag_conventions.dart';
-import 'package:vaani/features/item_viewer/view/library_item_actions.dart';
+import 'package:vaani/features/item_viewer/view/actions/play_button.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/router/models/library_item_extras.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
-import 'package:vaani/shared/extensions/model_conversions.dart';
 import 'package:vaani/shared/widgets/shelves/home_shelf.dart';
 import 'package:vaani/theme/providers/theme_from_cover_provider.dart';
-import 'package:vaani_domain/vaani_domain.dart' show BookSummary, ItemShelf;
+import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart'
+    show itemProgressProvider;
+import 'package:vaani_domain/vaani_domain.dart'
+    show BookSummary, ItemId, ItemShelf, Progress;
 
 /// A shelf that displays books on the home page
 class BookHomeShelf extends HookConsumerWidget {
@@ -71,7 +70,7 @@ class BookOnShelf extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = item.id.value;
-    final coverImage = ref.watch(coverImageProvider(id));
+    final coverImage = ref.watch(coverImageProvider(item.id));
     return LayoutBuilder(
       builder: (context, constraints) {
         final height = min(constraints.maxHeight, 500);
@@ -157,7 +156,10 @@ class BookOnShelf extends HookConsumerWidget {
                           ),
                           // a play button on the book cover
                           if (showPlayButton)
-                            _BookOnShelfPlayButton(libraryItemId: id),
+                            _BookOnShelfPlayButton(
+                              libraryItemId: item.id,
+                              shelfProgress: item.progress,
+                            ),
                         ],
                       ),
                     ),
@@ -200,10 +202,16 @@ class BookOnShelf extends HookConsumerWidget {
 }
 
 class _BookOnShelfPlayButton extends HookConsumerWidget {
-  const _BookOnShelfPlayButton({required this.libraryItemId});
+  const _BookOnShelfPlayButton({
+    required this.libraryItemId,
+    this.shelfProgress,
+  });
 
   /// the id of the library item of the book
-  final String libraryItemId;
+  final ItemId libraryItemId;
+
+  /// Progress that came with the shelf, used until this device has its own.
+  final Progress? shelfProgress;
 
   String getPlayTooltip({
     required bool isCurrentBookSetInPlayer,
@@ -228,21 +236,20 @@ class _BookOnShelfPlayButton extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final me = ref.watch(meProvider);
     final player = ref.watch(audiobookPlayerProvider);
     final isCurrentBookSetInPlayer =
-        player.book?.libraryItemId == libraryItemId;
+        player.book?.libraryItemId == libraryItemId.value;
     final isPlayingThisBook = player.playing && isCurrentBookSetInPlayer;
 
-    final userProgress = me.value?.mediaProgress?.firstWhereOrNull(
-      (element) => element.libraryItemId == libraryItemId,
-    );
+    // the same progress the item page shows
+    final userProgress =
+        ref.watch(itemProgressProvider(libraryItemId)).value ?? shelfProgress;
     final isBookCompleted = userProgress?.isFinished ?? false;
     final playTooltip = getPlayTooltip(
       isCurrentBookSetInPlayer: isCurrentBookSetInPlayer,
       isPlayingThisBook: isPlayingThisBook,
       isBookCompleted: isBookCompleted,
-      hasProgress: (userProgress?.progress ?? 0) > 0,
+      hasProgress: (userProgress?.fraction ?? 0) > 0,
     );
 
     const size = 40.0;
@@ -281,7 +288,7 @@ class _BookOnShelfPlayButton extends HookConsumerWidget {
                 width: size,
                 height: size,
                 child: CircularProgressIndicator(
-                  value: userProgress.progress,
+                  value: userProgress.fraction,
                   strokeWidth: strokeWidth,
                   backgroundColor: Theme.of(context).colorScheme.onPrimary
                       .withValues(alpha: 0.8),
@@ -303,19 +310,14 @@ class _BookOnShelfPlayButton extends HookConsumerWidget {
                       .withValues(alpha: 0.9),
                 ),
               ),
-              onPressed: () async {
-                final book = await ref.watch(
-                  libraryItemProvider(libraryItemId).future,
-                );
-
-                libraryItemPlayButtonOnPressed(
-                  ref: ref,
-                  book: book.media.asBookExpanded,
-                  userMediaProgress: userProgress,
-                );
-              },
+              onPressed: () => playOrPauseItem(
+                ProviderScope.containerOf(context, listen: false),
+                libraryItemId,
+                startAt: userProgress?.position,
+              ),
               icon: Hero(
-                tag: HeroTagPrefixes.libraryItemPlayButton + libraryItemId,
+                tag:
+                    HeroTagPrefixes.libraryItemPlayButton + libraryItemId.value,
                 child: DynamicItemPlayIcon(
                   isBookCompleted: isBookCompleted,
                   isPlayingThisBook: isPlayingThisBook,

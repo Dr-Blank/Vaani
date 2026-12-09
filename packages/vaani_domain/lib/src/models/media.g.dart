@@ -64,6 +64,7 @@ _TrackInfo _$TrackInfoFromJson(Map<String, dynamic> json) => _TrackInfo(
   startOffset: Duration(microseconds: (json['startOffset'] as num).toInt()),
   duration: Duration(microseconds: (json['duration'] as num).toInt()),
   mimeType: json['mimeType'] as String?,
+  codec: json['codec'] as String?,
   size: (json['size'] as num?)?.toInt(),
   fileName: json['fileName'] as String?,
 );
@@ -74,6 +75,7 @@ Map<String, dynamic> _$TrackInfoToJson(_TrackInfo instance) =>
       'startOffset': instance.startOffset.inMicroseconds,
       'duration': instance.duration.inMicroseconds,
       'mimeType': instance.mimeType,
+      'codec': instance.codec,
       'size': instance.size,
       'fileName': instance.fileName,
     };

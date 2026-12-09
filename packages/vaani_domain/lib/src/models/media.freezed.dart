@@ -1138,7 +1138,8 @@ as String,
 mixin _$TrackInfo {
 
  int get index;/// Where the track starts within the whole book.
- Duration get startOffset; Duration get duration; String? get mimeType; int? get size; String? get fileName;
+ Duration get startOffset; Duration get duration; String? get mimeType;/// As the server names it, e.g. `mp3`, `aac`.
+ String? get codec; int? get size; String? get fileName;
 /// Create a copy of TrackInfo
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1152,20 +1153,20 @@ $TrackInfoCopyWith<TrackInfo> get copyWith => _$TrackInfoCopyWithImpl<TrackInfo>
 @override
 bool operator ==(Object other) {
   final _this = this as TrackInfo;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrackInfo&&(identical(other.index, _this.index) || other.index == _this.index)&&(identical(other.startOffset, _this.startOffset) || other.startOffset == _this.startOffset)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.mimeType, _this.mimeType) || other.mimeType == _this.mimeType)&&(identical(other.size, _this.size) || other.size == _this.size)&&(identical(other.fileName, _this.fileName) || other.fileName == _this.fileName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrackInfo&&(identical(other.index, _this.index) || other.index == _this.index)&&(identical(other.startOffset, _this.startOffset) || other.startOffset == _this.startOffset)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.mimeType, _this.mimeType) || other.mimeType == _this.mimeType)&&(identical(other.codec, _this.codec) || other.codec == _this.codec)&&(identical(other.size, _this.size) || other.size == _this.size)&&(identical(other.fileName, _this.fileName) || other.fileName == _this.fileName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TrackInfo;
-  return Object.hash(runtimeType,_this.index,_this.startOffset,_this.duration,_this.mimeType,_this.size,_this.fileName);
+  return Object.hash(runtimeType,_this.index,_this.startOffset,_this.duration,_this.mimeType,_this.codec,_this.size,_this.fileName);
 }
 
 @override
 String toString() {
   final _this = this as TrackInfo;
-  return 'TrackInfo(index: ${_this.index}, startOffset: ${_this.startOffset}, duration: ${_this.duration}, mimeType: ${_this.mimeType}, size: ${_this.size}, fileName: ${_this.fileName})';
+  return 'TrackInfo(index: ${_this.index}, startOffset: ${_this.startOffset}, duration: ${_this.duration}, mimeType: ${_this.mimeType}, codec: ${_this.codec}, size: ${_this.size}, fileName: ${_this.fileName})';
 }
 
 
@@ -1176,7 +1177,7 @@ abstract mixin class $TrackInfoCopyWith<$Res>  {
   factory $TrackInfoCopyWith(TrackInfo value, $Res Function(TrackInfo) _then) = _$TrackInfoCopyWithImpl;
 @useResult
 $Res call({
- int index, Duration startOffset, Duration duration, String? mimeType, int? size, String? fileName
+ int index, Duration startOffset, Duration duration, String? mimeType, String? codec, int? size, String? fileName
 });
 
 
@@ -1193,12 +1194,13 @@ class _$TrackInfoCopyWithImpl<$Res>
 
 /// Create a copy of TrackInfo
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? index = null,Object? startOffset = null,Object? duration = null,Object? mimeType = freezed,Object? size = freezed,Object? fileName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? index = null,Object? startOffset = null,Object? duration = null,Object? mimeType = freezed,Object? codec = freezed,Object? size = freezed,Object? fileName = freezed,}) {
   return _then(TrackInfo(
 index: null == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
 as int,startOffset: null == startOffset ? _self.startOffset : startOffset // ignore: cast_nullable_to_non_nullable
 as Duration,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
 as Duration,mimeType: freezed == mimeType ? _self.mimeType : mimeType // ignore: cast_nullable_to_non_nullable
+as String?,codec: freezed == codec ? _self.codec : codec // ignore: cast_nullable_to_non_nullable
 as String?,size: freezed == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
 as int?,fileName: freezed == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -1286,10 +1288,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int index,  Duration startOffset,  Duration duration,  String? mimeType,  int? size,  String? fileName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int index,  Duration startOffset,  Duration duration,  String? mimeType,  String? codec,  int? size,  String? fileName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TrackInfo() when $default != null:
-return $default(_that.index,_that.startOffset,_that.duration,_that.mimeType,_that.size,_that.fileName);case _:
+return $default(_that.index,_that.startOffset,_that.duration,_that.mimeType,_that.codec,_that.size,_that.fileName);case _:
   return orElse();
 
 }
@@ -1307,10 +1309,10 @@ return $default(_that.index,_that.startOffset,_that.duration,_that.mimeType,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int index,  Duration startOffset,  Duration duration,  String? mimeType,  int? size,  String? fileName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int index,  Duration startOffset,  Duration duration,  String? mimeType,  String? codec,  int? size,  String? fileName)  $default,) {final _that = this;
 switch (_that) {
 case _TrackInfo():
-return $default(_that.index,_that.startOffset,_that.duration,_that.mimeType,_that.size,_that.fileName);case _:
+return $default(_that.index,_that.startOffset,_that.duration,_that.mimeType,_that.codec,_that.size,_that.fileName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1327,10 +1329,10 @@ return $default(_that.index,_that.startOffset,_that.duration,_that.mimeType,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int index,  Duration startOffset,  Duration duration,  String? mimeType,  int? size,  String? fileName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int index,  Duration startOffset,  Duration duration,  String? mimeType,  String? codec,  int? size,  String? fileName)?  $default,) {final _that = this;
 switch (_that) {
 case _TrackInfo() when $default != null:
-return $default(_that.index,_that.startOffset,_that.duration,_that.mimeType,_that.size,_that.fileName);case _:
+return $default(_that.index,_that.startOffset,_that.duration,_that.mimeType,_that.codec,_that.size,_that.fileName);case _:
   return null;
 
 }
@@ -1342,7 +1344,7 @@ return $default(_that.index,_that.startOffset,_that.duration,_that.mimeType,_tha
 @JsonSerializable()
 
 class _TrackInfo implements TrackInfo {
-  const _TrackInfo({required this.index, required this.startOffset, required this.duration, this.mimeType, this.size, this.fileName});
+  const _TrackInfo({required this.index, required this.startOffset, required this.duration, this.mimeType, this.codec, this.size, this.fileName});
   factory _TrackInfo.fromJson(Map<String, dynamic> json) => _$TrackInfoFromJson(json);
 
 @override final  int index;
@@ -1350,6 +1352,8 @@ class _TrackInfo implements TrackInfo {
 @override final  Duration startOffset;
 @override final  Duration duration;
 @override final  String? mimeType;
+/// As the server names it, e.g. `mp3`, `aac`.
+@override final  String? codec;
 @override final  int? size;
 @override final  String? fileName;
 
@@ -1366,18 +1370,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrackInfo&&(identical(other.index, index) || other.index == index)&&(identical(other.startOffset, startOffset) || other.startOffset == startOffset)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.mimeType, mimeType) || other.mimeType == mimeType)&&(identical(other.size, size) || other.size == size)&&(identical(other.fileName, fileName) || other.fileName == fileName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrackInfo&&(identical(other.index, index) || other.index == index)&&(identical(other.startOffset, startOffset) || other.startOffset == startOffset)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.mimeType, mimeType) || other.mimeType == mimeType)&&(identical(other.codec, codec) || other.codec == codec)&&(identical(other.size, size) || other.size == size)&&(identical(other.fileName, fileName) || other.fileName == fileName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,index,startOffset,duration,mimeType,size,fileName);
+    return Object.hash(runtimeType,index,startOffset,duration,mimeType,codec,size,fileName);
 }
 
 @override
 String toString() {
-    return 'TrackInfo(index: $index, startOffset: $startOffset, duration: $duration, mimeType: $mimeType, size: $size, fileName: $fileName)';
+    return 'TrackInfo(index: $index, startOffset: $startOffset, duration: $duration, mimeType: $mimeType, codec: $codec, size: $size, fileName: $fileName)';
 }
 
 
@@ -1388,7 +1392,7 @@ abstract mixin class _$TrackInfoCopyWith<$Res> implements $TrackInfoCopyWith<$Re
   factory _$TrackInfoCopyWith(_TrackInfo value, $Res Function(_TrackInfo) _then) = __$TrackInfoCopyWithImpl;
 @override @useResult
 $Res call({
- int index, Duration startOffset, Duration duration, String? mimeType, int? size, String? fileName
+ int index, Duration startOffset, Duration duration, String? mimeType, String? codec, int? size, String? fileName
 });
 
 
@@ -1405,12 +1409,13 @@ class __$TrackInfoCopyWithImpl<$Res>
 
 /// Create a copy of TrackInfo
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? index = null,Object? startOffset = null,Object? duration = null,Object? mimeType = freezed,Object? size = freezed,Object? fileName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? index = null,Object? startOffset = null,Object? duration = null,Object? mimeType = freezed,Object? codec = freezed,Object? size = freezed,Object? fileName = freezed,}) {
   return _then(_TrackInfo(
 index: null == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
 as int,startOffset: null == startOffset ? _self.startOffset : startOffset // ignore: cast_nullable_to_non_nullable
 as Duration,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
 as Duration,mimeType: freezed == mimeType ? _self.mimeType : mimeType // ignore: cast_nullable_to_non_nullable
+as String?,codec: freezed == codec ? _self.codec : codec // ignore: cast_nullable_to_non_nullable
 as String?,size: freezed == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
 as int?,fileName: freezed == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
 as String?,

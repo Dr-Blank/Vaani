@@ -45,7 +45,7 @@ void main() {
               overrides: harness.overrides,
               child: MaterialApp(
                 home: LibraryItemPage(
-                  itemId: itemId,
+                  itemId: itemId.value,
                   extra: LibraryItemExtras(book: cachedBook(texts)),
                 ),
               ),
@@ -55,7 +55,7 @@ void main() {
           final errorBefore = tester.takeException();
           final before = _layout(tester);
 
-          harness.deliver(fullItem(texts));
+          harness.deliver(fullDetail(texts));
           await tester.pump();
           await tester.pump(const Duration(seconds: 1));
           final errorAfter = tester.takeException();

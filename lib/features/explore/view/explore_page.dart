@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shelfsdk/audiobookshelf_api.dart';
 import 'package:vaani/api/api_provider.dart';
-import 'package:vaani/api/image_provider.dart';
-import 'package:vaani/api/library_item_provider.dart';
+import 'package:vaani/app/cover_image.dart';
+import 'package:vaani_domain/vaani_domain.dart' show ItemId;
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/constants/hero_tag_conventions.dart';
 import 'package:vaani/features/explore/providers/search_controller.dart';
@@ -223,10 +223,7 @@ class BookSearchResultMini extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final item = ref.watch(libraryItemProvider(book.libraryItemId)).value;
-    final image = item == null
-        ? const AsyncValue.loading()
-        : ref.watch(coverImageProvider(item.id));
+    final image = ref.watch(coverImageProvider(ItemId(book.libraryItemId)));
     return ListTile(
       leading: SizedBox(
         width: 50,

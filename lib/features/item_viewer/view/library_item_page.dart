@@ -1,13 +1,17 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:vaani/api/library_item_provider.dart';
-import 'package:vaani/features/item_viewer/cached_book_details.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart';
 import 'package:vaani/features/item_viewer/view/library_item_sliver_app_bar.dart';
 import 'package:vaani/router/models/library_item_extras.dart';
+import 'package:vaani/router/router.dart';
 import 'package:vaani/shared/widgets/animated_theme_switcher.dart';
 import 'package:vaani/shared/widgets/expandable_description.dart';
+import 'package:vaani/shared/quips.dart';
+import 'package:vaani/shared/widgets/load_error.dart';
+import 'package:vaani_domain/vaani_domain.dart' show ItemId;
 
 import 'library_item_actions.dart';
 import 'library_item_hero_section.dart';
@@ -24,7 +28,12 @@ class LibraryItemPage extends HookConsumerWidget {
     final additionalItemData = extra is LibraryItemExtras
         ? extra as LibraryItemExtras
         : null;
-    final cached = CachedBookDetails.from(additionalItemData?.book);
+    final id = ItemId(itemId);
+    // Only a failure with nothing to show replaces the page; with cached
+    // details the page stays.
+    final failed = ref.watch(
+      itemDetailsProvider(id).select((d) => d.hasValue ? null : d.error),
+    );
     final scrollController = useScrollController();
     final showFab = useState(false);
 
@@ -92,25 +101,47 @@ class LibraryItemPage extends HookConsumerWidget {
             controller: scrollController,
             slivers: [
               LibraryItemSliverAppBar(
-                id: itemId,
+                id: id,
                 scrollController: scrollController,
               ),
-              SliverPadding(
-                // same 16dp inset as the sections below
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                sliver: LibraryItemHeroSection(
-                  itemId: itemId,
-                  extraMap: additionalItemData,
+              if (failed != null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: LoadError(
+                    error: failed,
+                    onRetry: () =>
+                        ref.read(itemDetailsProvider(id).notifier).refresh(),
+                    actions: [
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            context.pushNamed(Routes.userManagement.name),
+                        icon: const Icon(Icons.manage_accounts_outlined),
+                        label: const Text('Accounts'),
+                      ),
+                    ],
+                  ),
+                )
+              else ...[
+                SliverPadding(
+                  // same 16dp inset as the sections below
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  sliver: LibraryItemHeroSection(
+                    itemId: id,
+                    extraMap: additionalItemData,
+                  ),
                 ),
-              ),
-              // a horizontal display with dividers of metadata
-              SliverToBoxAdapter(
-                child: LibraryItemMetadata(id: itemId, cached: cached),
-              ),
-              // a row of actions like play, download, share, etc
-              SliverToBoxAdapter(child: LibraryItemActions(id: itemId)),
-              // a expandable section for book description
-              SliverToBoxAdapter(child: LibraryItemDescription(id: itemId)),
+                // a horizontal display with dividers of metadata
+                SliverToBoxAdapter(
+                  child: LibraryItemMetadata(
+                    id: id,
+                    cached: additionalItemData?.book,
+                  ),
+                ),
+                // a row of actions like play, download, share, etc
+                SliverToBoxAdapter(child: LibraryItemActions(id: id)),
+                // a expandable section for book description
+                SliverToBoxAdapter(child: LibraryItemDescription(id: id)),
+              ],
             ],
           ),
         ),
@@ -122,14 +153,14 @@ class LibraryItemPage extends HookConsumerWidget {
 class LibraryItemDescription extends HookConsumerWidget {
   const LibraryItemDescription({super.key, required this.id});
 
-  final String id;
+  final ItemId id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final item = ref.watch(libraryItemProvider(id)).value;
+    final noDescription = useQuip(Quips.noDescription);
+    final item = ref.watch(itemDetailsProvider(id)).value;
     if (item == null) return const _DescriptionPlaceholder();
-    final description =
-        item.media.metadata.description ?? 'Sorry, no description found';
+    final description = item.description ?? noDescription;
     return ExpandableDescription(title: 'About the Book', content: description);
   }
 }

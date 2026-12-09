@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'image_provider.dart';
+part of 'cover_image.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -8,15 +8,21 @@ part of 'image_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// An item's cover: the cached one, then the server's when it changed.
+/// Empty bytes when the item has none.
 
 @ProviderFor(CoverImage)
 final coverImageProvider = CoverImageFamily._();
 
+/// An item's cover: the cached one, then the server's when it changed.
+/// Empty bytes when the item has none.
 final class CoverImageProvider
     extends $StreamNotifierProvider<CoverImage, Uint8List> {
+  /// An item's cover: the cached one, then the server's when it changed.
+  /// Empty bytes when the item has none.
   CoverImageProvider._({
     required CoverImageFamily super.from,
-    required String super.argument,
+    required ItemId super.argument,
   }) : super(
          retry: null,
          name: r'coverImageProvider',
@@ -50,7 +56,10 @@ final class CoverImageProvider
   }
 }
 
-String _$coverImageHash() => r'89cc4783cbc76bb41beae34384d92fb277135c75';
+String _$coverImageHash() => r'7dbc8bdfc23da87d226a28c79dfa9bff346ac78a';
+
+/// An item's cover: the cached one, then the server's when it changed.
+/// Empty bytes when the item has none.
 
 final class CoverImageFamily extends $Family
     with
@@ -59,7 +68,7 @@ final class CoverImageFamily extends $Family
           AsyncValue<Uint8List>,
           Uint8List,
           Stream<Uint8List>,
-          String
+          ItemId
         > {
   CoverImageFamily._()
     : super(
@@ -70,18 +79,24 @@ final class CoverImageFamily extends $Family
         isAutoDispose: false,
       );
 
-  CoverImageProvider call(String itemId) =>
-      CoverImageProvider._(argument: itemId, from: this);
+  /// An item's cover: the cached one, then the server's when it changed.
+  /// Empty bytes when the item has none.
+
+  CoverImageProvider call(ItemId id) =>
+      CoverImageProvider._(argument: id, from: this);
 
   @override
   String toString() => r'coverImageProvider';
 }
 
-abstract class _$CoverImage extends $StreamNotifier<Uint8List> {
-  late final _$args = ref.$arg as String;
-  String get itemId => _$args;
+/// An item's cover: the cached one, then the server's when it changed.
+/// Empty bytes when the item has none.
 
-  Stream<Uint8List> build(String itemId);
+abstract class _$CoverImage extends $StreamNotifier<Uint8List> {
+  late final _$args = ref.$arg as ItemId;
+  ItemId get id => _$args;
+
+  Stream<Uint8List> build(ItemId id);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {

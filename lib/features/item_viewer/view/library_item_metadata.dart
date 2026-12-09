@@ -1,53 +1,92 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:vaani/api/library_item_provider.dart';
-import 'package:vaani/features/item_viewer/cached_book_details.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart';
 import 'package:vaani/shared/extensions/byte_size_format.dart';
 import 'package:vaani/shared/extensions/duration_format.dart';
-import 'package:vaani/shared/extensions/model_conversions.dart';
+import 'package:vaani/shared/quips.dart';
+import 'package:vaani_domain/vaani_domain.dart'
+    show BookDetail, BookSummary, ItemDetail, ItemId;
+
+/// Stand-ins for what a loaded book's server does not know.
+typedef MetadataQuips = ({
+  String length,
+  String size,
+  String format,
+  String published,
+});
+
+/// Texts of the metadata row; a null one is not known yet.
+typedef MetadataTexts = ({
+  String? lengthTitle,
+  String? duration,
+  String? published,
+  String? codec,
+  String? size,
+});
+
+/// What the metadata row shows for [detail], or for the shelf's [cached]
+/// copy until it arrives. Once loaded, [quips] fill what the server lacks.
+MetadataTexts metadataTexts(
+  ItemDetail? detail,
+  BookSummary? cached,
+  MetadataQuips quips,
+) {
+  if (detail case BookDetail(:final book)) {
+    final codec = detail.tracks
+        .map((t) => t.codec)
+        .firstWhere((c) => c != null, orElse: () => null);
+    return (
+      lengthTitle: detail.abridged ? 'Abridged' : 'Unabridged',
+      duration: book.duration?.smartBinaryFormat ?? quips.length,
+      published:
+          _date(detail.publishedDate) ??
+          detail.publishedYear ??
+          quips.published,
+      codec: codec?.toUpperCase() ?? quips.format,
+      size: detail.mediaSize?.readableFileSize ?? quips.size,
+    );
+  }
+  return (
+    lengthTitle: null,
+    duration: cached?.duration?.smartBinaryFormat,
+    published: null,
+    codec: null,
+    size: null,
+  );
+}
+
+/// `yyyy-mm-dd`, as servers send published dates.
+String? _date(DateTime? date) => date?.toIso8601String().substring(0, 10);
 
 class LibraryItemMetadata extends HookConsumerWidget {
-  const LibraryItemMetadata({super.key, required this.id, this.cached});
+  const LibraryItemMetadata({
+    super.key,
+    required this.id,
+    this.cached,
+    this.quips,
+  });
 
-  final String id;
+  final ItemId id;
 
   /// Shelf data shown until the full item arrives.
-  final CachedBookDetails? cached;
+  final BookSummary? cached;
+
+  /// Picked at random from [Quips] when null.
+  final MetadataQuips? quips;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final item = ref.watch(libraryItemProvider(id)).value;
-    final book = item?.media.asBookExpanded;
-    final itemBookMetadata = item?.media.metadata.asBookMetadataExpanded;
-
-    // null means not known yet: a placeholder of the same height is shown
-    final String? duration;
-    final String? published;
-    final String? size;
-    final String? codec;
-    final String? lengthTitle;
-    if (book != null) {
-      duration = book.duration.smartBinaryFormat;
-      published =
-          itemBookMetadata?.publishedDate ??
-          itemBookMetadata?.publishedYear ??
-          'Unknown';
-      size = book.size.readableFileSize;
-      codec =
-          book.audioFiles.firstOrNull?.codec.toUpperCase() ?? 'Codec & Bitrate';
-      lengthTitle = switch (itemBookMetadata?.abridged) {
-        true => 'Abridged',
-        false => 'Unabridged',
-        _ => 'Length',
-      };
-    } else {
-      final cached = this.cached;
-      duration = cached?.duration?.smartBinaryFormat;
-      published = null;
-      size = null;
-      codec = null;
-      lengthTitle = null;
-    }
+    final picked = (
+      length: useQuip(Quips.unknownLength),
+      size: useQuip(Quips.unknownSize),
+      format: useQuip(Quips.unknownFormat),
+      published: useQuip(Quips.unknownPublished),
+    );
+    final (:lengthTitle, :duration, :published, :codec, :size) = metadataTexts(
+      ref.watch(itemDetailsProvider(id)).value,
+      cached,
+      quips ?? picked,
+    );
 
     final children = [
       // duration of the book
@@ -63,7 +102,7 @@ class LibraryItemMetadata extends HookConsumerWidget {
           children: List.generate(children.length * 2 - 1, (index) {
             if (index.isEven) {
               // equal columns keep the dividers in fixed places whatever the
-              // values are, and long values ellipsize instead of overflowing
+              // values are
               return Expanded(child: children[index ~/ 2]);
             }
             return VerticalDivider(
@@ -120,23 +159,29 @@ class _MetadataItem extends StatelessWidget {
     TextStyle? style, {
     required double placeholderWidth,
   }) {
+    // a blank line of the same style keeps the exact text height, at any
+    // text scale, whether the text is there, shrunk, or still loading
+    final blank = Text(' ', style: style, maxLines: 1);
     if (text != null) {
-      return Text(
-        style: style,
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      // long texts shrink to fit the column instead of being cut off
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          blank,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(text, style: style, maxLines: 1),
+          ),
+        ],
       );
     }
-    // an empty line of the same style keeps the exact text height, at any
-    // text scale
     return Container(
       width: placeholderWidth,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(' ', style: style, maxLines: 1),
+      child: blank,
     );
   }
 }

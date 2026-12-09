@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:vaani/api/image_provider.dart';
+import 'package:vaani/app/cover_image.dart';
+import 'package:vaani_domain/vaani_domain.dart' show ItemId;
 
 part 'theme_from_cover_provider.g.dart';
 
@@ -59,7 +60,7 @@ Future<FutureOr<ColorScheme?>> themeFromCover(
 @Riverpod(keepAlive: true)
 FutureOr<ColorScheme?> themeOfLibraryItem(
   Ref ref,
-  String? itemId, {
+  ItemId? itemId, {
   Brightness brightness = Brightness.dark,
   bool highContrast = false,
 }) async {

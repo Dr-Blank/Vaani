@@ -4,21 +4,20 @@ import 'dart:typed_data';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:hooks_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart';
-import 'package:vaani/api/api_provider.dart';
-import 'package:vaani/api/image_provider.dart';
-import 'package:vaani/api/library_item_provider.dart' as provider;
-import 'package:vaani/features/downloads/providers/download_manager.dart';
-import 'package:vaani/features/player/core/audiobook_player.dart' as core;
-import 'package:vaani/features/player/providers/audiobook_player.dart';
+import 'package:shelfsdk/audiobookshelf_api.dart' show LibraryItemExpanded;
+import 'package:vaani/app/cover_image.dart';
+import 'package:vaani/api/library_item_provider.dart' as legacy;
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/data/models/account.dart';
+import 'package:vaani/features/downloads/providers/download_manager.dart';
+import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart';
+import 'package:vaani/features/player/core/audiobook_player.dart' as core;
+import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
-import 'package:vaani_domain/vaani_domain.dart' show AccountId, BackendKind;
-import 'package:vaani_domain/vaani_domain.dart' as domain;
 import 'package:vaani/settings/models/app_settings.dart' as model;
+import 'package:vaani_domain/vaani_domain.dart';
 
-const itemId = 'li_1';
+const itemId = ItemId('li_1');
 
 /// Screen sizes the item page has to hold steady on.
 const itemViewerScreens = {
@@ -83,99 +82,64 @@ const _duration = Duration(hours: 10, minutes: 30);
 const _size = 512 * 1024 * 1024;
 
 /// Shelf data for a book in a series.
-domain.BookSummary cachedBook(BookTexts t) => domain.BookSummary(
-  id: const domain.ItemId(itemId),
-  libraryId: const domain.LibraryId('lib_1'),
+BookSummary cachedBook(BookTexts t) => BookSummary(
+  id: itemId,
+  libraryId: const LibraryId('lib_1'),
   title: t.title,
   subtitle: t.subtitle,
-  authors: [domain.AuthorRef(name: t.author)],
+  authors: [AuthorRef(name: t.author)],
   narrators: [t.narrator],
-  series: [domain.SeriesRef(name: t.series, sequence: t.sequence)],
+  series: [SeriesRef(name: t.series, sequence: t.sequence)],
   duration: _duration,
 );
 
-LibraryItemExpanded fullItem(BookTexts t) => LibraryItem.expanded(
-  id: itemId,
-  ino: '1',
-  libraryId: 'lib_1',
-  folderId: 'fol_1',
-  path: '/',
-  relPath: '/',
-  isFile: false,
-  mtime: DateTime(2024),
-  ctime: DateTime(2024),
-  birthtime: DateTime(2024),
-  addedAt: DateTime(2024),
-  updatedAt: DateTime(2024),
-  isMissing: false,
-  isInvalid: false,
-  mediaType: MediaType.book,
-  media: Media.bookExpanded(
-    libraryItemId: itemId,
-    metadata: MediaMetadata.bookExpanded(
-      title: t.title,
-      subtitle: t.subtitle,
-      authors: [Author.minified(id: 'au_1', name: t.author)],
-      narrators: t.narrator.split(', '),
-      series: [
-        Series.sequence(id: 'se_1', name: t.series, sequence: t.sequence),
-      ],
-      description: t.description,
-      publishedYear: t.publishedYear,
-      abridged: false,
+/// The same book as the item page loads it.
+BookDetail fullDetail(BookTexts t) => BookDetail(
+  book: cachedBook(t).copyWith(narrators: t.narrator.split(', ')),
+  description: t.description,
+  publishedYear: t.publishedYear,
+  tracks: const [
+    TrackInfo(
+      index: 1,
+      startOffset: Duration.zero,
+      duration: _duration,
+      codec: 'aac',
+      size: _size,
     ),
-    tags: const [],
-    audioFiles: [
-      AudioFile(
-        index: 1,
-        ino: '2',
-        metadata: FileMetadata(
-          filename: 'a.m4b',
-          ext: '.m4b',
-          path: '/a.m4b',
-          relPath: 'a.m4b',
-          size: _size,
-          mtime: DateTime(2024),
-          ctime: DateTime(2024),
-          birthtime: DateTime(2024),
-        ),
-        addedAt: DateTime(2024),
-        updatedAt: DateTime(2024),
-        manuallyVerified: false,
-        exclude: false,
-        duration: _duration,
-        bitRate: 64000,
-        codec: 'aac',
-        timeBase: '1/44100',
-        channels: 2,
-        channelLayout: 'stereo',
-        chapters: const [],
-        metaTags: const AudioMetaTags(),
-        mimeType: 'audio/mp4',
-      ),
-    ],
-    chapters: const [],
-    duration: _duration,
-    size: _size,
-    tracks: const [],
-  ),
-  libraryFiles: const [],
-  size: _size,
-) as LibraryItemExpanded;
+  ],
+);
 
-class _FakeLibraryItem extends provider.LibraryItem {
-  _FakeLibraryItem(this._stream);
+class _FakeItemDetails extends ItemDetails {
+  _FakeItemDetails(this._harness);
 
-  final Stream<LibraryItemExpanded> _stream;
+  final ItemViewerHarness _harness;
 
   @override
-  Stream<LibraryItemExpanded> build(String id) => _stream;
+  Stream<ItemDetail> build(ItemId id) async* {
+    if (_harness.detail case final detail?) yield detail;
+    if (_harness.error case final error?) throw error;
+    yield* _harness._items.stream;
+  }
+}
+
+class _Cover extends CoverImage {
+  _Cover(this._bytes);
+
+  final Uint8List _bytes;
+
+  @override
+  Stream<Uint8List> build(ItemId id) => Stream.value(_bytes);
+}
+
+class _NeverLoadingLegacyItem extends legacy.LibraryItem {
+  @override
+  Stream<LibraryItemExpanded> build(String id) =>
+      StreamController<LibraryItemExpanded>().stream;
 }
 
 class _NeverLoadingCover extends CoverImage {
   @override
-  Stream<Uint8List> build(String itemId) =>
-      StreamController<Uint8List>().stream;
+  Stream<Uint8List> build(ItemId id) => StreamController<Uint8List>().stream;
 }
 
 class _FakeSettings extends AppSettings {
@@ -202,42 +166,54 @@ class _NotDownloaded extends IsItemDownloaded {
 }
 
 /// Holds the page in the state before the full item arrives until the test
-/// calls [deliver].
+/// calls [deliver] or [fail].
 class ItemViewerHarness {
-  final _items = StreamController<LibraryItemExpanded>.broadcast();
+  ItemViewerHarness({this.progress, this.detail, this.error, this.cover});
 
-  void deliver(LibraryItemExpanded item) => _items.add(item);
+  /// The listener's progress as kept on the device.
+  final Progress? progress;
 
-  List<Override> get overrides {
-    final user = User.withSessionAndMostRecentProgress(
-      id: 'u1',
-      username: 'user',
-      type: UserType.user,
-      createdAt: DateTime(2024),
-    );
-    return [
-      provider.libraryItemProvider.overrideWith2(
-        (_) => _FakeLibraryItem(_items.stream),
-      ),
-      coverImageProvider.overrideWith2((_) => _NeverLoadingCover()),
-      appSettingsProvider.overrideWith(_FakeSettings.new),
-      activeAccountProvider.overrideWith(
-        (ref) => Stream.value(
-          Account(
-            id: const AccountId('acc'),
-            kind: BackendKind.audiobookshelf,
-            serverUrl: Uri.parse('http://localhost'),
-            userId: 'u1',
-            username: 'user',
-          ),
+  /// Shown at once, before anything the test delivers.
+  final ItemDetail? detail;
+
+  /// Fails the first load with this.
+  final Object? error;
+
+  /// Cover image bytes; without them the cover never loads.
+  final Uint8List? cover;
+
+  final _items = StreamController<ItemDetail>.broadcast();
+
+  void deliver(ItemDetail item) => _items.add(item);
+
+  void fail(Object error) => _items.addError(error);
+
+  List<Override> get overrides => [
+    itemDetailsProvider.overrideWith2((_) => _FakeItemDetails(this)),
+    itemProgressProvider(itemId).overrideWith((ref) => Stream.value(progress)),
+    legacy.libraryItemProvider.overrideWith2((_) => _NeverLoadingLegacyItem()),
+    coverImageProvider.overrideWith2(
+      (_) => switch (cover) {
+        final bytes? => _Cover(bytes),
+        null => _NeverLoadingCover(),
+      },
+    ),
+    appSettingsProvider.overrideWith(_FakeSettings.new),
+    activeAccountProvider.overrideWith(
+      (ref) => Stream.value(
+        Account(
+          id: const AccountId('acc'),
+          kind: BackendKind.audiobookshelf,
+          serverUrl: Uri.parse('http://localhost'),
+          userId: 'u1',
+          username: 'user',
         ),
       ),
-      audiobookPlayerProvider.overrideWith(_FakePlayer.new),
-      meProvider.overrideWith((ref) => user),
-      isItemDownloadingProvider.overrideWith2((_) => _NotDownloading()),
-      isItemDownloadedProvider.overrideWith2((_) => _NotDownloaded()),
-      downloadHistoryProvider(group: itemId)
-          .overrideWith((ref) async => <TaskRecord>[]),
-    ];
-  }
+    ),
+    audiobookPlayerProvider.overrideWith(_FakePlayer.new),
+    isItemDownloadingProvider.overrideWith2((_) => _NotDownloading()),
+    isItemDownloadedProvider.overrideWith2((_) => _NotDownloaded()),
+    downloadHistoryProvider(group: itemId.value)
+        .overrideWith((ref) async => <TaskRecord>[]),
+  ];
 }

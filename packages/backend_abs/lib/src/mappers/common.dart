@@ -60,6 +60,23 @@ DateTime utc(DateTime time) => time.toUtc();
 
 DateTime? utcOrNull(DateTime? time) => time?.toUtc();
 
+/// A time sent as text. One without a zone, such as a bare date, is read as
+/// UTC, so its day is the same on every device.
+DateTime? parseUtc(String? text) {
+  final time = DateTime.tryParse(text ?? '');
+  if (time == null || time.isUtc) return time;
+  return DateTime.utc(
+    time.year,
+    time.month,
+    time.day,
+    time.hour,
+    time.minute,
+    time.second,
+    time.millisecond,
+    time.microsecond,
+  );
+}
+
 /// ABS sends `""` for many unset text fields.
 String? nonEmpty(String? text) => text == null || text.isEmpty ? null : text;
 

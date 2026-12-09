@@ -46,6 +46,7 @@
       "startOffset": 0,
       "duration": 20000000,
       "mimeType": "audio/mpeg",
+      "codec": "mp3",
       "size": 80532,
       "fileName": "Standalone.mp3"
     }

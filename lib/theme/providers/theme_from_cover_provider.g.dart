@@ -121,7 +121,7 @@ final class ThemeOfLibraryItemProvider
     with $FutureModifier<ColorScheme?>, $FutureProvider<ColorScheme?> {
   ThemeOfLibraryItemProvider._({
     required ThemeOfLibraryItemFamily super.from,
-    required (String?, {Brightness brightness, bool highContrast})
+    required (ItemId?, {Brightness brightness, bool highContrast})
     super.argument,
   }) : super(
          retry: null,
@@ -150,7 +150,7 @@ final class ThemeOfLibraryItemProvider
   @override
   FutureOr<ColorScheme?> create(Ref ref) {
     final argument =
-        this.argument as (String?, {Brightness brightness, bool highContrast});
+        this.argument as (ItemId?, {Brightness brightness, bool highContrast});
     return themeOfLibraryItem(
       ref,
       argument.$1,
@@ -171,13 +171,13 @@ final class ThemeOfLibraryItemProvider
 }
 
 String _$themeOfLibraryItemHash() =>
-    r'0b2df397b2938003a9de6beb6d4204401a05370c';
+    r'e3d82ec450f6ec2d9cbeb9fdab152291e5ebc9b0';
 
 final class ThemeOfLibraryItemFamily extends $Family
     with
         $FunctionalFamilyOverride<
           FutureOr<ColorScheme?>,
-          (String?, {Brightness brightness, bool highContrast})
+          (ItemId?, {Brightness brightness, bool highContrast})
         > {
   ThemeOfLibraryItemFamily._()
     : super(
@@ -189,7 +189,7 @@ final class ThemeOfLibraryItemFamily extends $Family
       );
 
   ThemeOfLibraryItemProvider call(
-    String? itemId, {
+    ItemId? itemId, {
     Brightness brightness = Brightness.dark,
     bool highContrast = false,
   }) => ThemeOfLibraryItemProvider._(

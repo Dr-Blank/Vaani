@@ -2,15 +2,20 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/backend_registry.dart';
+import 'package:vaani/app/cover_image.dart';
 import 'package:vaani/data/downloads/file_fetcher.dart';
+import 'package:vaani/data/local/cover_cache.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani/data/local/snapshot_store.dart';
 import 'package:vaani/data/models/account.dart';
 import 'package:vaani/data/repositories/account_repository.dart';
 import 'package:vaani/data/repositories/backend_source.dart';
+import 'package:vaani/data/repositories/cover_repository.dart';
+import 'package:vaani/db/cache_manager.dart' show imageCacheManager;
 import 'package:vaani/data/repositories/download_repository.dart';
 import 'package:vaani/data/repositories/home_repository.dart';
 import 'package:vaani/data/repositories/item_repository.dart';
@@ -210,6 +215,25 @@ Future<ItemRepository> itemRepository(Ref ref) async {
   );
 }
 
+/// For requests the app makes itself, outside a backend, such as covers.
+@Riverpod(keepAlive: true)
+http.Client httpClient(Ref ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return client;
+}
+
+@Riverpod(keepAlive: true)
+Future<CoverRepository> coverRepository(Ref ref) async {
+  final account = await _activeAccountId(ref);
+  return CoverRepository(
+    FileCoverCache(() => imageCacheManager),
+    _backendOf(ref, account),
+    await ref.watch(itemRepositoryProvider.future),
+    ref.watch(httpClientProvider),
+  );
+}
+
 @Riverpod(keepAlive: true)
 Future<HomeRepository> homeRepository(Ref ref) async {
   final account = await _activeAccountId(ref);
@@ -272,6 +296,7 @@ void backgroundSync(Ref ref) {
         final playback = await ref.read(playbackRepositoryProvider.future);
         final downloads = await ref.read(downloadRepositoryProvider.future);
         final items = await ref.read(itemRepositoryProvider.future);
+        final covers = await ref.read(coverRepositoryProvider.future);
         final libraries = await ref.read(libraryRepositoryProvider.future);
         if (!ref.mounted || ref.read(backendProvider).value != backend) return;
         playback.uploadInBackground();
@@ -281,7 +306,12 @@ void backgroundSync(Ref ref) {
           (event) =>
               switch (event) {
                 ProgressChanged(progress: final p) => progress.applyRemote(p),
-                ItemChanged(:final itemId) => items.changed(itemId),
+                ItemChanged(:final itemId) => Future.wait([
+                  items.changed(itemId),
+                  covers.changed(itemId).then((_) {
+                    if (ref.mounted) ref.invalidate(coverImageProvider(itemId));
+                  }),
+                ]),
                 ItemRemoved(:final itemId) => items.removed(itemId),
                 LibrariesChanged() => libraries.refreshAll(),
                 UserChanged() => Future<void>.value(),

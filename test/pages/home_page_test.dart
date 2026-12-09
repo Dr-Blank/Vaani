@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaani/api/image_provider.dart';
+import 'package:vaani/app/cover_image.dart';
 import 'package:vaani/features/home/providers/home_shelves_provider.dart';
 import 'package:vaani/pages/home_page.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
@@ -33,8 +33,7 @@ class _FailsOnRefresh extends HomeShelves {
 
 class _NoCover extends CoverImage {
   @override
-  Stream<Uint8List> build(String itemId) =>
-      StreamController<Uint8List>().stream;
+  Stream<Uint8List> build(ItemId id) => StreamController<Uint8List>().stream;
 }
 
 class _Settings extends AppSettings {

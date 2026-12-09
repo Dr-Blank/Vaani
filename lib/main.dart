@@ -21,6 +21,7 @@ import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/theme/providers/system_theme_provider.dart';
 import 'package:vaani/theme/providers/theme_from_cover_provider.dart';
 import 'package:vaani/theme/theme.dart';
+import 'package:vaani_domain/vaani_domain.dart' show ItemId;
 
 final appLogger = Logger('vaani');
 
@@ -82,16 +83,17 @@ class MyApp extends ConsumerWidget {
       try {
         final player = ref.watch(audiobookPlayerProvider);
         if (player.book != null) {
+          final playingId = ItemId(player.book!.libraryItemId);
           final themeLight = ref.watch(
             themeOfLibraryItemProvider(
-              player.book!.libraryItemId,
+              playingId,
               highContrast: shouldUseHighContrast,
               brightness: Brightness.light,
             ),
           );
           final themeDark = ref.watch(
             themeOfLibraryItemProvider(
-              player.book!.libraryItemId,
+              playingId,
               highContrast: shouldUseHighContrast,
               brightness: Brightness.dark,
             ),

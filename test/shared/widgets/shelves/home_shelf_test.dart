@@ -4,14 +4,13 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaani/api/image_provider.dart';
+import 'package:vaani/app/cover_image.dart';
 import 'package:vaani/shared/widgets/shelves/home_shelf.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 class _NoCover extends CoverImage {
   @override
-  Stream<Uint8List> build(String itemId) =>
-      StreamController<Uint8List>().stream;
+  Stream<Uint8List> build(ItemId id) => StreamController<Uint8List>().stream;
 }
 
 Future<void> _pump(WidgetTester tester, Shelf shelf) => tester.pumpWidget(

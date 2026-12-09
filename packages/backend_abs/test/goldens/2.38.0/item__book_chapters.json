@@ -83,6 +83,7 @@
       "startOffset": 0,
       "duration": 30000000,
       "mimeType": "audio/mp4",
+      "codec": "aac",
       "size": 6939,
       "fileName": "First Book.m4b"
     }

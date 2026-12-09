@@ -11,6 +11,7 @@ import 'package:vaani/shared/extensions/chapter.dart' show ChapterDuration;
 import 'package:vaani/shared/extensions/duration_format.dart'
     show DurationFormat;
 import 'package:vaani/shared/hooks.dart' show useTimer;
+import 'package:vaani/shared/quips.dart';
 
 class ChapterSelectionButton extends HookConsumerWidget {
   const ChapterSelectionButton({super.key});
@@ -47,6 +48,7 @@ class ChapterSelectionModal extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final noChapters = useQuip(Quips.noChapters);
     final currentChapter = ref.watch(currentPlayingChapterProvider);
     final currentBook = ref.watch(currentlyPlayingBookProvider);
     final notifier = ref.watch(audiobookPlayerProvider);
@@ -76,8 +78,8 @@ class ChapterSelectionModal extends HookConsumerWidget {
         Expanded(
           child: Scrollbar(
             child: SingleChildScrollView(
-              child: currentBook?.chapters == null
-                  ? const Text('No chapters found')
+              child: currentBook?.chapters.isNotEmpty != true
+                  ? Text(noChapters)
                   : Column(
                       children: currentBook!.chapters.map((chapter) {
                         final isCurrent = currentChapterIndex == chapter.id;

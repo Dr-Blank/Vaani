@@ -96,6 +96,9 @@ abstract class TrackInfo with _$TrackInfo {
     required Duration startOffset,
     required Duration duration,
     String? mimeType,
+
+    /// As the server names it, e.g. `mp3`, `aac`.
+    String? codec,
     int? size,
     String? fileName,
   }) = _TrackInfo;

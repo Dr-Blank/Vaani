@@ -569,6 +569,91 @@ final class ItemRepositoryProvider
 
 String _$itemRepositoryHash() => r'778fd71059f8ef6b177293af4ac2509b73e42387';
 
+/// For requests the app makes itself, outside a backend, such as covers.
+
+@ProviderFor(httpClient)
+final httpClientProvider = HttpClientProvider._();
+
+/// For requests the app makes itself, outside a backend, such as covers.
+
+final class HttpClientProvider
+    extends $FunctionalProvider<http.Client, http.Client, http.Client>
+    with $Provider<http.Client> {
+  /// For requests the app makes itself, outside a backend, such as covers.
+  HttpClientProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'httpClientProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$httpClientHash();
+
+  @$internal
+  @override
+  $ProviderElement<http.Client> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  http.Client create(Ref ref) {
+    return httpClient(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(http.Client value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<http.Client>(value),
+    );
+  }
+}
+
+String _$httpClientHash() => r'7ec49beae0f15115de79f9aa98dbd250130e26d8';
+
+@ProviderFor(coverRepository)
+final coverRepositoryProvider = CoverRepositoryProvider._();
+
+final class CoverRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<CoverRepository>,
+          CoverRepository,
+          FutureOr<CoverRepository>
+        >
+    with $FutureModifier<CoverRepository>, $FutureProvider<CoverRepository> {
+  CoverRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'coverRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$coverRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<CoverRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<CoverRepository> create(Ref ref) {
+    return coverRepository(ref);
+  }
+}
+
+String _$coverRepositoryHash() => r'829d88179770f43a4a125cd82f1d655d6185d84b';
+
 @ProviderFor(homeRepository)
 final homeRepositoryProvider = HomeRepositoryProvider._();
 
@@ -783,4 +868,4 @@ final class BackgroundSyncProvider extends $FunctionalProvider<void, void, void>
   }
 }
 
-String _$backgroundSyncHash() => r'a5f33298945916ada1b5361b4f16e42a4153069a';
+String _$backgroundSyncHash() => r'bd16f11fbccd19cf0066b48238b105a5fe5b7da9';

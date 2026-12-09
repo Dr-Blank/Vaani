@@ -127,11 +127,13 @@ ItemDetail mapItemDetail(AbsUrls urls, abs.LibraryItem item) {
     case BookSummary():
       final meta = mapBookMeta(media.metadata);
       final (chapters, tracks, ebook) = switch (media) {
-        abs.BookExpanded(:final chapters, :final tracks, :final ebookFile) => (
-          chapters,
-          [for (final track in tracks) mapAudioTrack(track)],
-          ebookFile,
-        ),
+        abs.BookExpanded(
+          :final chapters,
+          :final tracks,
+          :final audioFiles,
+          :final ebookFile,
+        ) =>
+          (chapters, _expandedTracks(tracks, audioFiles), ebookFile),
         abs.Book(:final chapters, :final audioFiles, :final ebookFile) => (
           chapters,
           _tracksFromFiles(audioFiles),
@@ -144,7 +146,7 @@ ItemDetail mapItemDetail(AbsUrls urls, abs.LibraryItem item) {
         description: nonEmpty(meta.description),
         publisher: nonEmpty(meta.publisher),
         publishedYear: nonEmpty(meta.publishedYear),
-        publishedDate: utcOrNull(DateTime.tryParse(meta.publishedDate ?? '')),
+        publishedDate: parseUtc(meta.publishedDate),
         language: nonEmpty(meta.language),
         isbn: nonEmpty(meta.isbn),
         asin: nonEmpty(meta.asin),
@@ -185,6 +187,7 @@ Episode mapEpisode(abs.PodcastEpisode episode) {
       startOffset: Duration.zero,
       duration: duration,
       mimeType: file.mimeType,
+      codec: nonEmpty(file.codec),
       size: file.metadata.size,
       fileName: file.metadata.filename,
     ),
@@ -216,14 +219,28 @@ Chapter mapChapter(abs.BookChapter chapter) => Chapter(
   title: chapter.title,
 );
 
-TrackInfo mapAudioTrack(abs.AudioTrack track) => TrackInfo(
+/// A session or expanded item track; its [codec] is only on the audio file.
+TrackInfo mapAudioTrack(abs.AudioTrack track, {String? codec}) => TrackInfo(
   index: track.index,
   startOffset: track.startOffset,
   duration: track.duration,
   mimeType: track.mimeType,
+  codec: nonEmpty(codec),
   size: track.metadata?.size,
   fileName: track.metadata?.filename,
 );
+
+/// A track and its audio file share the index.
+List<TrackInfo> _expandedTracks(
+  List<abs.AudioTrack> tracks,
+  List<abs.AudioFile> files,
+) {
+  final codecs = {for (final file in files) file.index: file.codec};
+  return [
+    for (final track in tracks)
+      mapAudioTrack(track, codec: codecs[track.index]),
+  ];
+}
 
 List<TrackInfo> _tracksFromFiles(List<abs.AudioFile> files) {
   final playable = files.where((file) => !file.exclude).toList()
@@ -237,6 +254,7 @@ List<TrackInfo> _tracksFromFiles(List<abs.AudioFile> files) {
         startOffset: offset,
         duration: file.duration,
         mimeType: file.mimeType,
+        codec: nonEmpty(file.codec),
         size: file.metadata.size,
         fileName: file.metadata.filename,
       ),

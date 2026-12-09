@@ -41,6 +41,7 @@
             "startOffset": 0,
             "duration": 15000000,
             "mimeType": "audio/mpeg",
+            "codec": "mp3",
             "size": 60596,
             "fileName": "Episode 1.mp3"
           }
@@ -91,6 +92,7 @@
             "startOffset": 0,
             "duration": 15000000,
             "mimeType": "audio/mpeg",
+            "codec": "mp3",
             "size": 60596,
             "fileName": "Episode 3.mp3"
           }
@@ -134,6 +136,7 @@
             "startOffset": 0,
             "duration": 15000000,
             "mimeType": "audio/mpeg",
+            "codec": "mp3",
             "size": 60596,
             "fileName": "Episode 2.mp3"
           }
@@ -177,6 +180,7 @@
             "startOffset": 0,
             "duration": 15000000,
             "mimeType": "audio/mpeg",
+            "codec": "mp3",
             "size": 60596,
             "fileName": "Episode 1.mp3"
           }

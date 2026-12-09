@@ -7,6 +7,7 @@ import 'package:vaani/features/home/providers/home_shelves_provider.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/settings/app_settings_provider.dart'
     show appSettingsProvider;
+import 'package:vaani/shared/quips.dart';
 import 'package:vaani/shared/widgets/load_error.dart';
 
 import '../shared/widgets/shelves/home_shelf.dart';
@@ -17,6 +18,7 @@ class HomePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final views = ref.watch(homeShelvesProvider);
+    final noShelves = useQuip(Quips.noShelves);
     final scrollController = useScrollController();
     final appSettings = ref.watch(appSettingsProvider);
     final homePageSettings = appSettings.homePageSettings;
@@ -47,7 +49,7 @@ class HomePage extends HookConsumerWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('No shelves to display'),
+                    Text(noShelves),
                     // try again button
                     ElevatedButton(
                       onPressed: () async {

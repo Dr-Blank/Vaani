@@ -6,8 +6,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:miniplayer/miniplayer.dart';
-import 'package:vaani/api/image_provider.dart';
-import 'package:vaani/api/library_item_provider.dart';
+import 'package:vaani/app/cover_image.dart';
+import 'package:vaani_domain/vaani_domain.dart' show ItemId;
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/features/player/providers/currently_playing_provider.dart';
 import 'package:vaani/features/player/providers/player_form.dart';
@@ -32,15 +32,11 @@ class AudiobookPlayer extends HookConsumerWidget {
     if (currentBook == null) {
       return const SizedBox.shrink();
     }
-    final itemBeingPlayed = ref.watch(
-      libraryItemProvider(currentBook.libraryItemId),
-    );
     final player = ref.watch(audiobookPlayerProvider);
-    final imageOfItemBeingPlayed = itemBeingPlayed.value != null
-        ? ref.watch(coverImageProvider(itemBeingPlayed.value!.id))
-        : null;
-    final imgWidget = imageOfItemBeingPlayed?.value != null
-        ? Image.memory(imageOfItemBeingPlayed!.value!, fit: BoxFit.cover)
+    final playingId = ItemId(currentBook.libraryItemId);
+    final imageOfItemBeingPlayed = ref.watch(coverImageProvider(playingId));
+    final imgWidget = imageOfItemBeingPlayed.value != null
+        ? Image.memory(imageOfItemBeingPlayed.value!, fit: BoxFit.cover)
         : const BookCoverSkeleton();
 
     final playPauseController = useAnimationController(
@@ -62,7 +58,7 @@ class AudiobookPlayer extends HookConsumerWidget {
     // theme from image
     final imageTheme = ref.watch(
       themeOfLibraryItemProvider(
-        itemBeingPlayed.value?.id,
+        playingId,
         brightness: Theme.of(context).brightness,
         highContrast:
             appSettings.themeSettings.highContrast ||
