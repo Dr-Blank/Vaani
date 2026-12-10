@@ -8,7 +8,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 /// Commented out are rejected quips
 ///
 /// The metadata row lists ([unknownLength] to [unknownPublished]) sit in a
-/// narrow column: short texts read best there, longer ones are scaled down.
+/// narrow column, which picks only the ones that fit it ([pickFittingQuip]).
 abstract final class Quips {
   /// A book whose length the server does not know.
   static const unknownLength = [
@@ -55,6 +55,7 @@ abstract final class Quips {
     'before it was cool',
     'not on record',
     'some year or other',
+    'yesteryear',
   ];
 
   /// A book without a description.
@@ -97,6 +98,26 @@ abstract final class Quips {
 /// One of [quips] at random.
 String pickQuip(List<String> quips, [Random? random]) =>
     quips[(random ?? Random()).nextInt(quips.length)];
+
+/// One of the [quips] whose [width] is at most [maxWidth], chosen by [roll]
+/// (in `[0, 1)`), so the same roll keeps the same pick while the room stays
+/// the same. When none fits, the narrowest.
+String pickFittingQuip(
+  List<String> quips, {
+  required double roll,
+  required double maxWidth,
+  required double Function(String quip) width,
+}) {
+  final widths = {for (final quip in quips) quip: width(quip)};
+  final fitting = [
+    for (final MapEntry(key: quip, value: w) in widths.entries)
+      if (w <= maxWidth) quip,
+  ];
+  if (fitting.isEmpty) {
+    return widths.entries.reduce((a, b) => b.value < a.value ? b : a).key;
+  }
+  return fitting[(roll * fitting.length).floor().clamp(0, fitting.length - 1)];
+}
 
 /// One of [quips], kept while the widget lives so it does not change on
 /// every rebuild.
