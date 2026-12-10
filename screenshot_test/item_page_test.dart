@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaani/features/item_viewer/view/library_item_metadata.dart';
@@ -57,41 +59,35 @@ void main() {
     );
   });
 
-  testWidgets('item metadata, longest quips, small phone', (tester) async {
-    final detail = fullDetail(shortTexts);
-    await screenshot(
-      tester,
-      'item-quips',
-      const Scaffold(
-        body: Padding(
-          padding: EdgeInsets.only(top: 40),
-          child: LibraryItemMetadata(
-            id: itemId,
-            quips: (
-              length: 'time is just a concept',
-              size: 'no scale handy',
-              format: 'some kind of audio',
-              published: 'some year or other',
-            ),
+  for (final width in [320.0, 600.0]) {
+    testWidgets('item metadata, quips, ${width.round()} px', (tester) async {
+      final detail = fullDetail(shortTexts);
+      await screenshot(
+        tester,
+        'item-quips-${width.round()}',
+        Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.only(top: 40),
+            child: LibraryItemMetadata(id: itemId, random: Random(0)),
           ),
         ),
-      ),
-      size: const Size(320, 200),
-      overrides: ItemViewerHarness(
-        detail: detail.copyWith(
-          book: detail.book.copyWith(duration: null),
-          publishedYear: null,
-          tracks: const [
-            TrackInfo(
-              index: 1,
-              startOffset: Duration.zero,
-              duration: Duration(hours: 1),
-            ),
-          ],
-        ),
-      ).overrides,
-    );
-  });
+        size: Size(width, 200),
+        overrides: ItemViewerHarness(
+          detail: detail.copyWith(
+            book: detail.book.copyWith(duration: null),
+            publishedYear: null,
+            tracks: const [
+              TrackInfo(
+                index: 1,
+                startOffset: Duration.zero,
+                duration: Duration(hours: 1),
+              ),
+            ],
+          ),
+        ).overrides,
+      );
+    });
+  }
 
   testWidgets('item page, failed with nothing cached', (tester) async {
     await screenshot(

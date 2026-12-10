@@ -53,10 +53,6 @@ Progress _progress({bool finished = false}) => Progress(
 
 final _playButton = find.byType(FilledButton);
 
-/// How far a metadata quip may shrink to fit its column on the narrowest
-/// phone before it is too small to read comfortably.
-const _minQuipScale = 0.8;
-
 bool _enabled(WidgetTester tester) =>
     tester.widget<FilledButton>(_playButton).onPressed != null;
 
@@ -83,90 +79,125 @@ void main() {
     expect(find.text(shortTexts.description), findsOneWidget);
   });
 
-  // Every quip of the metadata row at least once, on the narrowest phone.
-  final rounds = [
-    Quips.unknownLength,
-    Quips.unknownSize,
-    Quips.unknownFormat,
-    Quips.unknownPublished,
-  ].map((l) => l.length).reduce(max);
-  for (var i = 0; i < rounds; i++) {
-    String at(List<String> quips) => quips[i % quips.length];
-    final quips = (
-      length: at(Quips.unknownLength),
-      size: at(Quips.unknownSize),
-      format: at(Quips.unknownFormat),
-      published: at(Quips.unknownPublished),
+  group('a book the server knows little about', () {
+    final detail = fullDetail(shortTexts);
+    final unknownDetail = detail.copyWith(
+      book: detail.book.copyWith(duration: null),
+      publishedYear: null,
+      tracks: const [
+        TrackInfo(
+          index: 1,
+          startOffset: Duration.zero,
+          duration: Duration(hours: 1),
+        ),
+      ],
     );
-    testWidgets('a book the server knows little about shows $quips on a '
-        'small phone, whole, at the height of known values', (tester) async {
-      Future<double> rowHeight(BookDetail detail) async {
-        await tester.pumpWidget(
-          ProviderScope(
-            // a fresh scope, so the new detail is the one shown
-            key: UniqueKey(),
-            overrides: ItemViewerHarness(detail: detail).overrides,
-            child: MaterialApp(
-              home: Scaffold(
-                body: LibraryItemMetadata(id: itemId, quips: quips),
-              ),
-            ),
-          ),
-        );
-        await _settle(tester);
-        expect(tester.takeException(), isNull);
-        return tester.getSize(find.byType(LibraryItemMetadata)).height;
-      }
 
-      tester.view.physicalSize = const Size(320, 568);
+    /// Pumps the row for [detail] and returns its height.
+    Future<double> pumpRow(
+      WidgetTester tester,
+      BookDetail detail, {
+      double width = 320,
+      Random? random,
+      MetadataQuips? quips,
+    }) async {
+      tester.view.physicalSize = Size(width, 568);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final detail = fullDetail(shortTexts);
-
-      final known = await rowHeight(detail);
-      final unknown = await rowHeight(
-        detail.copyWith(
-          book: detail.book.copyWith(duration: null),
-          publishedYear: null,
-          tracks: const [
-            TrackInfo(
-              index: 1,
-              startOffset: Duration.zero,
-              duration: Duration(hours: 1),
-            ),
-          ],
+      final row = quips == null
+          ? LibraryItemMetadata(id: itemId, random: random)
+          : LibraryItemMetadata(id: itemId, random: random, quips: quips);
+      await tester.pumpWidget(
+        ProviderScope(
+          // a fresh scope, so the new detail is the one shown
+          key: UniqueKey(),
+          overrides: ItemViewerHarness(detail: detail).overrides,
+          child: MaterialApp(home: Scaffold(body: row)),
         ),
       );
+      await _settle(tester);
+      expect(tester.takeException(), isNull);
+      return tester.getSize(find.byType(LibraryItemMetadata)).height;
+    }
 
-      final tooLong = <String>[];
-      for (final quip in [
-        quips.length,
-        quips.size,
-        quips.format,
-        quips.published,
-      ]) {
-        expect(find.text(quip), findsOneWidget);
-        final text = tester.renderObject<RenderBox>(find.text(quip)).size;
-        final box = tester
-            .renderObject<RenderBox>(
-              find.ancestor(
-                of: find.text(quip),
-                matching: find.byType(FittedBox),
-              ),
-            )
-            .size;
-        final scale = box.width / text.width;
-        if (scale < _minQuipScale) {
-          tooLong.add(
-            '"$quip" shrinks to ${(scale * 100).round()}% '
-            '(${text.width.round()} px into ${box.width.round()} px)',
-          );
+    /// Each quip shown: its text, how far it shrinks to fit, and its style.
+    List<({String quip, double scale, bool italic})> shownQuips(
+      WidgetTester tester,
+      Iterable<String> quips,
+    ) => [
+      for (final quip in quips.toSet())
+        if (find.text(quip).evaluate().isNotEmpty)
+          (
+            quip: quip,
+            scale:
+                tester
+                    .renderObject<RenderBox>(
+                      find.ancestor(
+                        of: find.text(quip),
+                        matching: find.byType(FittedBox),
+                      ),
+                    )
+                    .size
+                    .width /
+                tester.renderObject<RenderBox>(find.text(quip)).size.width,
+            italic:
+                tester.widget<Text>(find.text(quip)).style?.fontStyle ==
+                FontStyle.italic,
+          ),
+    ];
+
+    final allQuips = [
+      ...Quips.unknownLength,
+      ...Quips.unknownSize,
+      ...Quips.unknownFormat,
+      ...Quips.unknownPublished,
+    ];
+
+    testWidgets('shows quips on a small phone in italic, whole, at the height '
+        'of known values, whichever are picked', (tester) async {
+      final known = await pumpRow(tester, detail);
+      for (var seed = 0; seed < 30; seed++) {
+        final unknown = await pumpRow(
+          tester,
+          unknownDetail,
+          random: Random(seed),
+        );
+        final shown = shownQuips(tester, allQuips);
+        expect(shown, hasLength(4), reason: 'seed $seed');
+        for (final (:quip, :scale, :italic) in shown) {
+          expect(scale, greaterThanOrEqualTo(1), reason: '"$quip" shrinks');
+          expect(italic, isTrue, reason: '"$quip" is not italic');
         }
+        expect(unknown, known, reason: 'seed $seed');
       }
-      expect(tooLong, isEmpty, reason: 'pick shorter quips');
-      expect(unknown, known);
     });
-  }
+
+    testWidgets('shows a long quip whole where it fits', (tester) async {
+      const long = 'time is just a concept';
+      await pumpRow(
+        tester,
+        unknownDetail,
+        width: 800,
+        quips: (
+          length: [long],
+          size: Quips.unknownSize,
+          format: Quips.unknownFormat,
+          published: Quips.unknownPublished,
+        ),
+      );
+      expect(shownQuips(tester, [long]).single.scale, greaterThanOrEqualTo(1));
+    });
+
+    testWidgets('known values are not in italic', (tester) async {
+      await pumpRow(tester, detail);
+      for (final text in ['1965', 'AAC']) {
+        expect(
+          tester.widget<Text>(find.text(text)).style?.fontStyle,
+          isNot(FontStyle.italic),
+        );
+      }
+    });
+  });
 
   testWidgets('an abridged book shows so, with its full published date', (
     tester,

@@ -29,6 +29,42 @@ void main() {
     expect(seen, Quips.unknownLength.toSet());
   });
 
+  group('pickFittingQuip', () {
+    const quips = ['tiny', 'a fair bit longer', 'mid size'];
+    double width(String quip) => quip.length * 10.0;
+
+    test('picks only quips that fit, and every one of them', () {
+      final seen = {
+        for (var roll = 0.0; roll < 1; roll += 0.01)
+          pickFittingQuip(quips, roll: roll, maxWidth: 80, width: width),
+      };
+      expect(seen, {'tiny', 'mid size'});
+    });
+
+    test('with room for all, any quip can be picked', () {
+      final seen = {
+        for (var roll = 0.0; roll < 1; roll += 0.01)
+          pickFittingQuip(quips, roll: roll, maxWidth: 1000, width: width),
+      };
+      expect(seen, quips.toSet());
+    });
+
+    test('the same roll and room give the same quip', () {
+      String pick() =>
+          pickFittingQuip(quips, roll: 0.7, maxWidth: 80, width: width);
+      expect(pick(), pick());
+    });
+
+    test('when none fits, picks the narrowest', () {
+      for (final roll in [0.0, 0.5, 0.99]) {
+        expect(
+          pickFittingQuip(quips, roll: roll, maxWidth: 10, width: width),
+          'tiny',
+        );
+      }
+    });
+  });
+
   testWidgets('a widget keeps its quip across rebuilds', (tester) async {
     final shown = <String>[];
     final rebuild = ValueNotifier(0);
