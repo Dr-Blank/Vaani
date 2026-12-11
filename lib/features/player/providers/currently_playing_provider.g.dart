@@ -8,60 +8,63 @@ part of 'currently_playing_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The item loaded in the player, if any.
 
-@ProviderFor(currentlyPlayingBook)
-final currentlyPlayingBookProvider = CurrentlyPlayingBookProvider._();
+@ProviderFor(nowPlaying)
+final nowPlayingProvider = NowPlayingProvider._();
 
-final class CurrentlyPlayingBookProvider
-    extends $FunctionalProvider<BookExpanded?, BookExpanded?, BookExpanded?>
-    with $Provider<BookExpanded?> {
-  CurrentlyPlayingBookProvider._()
+/// The item loaded in the player, if any.
+
+final class NowPlayingProvider
+    extends $FunctionalProvider<NowPlaying?, NowPlaying?, NowPlaying?>
+    with $Provider<NowPlaying?> {
+  /// The item loaded in the player, if any.
+  NowPlayingProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'currentlyPlayingBookProvider',
+        name: r'nowPlayingProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$currentlyPlayingBookHash();
+  String debugGetCreateSourceHash() => _$nowPlayingHash();
 
   @$internal
   @override
-  $ProviderElement<BookExpanded?> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<NowPlaying?> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  BookExpanded? create(Ref ref) {
-    return currentlyPlayingBook(ref);
+  NowPlaying? create(Ref ref) {
+    return nowPlaying(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(BookExpanded? value) {
+  Override overrideWithValue(NowPlaying? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<BookExpanded?>(value),
+      providerOverride: $SyncValueProvider<NowPlaying?>(value),
     );
   }
 }
 
-String _$currentlyPlayingBookHash() =>
-    r'e4258694c8f0d1e89651b330fae0f672ca13a484';
+String _$nowPlayingHash() => r'c87f158fc848f5d2281c2ab0e5968360248a2f37';
 
-/// provided the current chapter of the book being played
+/// The chapter being played; changes only when the chapter does.
 
 @ProviderFor(currentPlayingChapter)
 final currentPlayingChapterProvider = CurrentPlayingChapterProvider._();
 
-/// provided the current chapter of the book being played
+/// The chapter being played; changes only when the chapter does.
 
 final class CurrentPlayingChapterProvider
-    extends $FunctionalProvider<BookChapter?, BookChapter?, BookChapter?>
-    with $Provider<BookChapter?> {
-  /// provided the current chapter of the book being played
+    extends $FunctionalProvider<Chapter?, Chapter?, Chapter?>
+    with $Provider<Chapter?> {
+  /// The chapter being played; changes only when the chapter does.
   CurrentPlayingChapterProvider._()
     : super(
         from: null,
@@ -78,75 +81,22 @@ final class CurrentPlayingChapterProvider
 
   @$internal
   @override
-  $ProviderElement<BookChapter?> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<Chapter?> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  BookChapter? create(Ref ref) {
+  Chapter? create(Ref ref) {
     return currentPlayingChapter(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(BookChapter? value) {
+  Override overrideWithValue(Chapter? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<BookChapter?>(value),
+      providerOverride: $SyncValueProvider<Chapter?>(value),
     );
   }
 }
 
 String _$currentPlayingChapterHash() =>
-    r'e0f852292a37561d1480854983aa37c3644888a0';
-
-/// provides the book metadata of the currently playing book
-
-@ProviderFor(currentBookMetadata)
-final currentBookMetadataProvider = CurrentBookMetadataProvider._();
-
-/// provides the book metadata of the currently playing book
-
-final class CurrentBookMetadataProvider
-    extends
-        $FunctionalProvider<
-          BookMetadataExpanded?,
-          BookMetadataExpanded?,
-          BookMetadataExpanded?
-        >
-    with $Provider<BookMetadataExpanded?> {
-  /// provides the book metadata of the currently playing book
-  CurrentBookMetadataProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'currentBookMetadataProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$currentBookMetadataHash();
-
-  @$internal
-  @override
-  $ProviderElement<BookMetadataExpanded?> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  BookMetadataExpanded? create(Ref ref) {
-    return currentBookMetadata(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(BookMetadataExpanded? value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<BookMetadataExpanded?>(value),
-    );
-  }
-}
-
-String _$currentBookMetadataHash() =>
-    r'f537ef4ef19280bc952de658ecf6520c535ae344';
+    r'72fbed8e63d98d55e8ef427415792402e149f707';

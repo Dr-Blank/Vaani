@@ -512,7 +512,7 @@ final class _Playback implements PlaybackApi {
         message: 'session has no tracks',
       );
     }
-    return mapPlaybackSession(_b._urls, session);
+    return mapPlaybackSession(_b._urls, session, authHeaders: _b._authHeaders);
   }
 
   @override

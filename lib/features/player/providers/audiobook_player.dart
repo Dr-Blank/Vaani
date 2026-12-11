@@ -1,6 +1,5 @@
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:vaani/api/api_provider.dart';
 import 'package:vaani/features/player/core/audiobook_player.dart' as core;
 
 part 'audiobook_player.g.dart';
@@ -9,37 +8,34 @@ final _logger = Logger('AudiobookPlayerProvider');
 
 const playerId = 'audiobook_player';
 
-/// Simple because it doesn't rebuild when the player state changes
-/// it only rebuilds when the token changes
+/// The one player of the app. Simple because it doesn't rebuild when the
+/// player state changes; it needs no account, so it never rebuilds.
 @Riverpod(keepAlive: true)
 class SimpleAudiobookPlayer extends _$SimpleAudiobookPlayer {
   @override
   core.AudiobookPlayer build() {
-    final api = ref.watch(authenticatedApiProvider);
-    final player = core.AudiobookPlayer(api.token!, api.baseUrl);
-
+    final player = core.AudiobookPlayer();
     ref.onDispose(player.dispose);
     _logger.finer('created simple player');
-
     return player;
   }
 }
 
+/// The player, notifying when its state or loaded item changes.
 @Riverpod(keepAlive: true)
 class AudiobookPlayer extends _$AudiobookPlayer {
   @override
   core.AudiobookPlayer build() {
     final player = ref.watch(simpleAudiobookPlayerProvider);
-
-    ref.onDispose(player.dispose);
-
-    final subscription = player.playerStateStream.listen((_) {
+    final states = player.playerStateStream.listen((_) {
       ref.notifyListeners();
     });
-    ref.onDispose(subscription.cancel);
-
+    final loads = player.currentStream.listen((_) {
+      ref.notifyListeners();
+    });
+    ref.onDispose(states.cancel);
+    ref.onDispose(loads.cancel);
     _logger.finer('created player');
-
     return player;
   }
 

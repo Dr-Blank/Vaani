@@ -22,7 +22,7 @@ final audioBookMiniplayerController = MiniplayerController();
 bool isPlayerActive(Ref ref) {
   try {
     final player = ref.watch(audiobookPlayerProvider);
-    if (player.book != null) {
+    if (player.current != null) {
       return true;
     } else {
       final playerHeight = ref.watch(playerHeightProvider);

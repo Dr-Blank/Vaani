@@ -104,4 +104,4 @@ final class IsPlayerActiveProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$isPlayerActiveHash() => r'2c7ca125423126fb5f0ef218d37bc8fe0ca9ec98';
+String _$isPlayerActiveHash() => r'eafd9915f9095ae1ac793cf0c8bd159e6c64d4be';

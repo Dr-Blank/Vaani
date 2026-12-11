@@ -14,7 +14,7 @@ class PlayerSpeedAdjustButton extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final player = ref.watch(audiobookPlayerProvider);
-    final bookId = player.book?.libraryItemId ?? '_';
+    final bookId = player.current?.itemId.value ?? '_';
     final bookSettings = ref.watch(bookSettingsProvider(bookId));
     final appSettings = ref.watch(appSettingsProvider);
     final notifier = ref.watch(audiobookPlayerProvider.notifier);

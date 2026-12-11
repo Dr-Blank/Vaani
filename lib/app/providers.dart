@@ -25,6 +25,7 @@ import 'package:vaani/data/repositories/recent_searches_repository.dart';
 import 'package:vaani/data/repositories/search_repository.dart';
 import 'package:vaani/data/repositories/playback_repository.dart';
 import 'package:vaani/data/repositories/progress_repository.dart';
+import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 part 'providers.g.dart';
@@ -179,7 +180,10 @@ Directory downloadsDirectory(Ref ref) =>
     throw UnimplementedError('override downloadsDirectoryProvider at startup');
 
 @Riverpod(keepAlive: true)
-FileFetcher fileFetcher(Ref ref) => BackgroundFileFetcher();
+FileFetcher fileFetcher(Ref ref) => BackgroundFileFetcher(
+  requiresWiFi: () =>
+      ref.read(appSettingsProvider).downloadSettings.requiresWiFi,
+);
 
 // Repositories below belong to the active account and are rebuilt only when
 // it changes. They don't watch the backend: their cached data stays readable

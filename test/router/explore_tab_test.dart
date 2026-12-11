@@ -75,7 +75,7 @@ void main() {
         activeFilterValuesProvider.overrideWith(_Values.new),
         recentSearchesProvider.overrideWith(_Recents.new),
         searchRepositoryProvider.overrideWith((ref) async => _Search()),
-        currentlyPlayingBookProvider.overrideWithValue(null),
+        nowPlayingProvider.overrideWithValue(null),
         isPlayerActiveProvider.overrideWithValue(false),
       ],
     );

@@ -1,15 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:vaani/api/library_item_provider.dart' show libraryItemProvider;
 import 'package:vaani/app/providers.dart'
     show activeAccountProvider, progressRepositoryProvider;
-import 'package:vaani/features/downloads/providers/download_manager.dart'
-    show downloadManagerProvider, isItemDownloadedProvider;
+import 'package:vaani/features/downloads/providers/downloads.dart';
+import 'package:vaani/features/downloads/view/download_action.dart';
 import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart'
     show itemProgressProvider;
 import 'package:vaani/features/item_viewer/view/actions/play_button.dart'
-    show playOrPauseItem;
+    show playOrPauseFrom;
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/shared/utils.dart';
@@ -49,17 +48,17 @@ class ItemActionsSheet extends HookConsumerWidget {
     final progress =
         ref.watch(itemProgressProvider(item.id)).value ?? book?.progress;
     final player = ref.watch(audiobookPlayerProvider);
-    final inPlayer = player.book?.libraryItemId == item.id.value;
+    final inPlayer = player.current?.itemId == item.id;
     final serverUrl = ref.watch(
       activeAccountProvider.select((a) => a.value?.serverUrl),
     );
-    // Downloads still go through the server's own item type.
-    final legacy = book == null
+    // Null until known; any download, finished or not, can be removed.
+    final downloaded = book == null
         ? null
-        : ref.watch(libraryItemProvider(item.id.value)).value;
-    final downloaded = legacy == null
-        ? null
-        : ref.watch(isItemDownloadedProvider(legacy)).value;
+        : switch (ref.watch(itemDownloadProvider(item.id))) {
+            AsyncData(:final value) => value != null,
+            _ => null,
+          };
 
     void close() => Navigator.of(context).pop();
 
@@ -107,8 +106,8 @@ class ItemActionsSheet extends HookConsumerWidget {
                 title: Text(playLabel),
                 onTap: () {
                   close();
-                  playOrPauseItem(
-                    ProviderScope.containerOf(origin, listen: false),
+                  playOrPauseFrom(
+                    origin,
                     item.id,
                     startAt: progress?.isFinished ?? false
                         ? Duration.zero
@@ -116,18 +115,20 @@ class ItemActionsSheet extends HookConsumerWidget {
                   );
                 },
               ),
-            if (legacy != null && downloaded == false)
+            if (downloaded == false)
               ListTile(
                 leading: const Icon(Icons.download_outlined),
                 title: const Text('Download'),
                 onTap: () {
                   close();
-                  ref
-                      .read(downloadManagerProvider.notifier)
-                      .queueAudioBookDownload(legacy);
+                  runDownloadAction(
+                    origin,
+                    'Could not download ${item.title}',
+                    (container) => downloadItem(container, item.id),
+                  );
                 },
               ),
-            if (legacy != null && downloaded == true)
+            if (downloaded == true)
               ListTile(
                 leading: const Icon(Icons.delete_outline),
                 title: const Text('Remove download'),
@@ -150,9 +151,12 @@ class ItemActionsSheet extends HookConsumerWidget {
                     ),
                   );
                   if (remove != true) return;
-                  await ref
-                      .read(downloadManagerProvider.notifier)
-                      .deleteDownloadedItem(legacy);
+                  if (!context.mounted) return;
+                  await runDownloadAction(
+                    context,
+                    'Could not remove ${item.title}',
+                    (container) => removeDownload(container, item.id),
+                  );
                   if (context.mounted) close();
                 },
               ),

@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart';
 import 'package:vaani/features/item_viewer/view/actions/download_button.dart';
-import 'package:vaani/features/item_viewer/view/actions/more_sheet.dart';
 import 'package:vaani/features/item_viewer/view/actions/play_button.dart';
 import 'package:vaani/features/item_viewer/view/item_cover_image.dart';
 import 'package:vaani/main.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/shared/utils.dart';
+import 'package:vaani/shared/widgets/item_actions_menu.dart';
 import 'package:vaani/shared/widgets/not_implemented.dart';
 import 'package:vaani_domain/vaani_domain.dart' show ItemId;
 
@@ -22,9 +22,11 @@ class LibraryItemActions extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final loaded = ref.watch(itemDetailsProvider(id).select((d) => d.hasValue));
+    final summary = ref.watch(
+      itemDetailsProvider(id).select((d) => d.value?.summary),
+    );
     final playButton = ItemPlayButton(id: id);
-    if (!loaded) {
+    if (summary == null) {
       return _ActionsLayout(
         playButton: playButton,
         actions: const [
@@ -57,7 +59,11 @@ class LibraryItemActions extends HookConsumerWidget {
           icon: const Icon(Icons.share_rounded),
         ),
         ItemDownloadButton(id: id),
-        ItemMoreButton(id: id),
+        IconButton(
+          tooltip: 'More options',
+          onPressed: () => showItemActions(context, summary),
+          icon: const Icon(Icons.more_vert_rounded),
+        ),
       ],
     );
   }

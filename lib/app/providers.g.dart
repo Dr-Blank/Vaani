@@ -487,7 +487,7 @@ final class FileFetcherProvider
   }
 }
 
-String _$fileFetcherHash() => r'1d142edf2bab9fdcc7023207c91e970b27faad16';
+String _$fileFetcherHash() => r'ce2f06b80dd017a1ad519ac60d4e64fae990c356';
 
 @ProviderFor(libraryRepository)
 final libraryRepositoryProvider = LibraryRepositoryProvider._();

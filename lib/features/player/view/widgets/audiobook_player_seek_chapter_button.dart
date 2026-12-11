@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart';
 import 'package:vaani/constants/sizes.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 
@@ -20,34 +19,6 @@ class AudiobookPlayerSeekChapterButton extends HookConsumerWidget {
     /// time into the current chapter to determine if we should go to the previous chapter or the start of the current chapter
     const doNotSeekBackIfLessThan = Duration(seconds: 5);
 
-    /// seek forward to the next chapter
-    void seekForward() {
-      final index = player.book!.chapters.indexOf(player.currentChapter!);
-      if (index < player.book!.chapters.length - 1) {
-        player.seek(player.book!.chapters[index + 1].start + offset);
-      } else {
-        player.seek(player.currentChapter!.end);
-      }
-    }
-
-    /// seek backward to the previous chapter or the start of the current chapter
-    void seekBackward() {
-      final currentPlayingChapterIndex = player.book!.chapters.indexOf(
-        player.currentChapter!,
-      );
-      final chapterPosition =
-          player.positionInBook - player.currentChapter!.start;
-      BookChapter chapterToSeekTo;
-      // if player position is less than 5 seconds into the chapter, go to the previous chapter
-      if (chapterPosition < doNotSeekBackIfLessThan &&
-          currentPlayingChapterIndex > 0) {
-        chapterToSeekTo = player.book!.chapters[currentPlayingChapterIndex - 1];
-      } else {
-        chapterToSeekTo = player.currentChapter!;
-      }
-      player.seek(chapterToSeekTo.start + offset);
-    }
-
     return IconButton(
       tooltip: isForward ? 'Next chapter' : 'Previous chapter',
       icon: Icon(
@@ -55,19 +26,30 @@ class AudiobookPlayerSeekChapterButton extends HookConsumerWidget {
         size: AppElementSizes.iconSizeSmall,
       ),
       onPressed: () {
-        if (player.book == null) {
-          return;
-        }
+        final playing = player.current;
+        if (playing == null) return;
+        final chapters = playing.chapters;
+        final current = player.currentChapter;
         // if chapter does not exist, go to the start or end of the book
-        if (player.currentChapter == null) {
-          player.seek(isForward ? player.book!.duration : Duration.zero);
+        if (current == null) {
+          player.seek(isForward ? playing.duration : Duration.zero);
           return;
         }
+        final index = chapters.indexOf(current);
         if (isForward) {
-          seekForward();
-        } else {
-          seekBackward();
+          player.seek(
+            index < chapters.length - 1
+                ? chapters[index + 1].start + offset
+                : current.end,
+          );
+          return;
         }
+        // less than 5 seconds into the chapter: go to the previous one
+        final intoChapter = player.positionInBook - current.start;
+        final target = intoChapter < doNotSeekBackIfLessThan && index > 0
+            ? chapters[index - 1]
+            : current;
+        player.seek(target.start + offset);
       },
     );
   }

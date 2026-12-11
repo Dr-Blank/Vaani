@@ -96,6 +96,19 @@ void main() {
     expect(await stored(), isEmpty);
   });
 
+  test('a discarded session leaves no progress, history or upload', () async {
+    final playback = repo();
+
+    final session = await playback.start(alphaDetail, client: _client);
+    await playback.discard(session.id);
+    await playback.uploadPending();
+
+    expect(await stored(), isEmpty);
+    expect(await progress.get(alpha), isNull);
+    expect(await backend.progress.get(alpha), isNull);
+    expect(await serverListening(), Duration.zero);
+  });
+
   test('a local session resumes where the device left off', () async {
     await progress.save(progressAt(alpha, const Duration(minutes: 9), t0));
 

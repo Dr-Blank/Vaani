@@ -1,318 +1,262 @@
-/// a wrapper around the audioplayers package to manage the audio player instance
-///
-/// this is needed as audiobook can be a list of audio files instead of a single file
+/// Plays one item, whose audio may be split over several tracks, through
+/// one just_audio player. Positions in and out are within the whole item.
 library;
 
-import 'package:collection/collection.dart';
+import 'dart:async';
+
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:logging/logging.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart';
+import 'package:synchronized/synchronized.dart';
+import 'package:vaani/features/player/core/now_playing.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/settings/models/app_settings.dart';
-import 'package:vaani/shared/extensions/model_conversions.dart';
-import 'package:vaani/shared/extensions/obfuscation.dart';
+import 'package:vaani_domain/vaani_domain.dart';
+
+export 'now_playing.dart';
 
 final _logger = Logger('AudiobookPlayer');
 
-/// returns the sum of the duration of all the previous tracks before the [index]
-Duration sumOfTracks(BookExpanded book, int? index) {
-  _logger.fine('Calculating sum of tracks for index: $index');
-  // return 0 if index is less than 0
-  if (index == null || index < 0) {
-    _logger.warning('Index is null or less than 0, returning 0');
-    return Duration.zero;
-  }
-  final total = book.tracks
-      .sublist(0, index)
-      .fold<Duration>(
-        Duration.zero,
-        (previousValue, element) => previousValue + element.duration,
-      );
-  _logger.fine('Sum of tracks for index: $index is $total');
-  return total;
+/// Called with what is about to be unloaded and where it stopped.
+typedef UnloadHandler = Future<void> Function(
+  NowPlaying unloaded,
+  Duration position,
+);
+
+/// The session has no track the player can start from.
+class NothingToPlay implements Exception {
+  const NothingToPlay(this.item);
+
+  final ItemId item;
+
+  @override
+  String toString() => 'NothingToPlay: no playable track for ${item.value}';
 }
 
-/// returns the [AudioTrack] to play based on the [position] in the [book]
-AudioTrack getTrackToPlay(BookExpanded book, Duration position) {
-  _logger.fine('Getting track to play for position: $position');
-  final track = book.tracks.firstWhere((element) {
-    return element.startOffset <= position &&
-        (element.startOffset + element.duration) >= position;
-  }, orElse: () => book.tracks.last);
-  _logger.fine('Track to play for position: $position is $track');
-  return track;
-}
-
-/// will manage the audio player instance
 class AudiobookPlayer extends AudioPlayer {
-  // constructor which takes in the BookExpanded object
-  AudiobookPlayer(this.token, this.baseUrl) : super() {
-    // set the source of the player to the first track in the book
-    _logger.config('Setting up audiobook player');
-  }
+  AudiobookPlayer({NotificationSettings Function()? notificationSettings})
+    : _notificationSettings =
+          notificationSettings ??
+          (() => loadOrCreateAppSettings().notificationSettings);
 
-  /// the [BookExpanded] being played
-  BookExpanded? _book;
+  final NotificationSettings Function() _notificationSettings;
 
-  // /// the [BookExpanded] trying to be played
-  // BookExpanded? _intended_book;
+  NowPlaying? _current;
 
-  /// the [BookExpanded] being played
-  ///
-  /// to set the book, use [setSourceAudiobook]
-  BookExpanded? get book => _book;
+  /// The item loaded, if any. Set with [open].
+  NowPlaying? get current => _current;
 
-  /// the authentication token to access the [AudioTrack.contentUrl]
-  final String token;
+  final _currentChanges = StreamController<NowPlaying?>.broadcast();
 
-  /// the base url for the audio files
-  final Uri baseUrl;
+  /// Emits [current] each time [open] changes it.
+  Stream<NowPlaying?> get currentStream => _currentChanges.stream;
 
-  // the current index of the audio file in the [book]
-  // final int _currentIndex = 0;
+  /// The tracks queued now, in order: see [playableRun].
+  List<PlayableTrack> _queued = const [];
 
-  // available audio tracks
-  int? get availableTracks => _book?.tracks.length;
+  final _unloadHandlers = <UnloadHandler>[];
 
-  /// sets the current [AudioTrack] as the source of the player
-  Future<void> setSourceAudiobook(
-    BookExpanded? book, {
-    bool preload = true,
-    // int? initialIndex,
+  /// [handler] runs, and is waited for, before an item is unloaded.
+  void addUnloadHandler(UnloadHandler handler) => _unloadHandlers.add(handler);
+
+  void removeUnloadHandler(UnloadHandler handler) =>
+      _unloadHandlers.remove(handler);
+
+  final _opening = Lock();
+
+  /// Loads [next] to play from [initialPosition], or its session's start;
+  /// null unloads. Positions at the very end start over. [artUri] is shown
+  /// in the media notification and must be a local file: the system fetches
+  /// it without auth. Throws, with nothing loaded, when [next] can't play.
+  /// Calls run one after another, in order.
+  Future<void> open(
+    NowPlaying? next, {
     Duration? initialPosition,
-    List<Uri>? downloadedUris,
-    Uri? artworkUri,
-  }) async {
-    _logger.finer(
-      'Initial position: $initialPosition, Downloaded URIs: $downloadedUris',
-    );
-    final appSettings = loadOrCreateAppSettings();
-    if (book == null) {
-      _book = null;
-      _logger.info('Book is null, stopping player');
-      return stop();
-    }
+    Uri? artUri,
+    bool preload = true,
+  }) => _opening.synchronized(
+    () => _open(
+      next,
+      initialPosition: initialPosition,
+      artUri: artUri,
+      preload: preload,
+    ),
+  );
 
-    if (_book == book) {
-      _logger.info('Book is the same, doing nothing');
+  Future<void> _open(
+    NowPlaying? next, {
+    required Duration? initialPosition,
+    required Uri? artUri,
+    required bool preload,
+  }) async {
+    if (_current case final previous?) {
+      final position = positionInBook;
+      for (final handler in [..._unloadHandlers]) {
+        try {
+          await handler(previous, position);
+        } on Object catch (e, st) {
+          _logger.warning('Unload handler failed', e, st);
+        }
+      }
+    }
+    // Cleared before stopping: the pause that stop() causes must not be
+    // reported to the session the handlers just closed.
+    _current = null;
+    _queued = const [];
+    await stop();
+    _current = next;
+    if (next == null) {
+      _currentChanges.add(null);
+      _logger.info('Unloaded');
       return;
     }
-    _logger.info('Setting source for book: $book');
-
-    _logger.fine('Stopping player');
-    await stop();
-
-    _book = book;
-
-    // some calculations to set the initial index and position
-    // initialPosition is of the entire book not just the current track
-    // hence first we need to calculate the current track which will be used to set the initial position
-    // then we set the initial index to the current track index and position as the remaining duration from the position
-    // after subtracting the duration of all the previous tracks
-    // initialPosition ;
-    final trackToPlay = getTrackToPlay(book, initialPosition ?? Duration.zero);
-    final initialIndex = book.tracks.indexOf(trackToPlay);
-    final initialPositionInTrack = initialPosition != null
-        ? initialPosition - trackToPlay.startOffset
-        : null;
-
-    _logger.finer('Setting audioSource');
-    await setAudioSource(
-      preload: preload,
-      initialIndex: initialIndex,
-      initialPosition: initialPositionInTrack,
-      ConcatenatingAudioSource(
-        useLazyPreparation: true,
-        children: book.tracks.map((track) {
-          final retrievedUri = _getUri(
-            track,
-            downloadedUris,
-            baseUrl: baseUrl,
-            token: token,
-          );
-          _logger.fine(
-            'Setting source for track: ${track.title}, URI: ${retrievedUri.obfuscate()}',
-          );
-          return AudioSource.uri(
-            retrievedUri,
-            tag: MediaItem(
-              // Specify a unique ID for each media item:
-              id: book.libraryItemId + track.index.toString(),
-              // Metadata to display in the notification:
-              title: appSettings.notificationSettings.primaryTitle
-                  .formatNotificationTitle(book),
-              album: appSettings.notificationSettings.secondaryTitle
-                  .formatNotificationTitle(book),
-              artUri:
-                  artworkUri ??
-                  Uri.parse(
-                    '$baseUrl/api/items/${book.libraryItemId}/cover?token=$token&width=800',
-                  ),
-            ),
-          );
-        }).toList(),
-      ),
-    ).catchError((error) {
-      _logger.shout('Error in setting audio source: $error');
-      return null;
-    });
-  }
-
-  /// toggles the player between play and pause
-  Future<void> togglePlayPause() {
-    // check if book is set
-    if (_book == null) {
-      _logger.warning('No book is set, not toggling play/pause');
+    var start = initialPosition ?? next.session.startPosition;
+    if (next.duration > Duration.zero &&
+        start >= next.duration - const Duration(seconds: 1)) {
+      start = Duration.zero;
     }
-
-    // TODO refactor this to cover all the states
-    return switch (playerState) {
-      PlayerState(playing: var isPlaying) => isPlaying ? pause() : play(),
-    };
+    _queued = playableRun(next.session.tracks, start);
+    if (_queued.isEmpty) {
+      // Kept loaded, its unload would save position 0 over where it was.
+      _current = null;
+      _currentChanges.add(null);
+      throw NothingToPlay(next.itemId);
+    }
+    _currentChanges.add(next);
+    final at = locateInRun(_queued, start);
+    final settings = _notificationSettings();
+    _logger.info(
+      'Loading ${next.itemId.value} at $start, '
+      '${_queued.length} of ${next.session.tracks.length} tracks',
+    );
+    try {
+      await setAudioSource(
+        ConcatenatingAudioSource(
+          useLazyPreparation: true,
+          children: [
+            for (final track in _queued)
+              AudioSource.uri(
+                track.uri,
+                headers: track.headers.isEmpty ? null : track.headers,
+                tag: MediaItem(
+                  id: '${next.itemId.value}#${track.index}',
+                  title: settings.primaryTitle.formatNotificationTitle(next),
+                  album: settings.secondaryTitle.formatNotificationTitle(next),
+                  artUri: artUri,
+                ),
+              ),
+          ],
+        ),
+        initialIndex: at.index,
+        initialPosition: at.offset,
+        preload: preload,
+      );
+    } on Object catch (e, st) {
+      _logger.severe('Could not load ${next.itemId.value}', e, st);
+      // Nothing plays, so nothing must be reported for it.
+      _current = null;
+      _queued = const [];
+      _currentChanges.add(null);
+      rethrow;
+    }
   }
 
-  /// need to override getDuration and getCurrentPosition to return according to the book instead of the current track
-  /// this is because the book can be a list of audio files and the player is only aware of the current track
-  /// so we need to calculate the duration and current position based on the book
+  Future<void> togglePlayPause() => playing ? pause() : play();
 
+  /// Seeks within the whole item, or within track [index] when given (as
+  /// skipping to the next or previous track does). Outside the queued
+  /// tracks it stops at their nearest end.
   @override
   Future<void> seek(Duration? positionInBook, {int? index}) async {
-    if (_book == null) {
-      _logger.warning('No book is set, not seeking');
-      return;
-    }
-    if (positionInBook == null) {
-      _logger.warning('Position given is null, not seeking');
-      return;
-    }
-    final tracks = _book!.tracks;
-    final trackToPlay = getTrackToPlay(_book!, positionInBook);
-    final index = tracks.indexOf(trackToPlay);
-    final positionInTrack = positionInBook - trackToPlay.startOffset;
-    return super.seek(positionInTrack, index: index);
+    if (_queued.isEmpty || positionInBook == null) return;
+    final at = seekTarget(_queued, positionInBook, index: index);
+    return super.seek(at.offset, index: at.index);
   }
 
-  /// a convenience method to get position in the book instead of the current track position
-  Duration get positionInBook {
-    if (_book == null) {
-      return Duration.zero;
-    }
-    return position + _book!.tracks[sequenceState!.currentIndex].startOffset;
+  Duration _offsetOfCurrentTrack() {
+    if (_queued.isEmpty) return Duration.zero;
+    final index = (currentIndex ?? 0).clamp(0, _queued.length - 1);
+    return _queued[index].startOffset;
   }
 
-  /// a convenience method to get the buffered position in the book instead of the current track position
-  Duration get bufferedPositionInBook {
-    if (_book == null) {
-      return Duration.zero;
-    }
-    return bufferedPosition +
-        _book!.tracks[sequenceState!.currentIndex].startOffset;
-  }
+  /// The position within the whole item.
+  Duration get positionInBook =>
+      _queued.isEmpty ? Duration.zero : position + _offsetOfCurrentTrack();
 
-  /// streams to override to suit the book instead of the current track
-  // - positionStream
-  // - bufferedPositionStream
+  Duration get bufferedPositionInBook => _queued.isEmpty
+      ? Duration.zero
+      : bufferedPosition + _offsetOfCurrentTrack();
 
   @override
-  Stream<Duration> get positionStream {
-    // return the positionInBook stream
-    return super.positionStream.map((position) {
-      if (_book == null) {
-        return Duration.zero;
-      }
-      return position + _book!.tracks[sequenceState!.currentIndex].startOffset;
-    });
-  }
+  Stream<Duration> get positionStream => super.positionStream.map(
+    (p) => _queued.isEmpty ? Duration.zero : p + _offsetOfCurrentTrack(),
+  );
 
   @override
-  Stream<Duration> get bufferedPositionStream {
-    return super.bufferedPositionStream.map((position) {
-      if (_book == null) {
-        return Duration.zero;
-      }
-      return position + _book!.tracks[sequenceState!.currentIndex].startOffset;
-    });
+  Stream<Duration> get bufferedPositionStream =>
+      super.bufferedPositionStream.map(
+        (p) => _queued.isEmpty ? Duration.zero : p + _offsetOfCurrentTrack(),
+      );
+
+  /// Like [positionStream], at most twice a second.
+  Stream<Duration> get slowPositionStream => createPositionStream(
+    steps: 100,
+    minPeriod: const Duration(milliseconds: 500),
+    maxPeriod: const Duration(seconds: 1),
+  ).map((p) => _queued.isEmpty ? Duration.zero : p + _offsetOfCurrentTrack());
+
+  Chapter? get currentChapter => _current?.chapterAt(positionInBook);
+
+  @override
+  Future<void> dispose() async {
+    await _currentChanges.close();
+    return super.dispose();
   }
-
-  /// a convenience getter for slow position stream
-  Stream<Duration> get slowPositionStream {
-    final superPositionStream = createPositionStream(
-      steps: 100,
-      minPeriod: const Duration(milliseconds: 500),
-      maxPeriod: const Duration(seconds: 1),
-    );
-    // now we need to map the position to the book instead of the current track
-    return superPositionStream.map((position) {
-      if (_book == null) {
-        return Duration.zero;
-      }
-      return position + _book!.tracks[sequenceState!.currentIndex].startOffset;
-    });
-  }
-
-  /// get current chapter
-  BookChapter? get currentChapter {
-    if (_book == null) {
-      return null;
-    }
-    // if the list is empty, return null
-    if (_book!.chapters.isEmpty) {
-      return null;
-    }
-    return _book!.chapters.firstWhere((element) {
-      return element.start <= positionInBook && element.end >= positionInBook;
-    }, orElse: () => _book!.chapters.first);
-  }
-}
-
-Uri _getUri(
-  AudioTrack track,
-  List<Uri>? downloadedUris, {
-  required Uri baseUrl,
-  required String token,
-}) {
-  // check if the track is in the downloadedUris
-  final uri = downloadedUris?.firstWhereOrNull((element) {
-    return element.pathSegments.last == track.metadata?.filename;
-  });
-
-  return uri ??
-      Uri.parse('${baseUrl.toString()}${track.contentUrl}?token=$token');
 }
 
 extension FormatNotificationTitle on String {
-  String formatNotificationTitle(BookExpanded book) {
-    return replaceAllMapped(RegExp(r'\$(\w+)'), (match) {
-      final type = match.group(1);
-      return NotificationTitleType.values
-              .firstWhere((element) => element.name == type)
-              .extractFrom(book) ??
-          match.group(0) ??
-          '';
-    });
-  }
+  /// Fills `$bookTitle`, `$author` and the other [NotificationTitleType]
+  /// names with [playing]'s details; unknown names stay as they are.
+  String formatNotificationTitle(NowPlaying playing) =>
+      replaceAllMapped(RegExp(r'\$(\w+)'), (match) {
+        final type = NotificationTitleType.values
+            .where((t) => t.name == match.group(1))
+            .firstOrNull;
+        return type?.extractFrom(playing) ?? match.group(0) ?? '';
+      });
 }
 
 extension NotificationTitleUtils on NotificationTitleType {
-  String? extractFrom(BookExpanded book) {
-    var bookMetadataExpanded = book.metadata.asBookMetadataExpanded;
-    switch (this) {
-      case NotificationTitleType.bookTitle:
-        return bookMetadataExpanded.title;
-      case NotificationTitleType.chapterTitle:
-        // TODO: implement chapter title; depends on https://github.com/Dr-Blank/Vaani/issues/2
-        return bookMetadataExpanded.title;
-      case NotificationTitleType.author:
-        return bookMetadataExpanded.authorName;
-      case NotificationTitleType.narrator:
-        return bookMetadataExpanded.narratorName;
-      case NotificationTitleType.series:
-        return bookMetadataExpanded.seriesName;
-      case NotificationTitleType.subtitle:
-        return bookMetadataExpanded.subtitle;
-      case NotificationTitleType.year:
-        return bookMetadataExpanded.publishedYear;
-    }
+  String? extractFrom(NowPlaying playing) {
+    final summary = playing.summary;
+    final item = playing.item;
+    return switch (this) {
+      NotificationTitleType.bookTitle => playing.media.title,
+      // Chapter titles need the position; the notification is set once.
+      NotificationTitleType.chapterTitle => playing.media.title,
+      NotificationTitleType.author =>
+        summary.authors.map((a) => a.name).join(', '),
+      NotificationTitleType.narrator => switch (summary) {
+        BookSummary(:final narrators) => narrators.join(', '),
+        _ => null,
+      },
+      NotificationTitleType.series => switch (summary) {
+        BookSummary(:final series) =>
+          series
+              .map(
+                (s) => s.sequence == null ? s.name : '${s.name} #${s.sequence}',
+              )
+              .join(', '),
+        _ => null,
+      },
+      NotificationTitleType.subtitle => switch (summary) {
+        BookSummary(:final subtitle) => subtitle,
+        _ => null,
+      },
+      NotificationTitleType.year => switch (item) {
+        BookDetail(:final publishedYear) => publishedYear,
+        _ => null,
+      },
+    };
   }
 }

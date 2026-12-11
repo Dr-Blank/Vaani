@@ -84,6 +84,64 @@ class AppSettingsPage extends HookConsumerWidget {
           ],
         ),
 
+        // Downloads section
+        SettingsSection(
+          margin: const EdgeInsetsDirectional.symmetric(
+            horizontal: 16.0,
+            vertical: 8.0,
+          ),
+          title: Text(
+            'Downloads',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          tiles: [
+            SettingsTile.switchTile(
+              title: const Text('Download over Wi-Fi only'),
+              leading: const Icon(Icons.wifi_rounded),
+              description: const Text(
+                'Wait for Wi-Fi instead of using mobile data',
+              ),
+              initialValue: appSettings.downloadSettings.requiresWiFi,
+              onToggle: (value) {
+                ref
+                    .read(appSettingsProvider.notifier)
+                    .update(
+                      appSettings.copyWith.downloadSettings(
+                        requiresWiFi: value,
+                      ),
+                    );
+              },
+            ),
+            SettingsTile.switchTile(
+              title: const Text('Remove finished books'),
+              leading: const Icon(Icons.auto_delete_outlined),
+              description: const Text(
+                "Delete a book's download once you have listened to the end",
+              ),
+              initialValue: appSettings.downloadSettings.removeWhenFinished,
+              onToggle: (value) {
+                ref
+                    .read(appSettingsProvider.notifier)
+                    .update(
+                      appSettings.copyWith.downloadSettings(
+                        removeWhenFinished: value,
+                      ),
+                    );
+              },
+            ),
+            SettingsTile.navigation(
+              leading: const Icon(Icons.download_for_offline_outlined),
+              title: const Text('Manage downloads'),
+              description: const Text(
+                'See what is downloading and free up space',
+              ),
+              onPressed: (context) {
+                context.pushNamed(Routes.downloads.name);
+              },
+            ),
+          ],
+        ),
+
         // Appearance section
         SettingsSection(
           margin: const EdgeInsetsDirectional.symmetric(

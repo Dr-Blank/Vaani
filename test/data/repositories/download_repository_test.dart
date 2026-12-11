@@ -5,6 +5,7 @@ import 'package:backend_memory/backend_memory.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:vaani/data/downloads/file_fetcher.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani/data/models/download.dart';
 import 'package:vaani/data/repositories/account_repository.dart';
@@ -221,6 +222,67 @@ void main() {
     expect(await downloads.watch(beta).first, isNull);
     expect(Directory(itemDir(beta)).existsSync(), false);
     expect(fetcher.cancelled, ['${account.value}/${beta.value}/']);
+  });
+
+  test('progress counts the part of the file fetched so far', () async {
+    fetcher
+      ..progress = [0.5]
+      ..gate = Completer<void>();
+    final downloads = repo();
+    await downloads.enqueue(alphaDetail);
+
+    final inFlight = await downloads
+        .watchInFlight(alpha)
+        .firstWhere((bytes) => bytes > 0);
+    final running = (await downloads.watch(alpha).first)!;
+    // Half of the first file (100 of 300 bytes).
+    expect(inFlight, 50);
+    expect(running.bytesDone, 0);
+    expect(running.fraction(inFlight: inFlight), closeTo(50 / 300, 0.001));
+
+    fetcher.gate!.complete();
+    final done = await settled(downloads, alpha);
+    expect(await downloads.watchInFlight(alpha).first, 0);
+    expect(done.bytesDone, done.bytesTotal);
+    expect(done.fraction(), 1);
+  });
+
+  test('a failed fetch leaves no bytes in flight', () async {
+    fetcher
+      ..progress = [0.5]
+      ..failing.addAll(['part1.mp3', 'part2.mp3']);
+    final downloads = repo();
+    await downloads.enqueue(alphaDetail);
+    await settled(downloads, alpha);
+
+    expect(await downloads.watchInFlight(alpha).first, 0);
+  });
+
+  test('removing all stops and deletes every download', () async {
+    final downloads = repo();
+    await downloads.enqueue(alphaDetail);
+    await downloads.enqueue(betaDetail);
+    await settled(downloads, alpha);
+
+    await downloads.removeAll();
+
+    expect(await downloads.watchAll().first, isEmpty);
+    expect(Directory(itemDir(alpha)).existsSync(), false);
+    expect(Directory(itemDir(beta)).existsSync(), false);
+  });
+
+  test('removing all goes on past one that fails, then reports it', () async {
+    final downloads = repo();
+    await downloads.enqueue(alphaDetail);
+    await downloads.enqueue(betaDetail);
+    await settled(downloads, alpha);
+    await settled(downloads, beta);
+    fetcher.throwOnCancel = const FetchException('busy');
+
+    await expectLater(downloads.removeAll(), throwsA(isA<FetchException>()));
+
+    expect(Directory(itemDir(alpha)).existsSync(), false);
+    expect(Directory(itemDir(beta)).existsSync(), false);
   });
 
   test('a download running when the app stopped starts again', () async {

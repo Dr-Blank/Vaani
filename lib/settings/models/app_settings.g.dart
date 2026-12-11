@@ -246,22 +246,13 @@ Map<String, dynamic> _$SleepTimerSettingsToJson(_SleepTimerSettings instance) =>
 _DownloadSettings _$DownloadSettingsFromJson(Map<String, dynamic> json) =>
     _DownloadSettings(
       requiresWiFi: json['requiresWiFi'] as bool? ?? true,
-      retries: (json['retries'] as num?)?.toInt() ?? 3,
-      allowPause: json['allowPause'] as bool? ?? true,
-      maxConcurrent: (json['maxConcurrent'] as num?)?.toInt() ?? 3,
-      maxConcurrentByHost: (json['maxConcurrentByHost'] as num?)?.toInt() ?? 3,
-      maxConcurrentByGroup:
-          (json['maxConcurrentByGroup'] as num?)?.toInt() ?? 3,
+      removeWhenFinished: json['removeWhenFinished'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$DownloadSettingsToJson(_DownloadSettings instance) =>
     <String, dynamic>{
       'requiresWiFi': instance.requiresWiFi,
-      'retries': instance.retries,
-      'allowPause': instance.allowPause,
-      'maxConcurrent': instance.maxConcurrent,
-      'maxConcurrentByHost': instance.maxConcurrentByHost,
-      'maxConcurrentByGroup': instance.maxConcurrentByGroup,
+      'removeWhenFinished': instance.removeWhenFinished,
     };
 
 _NotificationSettings _$NotificationSettingsFromJson(

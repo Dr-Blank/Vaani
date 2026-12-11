@@ -46,6 +46,27 @@ class CoverRepository {
     yield fresh;
   }
 
+  /// The cover as a file on the device, fetched first if needed: the media
+  /// notification can't send auth headers, and works offline this way.
+  /// Null when the item has none or it can't be fetched now. Waits at most
+  /// [wait] for the server, then makes do with what is cached: playback
+  /// waits for this.
+  Future<Uri?> fileUri(
+    ItemId id, {
+    Duration wait = const Duration(seconds: 5),
+  }) async {
+    try {
+      final bytes = await watch(id).last.timeout(wait);
+      if (bytes.isEmpty) return null;
+    } on TimeoutException {
+      _logger.info('Cover of ${id.value} took too long');
+    } on Exception catch (e) {
+      _logger.info('No cover file for ${id.value}', e);
+      return null;
+    }
+    return (await _cache.file(id.value))?.uri;
+  }
+
   /// The server changed the item: its cover is fetched again next time.
   Future<void> changed(ItemId id) => _cache.remove(id.value);
 

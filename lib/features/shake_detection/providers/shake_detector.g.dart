@@ -41,7 +41,7 @@ final class ShakeDetectorProvider
   }
 }
 
-String _$shakeDetectorHash() => r'589386fa921d3f603dcd7083ead34001ed2df854';
+String _$shakeDetectorHash() => r'fd7cf01ac945a0ae63ac6d2724b60710960b86cd';
 
 abstract class _$ShakeDetector extends $Notifier<core.ShakeDetector?> {
   core.ShakeDetector? build();

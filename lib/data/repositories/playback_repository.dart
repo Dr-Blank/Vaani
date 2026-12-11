@@ -166,6 +166,16 @@ class PlaybackRepository {
     _sessionLocks.remove(id);
   }
 
+  /// Forgets a session that should leave no trace in progress or history,
+  /// e.g. a few seconds played while browsing. Nothing is sent: ABS can't
+  /// close a session without taking a position, and drops it on its own.
+  /// Meant for a session nothing was sent for yet: what was sent stays.
+  Future<void> discard(SessionId id) => _lock(id).synchronized(() async {
+    await _delete(id);
+    _open.remove(id);
+    _sessionLocks.remove(id);
+  });
+
   Future<void> _report(
     SessionId id,
     Duration position,

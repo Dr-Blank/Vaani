@@ -1,8 +1,5 @@
-import 'package:shelfsdk/audiobookshelf_api.dart';
+import 'package:vaani_domain/vaani_domain.dart';
 
-extension ChapterDuration on BookChapter {
-  Duration get duration {
-    // end - start
-    return end - start;
-  }
+extension ChapterDuration on Chapter {
+  Duration get duration => end - start;
 }

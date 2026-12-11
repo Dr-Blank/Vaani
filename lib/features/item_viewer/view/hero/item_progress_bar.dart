@@ -57,7 +57,7 @@ class ItemProgressBar extends HookConsumerWidget {
     final shown = shownProgress(
       progress: progress,
       duration: duration,
-      playerPosition: player.book?.libraryItemId == id.value
+      playerPosition: player.current?.itemId == id
           ? player.positionInBook
           : null,
     );

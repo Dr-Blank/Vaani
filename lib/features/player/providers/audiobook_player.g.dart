@@ -8,18 +8,18 @@ part of 'audiobook_player.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Simple because it doesn't rebuild when the player state changes
-/// it only rebuilds when the token changes
+/// The one player of the app. Simple because it doesn't rebuild when the
+/// player state changes; it needs no account, so it never rebuilds.
 
 @ProviderFor(SimpleAudiobookPlayer)
 final simpleAudiobookPlayerProvider = SimpleAudiobookPlayerProvider._();
 
-/// Simple because it doesn't rebuild when the player state changes
-/// it only rebuilds when the token changes
+/// The one player of the app. Simple because it doesn't rebuild when the
+/// player state changes; it needs no account, so it never rebuilds.
 final class SimpleAudiobookPlayerProvider
     extends $NotifierProvider<SimpleAudiobookPlayer, core.AudiobookPlayer> {
-  /// Simple because it doesn't rebuild when the player state changes
-  /// it only rebuilds when the token changes
+  /// The one player of the app. Simple because it doesn't rebuild when the
+  /// player state changes; it needs no account, so it never rebuilds.
   SimpleAudiobookPlayerProvider._()
     : super(
         from: null,
@@ -48,10 +48,10 @@ final class SimpleAudiobookPlayerProvider
 }
 
 String _$simpleAudiobookPlayerHash() =>
-    r'5e94bbff4314adceb5affa704fc4d079d4016afa';
+    r'd47d2b5ba409ee531aa3da7decfeca2865615a09';
 
-/// Simple because it doesn't rebuild when the player state changes
-/// it only rebuilds when the token changes
+/// The one player of the app. Simple because it doesn't rebuild when the
+/// player state changes; it needs no account, so it never rebuilds.
 
 abstract class _$SimpleAudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
   core.AudiobookPlayer build();
@@ -71,11 +71,15 @@ abstract class _$SimpleAudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
   }
 }
 
+/// The player, notifying when its state or loaded item changes.
+
 @ProviderFor(AudiobookPlayer)
 final audiobookPlayerProvider = AudiobookPlayerProvider._();
 
+/// The player, notifying when its state or loaded item changes.
 final class AudiobookPlayerProvider
     extends $NotifierProvider<AudiobookPlayer, core.AudiobookPlayer> {
+  /// The player, notifying when its state or loaded item changes.
   AudiobookPlayerProvider._()
     : super(
         from: null,
@@ -103,7 +107,9 @@ final class AudiobookPlayerProvider
   }
 }
 
-String _$audiobookPlayerHash() => r'5c2d0516724e99dfd685fa01235a8c212f4fd6cc';
+String _$audiobookPlayerHash() => r'e89d854f1abaf0cb6d691c673de70c3c6aecc6f3';
+
+/// The player, notifying when its state or loaded item changes.
 
 abstract class _$AudiobookPlayer extends $Notifier<core.AudiobookPlayer> {
   core.AudiobookPlayer build();

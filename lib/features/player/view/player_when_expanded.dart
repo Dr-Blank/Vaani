@@ -40,7 +40,7 @@ class PlayerWhenExpanded extends HookConsumerWidget {
         .inverseLerp(lateStart, earlyEnd)
         .clamp(0.0, 1.0);
     final currentChapter = ref.watch(currentPlayingChapterProvider);
-    final currentBookMetadata = ref.watch(currentBookMetadataProvider);
+    final nowPlaying = ref.watch(nowPlayingProvider);
 
     // early in the expansion the cover takes most of the height, pushing the
     // controls off the bottom
@@ -160,8 +160,8 @@ class PlayerWhenExpanded extends HookConsumerWidget {
               // width: imageSize,
               child: Text(
                 [
-                  currentBookMetadata?.title ?? '',
-                  currentBookMetadata?.authorName ?? '',
+                  nowPlaying?.title ?? '',
+                  nowPlaying?.authorName ?? '',
                 ].join(' - '),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface

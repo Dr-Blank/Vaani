@@ -83,6 +83,9 @@ class FakeFetcher implements FileFetcher {
   /// While set, fetches wait for it.
   Completer<void>? gate;
 
+  /// Reported to `onProgress` before each fetch waits on [gate].
+  List<double> progress = const [];
+
   @override
   Future<void> fetch({
     required Uri uri,
@@ -91,6 +94,7 @@ class FakeFetcher implements FileFetcher {
     required String group,
     void Function(double progress)? onProgress,
   }) async {
+    progress.forEach(onProgress ?? (_) {});
     await gate?.future;
     if (throwOnce case final error?) {
       throwOnce = null;
@@ -106,8 +110,17 @@ class FakeFetcher implements FileFetcher {
     await file.writeAsString('$uri');
   }
 
+  /// Thrown by the next cancel, then cleared.
+  Object? throwOnCancel;
+
   @override
-  Future<void> cancel(String group) async => cancelled.add(group);
+  Future<void> cancel(String group) async {
+    if (throwOnCancel case final error?) {
+      throwOnCancel = null;
+      throw error;
+    }
+    cancelled.add(group);
+  }
 }
 
 /// Stands in for a real backend kind: signs anyone in as [userId] and

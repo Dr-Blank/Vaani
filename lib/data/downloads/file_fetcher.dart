@@ -30,9 +30,11 @@ class FetchException implements Exception {
 /// the app is in the background. Retries are left to the caller, which
 /// fetches fresh headers for each try.
 class BackgroundFileFetcher implements FileFetcher {
-  BackgroundFileFetcher({this.requiresWiFi = false});
+  BackgroundFileFetcher({bool Function()? requiresWiFi})
+    : _requiresWiFi = requiresWiFi ?? (() => false);
 
-  final bool requiresWiFi;
+  /// Read for each file, so a changed setting applies to the next one.
+  final bool Function() _requiresWiFi;
 
   @override
   Future<void> fetch({
@@ -53,7 +55,7 @@ class BackgroundFileFetcher implements FileFetcher {
         directory: directory,
         filename: filename,
         group: group,
-        requiresWiFi: requiresWiFi,
+        requiresWiFi: _requiresWiFi(),
         updates: Updates.statusAndProgress,
       ),
       onProgress: onProgress,

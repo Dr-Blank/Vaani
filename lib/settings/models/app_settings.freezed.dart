@@ -1901,7 +1901,9 @@ as Duration,
 /// @nodoc
 mixin _$DownloadSettings {
 
- bool get requiresWiFi; int get retries; bool get allowPause; int get maxConcurrent; int get maxConcurrentByHost; int get maxConcurrentByGroup;
+/// Wait for Wi-Fi instead of using mobile data.
+ bool get requiresWiFi;/// Delete a book's files once it is listened to the end.
+ bool get removeWhenFinished;
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1915,20 +1917,20 @@ $DownloadSettingsCopyWith<DownloadSettings> get copyWith => _$DownloadSettingsCo
 @override
 bool operator ==(Object other) {
   final _this = this as DownloadSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadSettings&&(identical(other.requiresWiFi, _this.requiresWiFi) || other.requiresWiFi == _this.requiresWiFi)&&(identical(other.retries, _this.retries) || other.retries == _this.retries)&&(identical(other.allowPause, _this.allowPause) || other.allowPause == _this.allowPause)&&(identical(other.maxConcurrent, _this.maxConcurrent) || other.maxConcurrent == _this.maxConcurrent)&&(identical(other.maxConcurrentByHost, _this.maxConcurrentByHost) || other.maxConcurrentByHost == _this.maxConcurrentByHost)&&(identical(other.maxConcurrentByGroup, _this.maxConcurrentByGroup) || other.maxConcurrentByGroup == _this.maxConcurrentByGroup));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadSettings&&(identical(other.requiresWiFi, _this.requiresWiFi) || other.requiresWiFi == _this.requiresWiFi)&&(identical(other.removeWhenFinished, _this.removeWhenFinished) || other.removeWhenFinished == _this.removeWhenFinished));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as DownloadSettings;
-  return Object.hash(runtimeType,_this.requiresWiFi,_this.retries,_this.allowPause,_this.maxConcurrent,_this.maxConcurrentByHost,_this.maxConcurrentByGroup);
+  return Object.hash(runtimeType,_this.requiresWiFi,_this.removeWhenFinished);
 }
 
 @override
 String toString() {
   final _this = this as DownloadSettings;
-  return 'DownloadSettings(requiresWiFi: ${_this.requiresWiFi}, retries: ${_this.retries}, allowPause: ${_this.allowPause}, maxConcurrent: ${_this.maxConcurrent}, maxConcurrentByHost: ${_this.maxConcurrentByHost}, maxConcurrentByGroup: ${_this.maxConcurrentByGroup})';
+  return 'DownloadSettings(requiresWiFi: ${_this.requiresWiFi}, removeWhenFinished: ${_this.removeWhenFinished})';
 }
 
 
@@ -1939,7 +1941,7 @@ abstract mixin class $DownloadSettingsCopyWith<$Res>  {
   factory $DownloadSettingsCopyWith(DownloadSettings value, $Res Function(DownloadSettings) _then) = _$DownloadSettingsCopyWithImpl;
 @useResult
 $Res call({
- bool requiresWiFi, int retries, bool allowPause, int maxConcurrent, int maxConcurrentByHost, int maxConcurrentByGroup
+ bool requiresWiFi, bool removeWhenFinished
 });
 
 
@@ -1956,15 +1958,11 @@ class _$DownloadSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? requiresWiFi = null,Object? retries = null,Object? allowPause = null,Object? maxConcurrent = null,Object? maxConcurrentByHost = null,Object? maxConcurrentByGroup = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? requiresWiFi = null,Object? removeWhenFinished = null,}) {
   return _then(DownloadSettings(
 requiresWiFi: null == requiresWiFi ? _self.requiresWiFi : requiresWiFi // ignore: cast_nullable_to_non_nullable
-as bool,retries: null == retries ? _self.retries : retries // ignore: cast_nullable_to_non_nullable
-as int,allowPause: null == allowPause ? _self.allowPause : allowPause // ignore: cast_nullable_to_non_nullable
-as bool,maxConcurrent: null == maxConcurrent ? _self.maxConcurrent : maxConcurrent // ignore: cast_nullable_to_non_nullable
-as int,maxConcurrentByHost: null == maxConcurrentByHost ? _self.maxConcurrentByHost : maxConcurrentByHost // ignore: cast_nullable_to_non_nullable
-as int,maxConcurrentByGroup: null == maxConcurrentByGroup ? _self.maxConcurrentByGroup : maxConcurrentByGroup // ignore: cast_nullable_to_non_nullable
-as int,
+as bool,removeWhenFinished: null == removeWhenFinished ? _self.removeWhenFinished : removeWhenFinished // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -2046,10 +2044,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool requiresWiFi,  int retries,  bool allowPause,  int maxConcurrent,  int maxConcurrentByHost,  int maxConcurrentByGroup)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool requiresWiFi,  bool removeWhenFinished)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DownloadSettings() when $default != null:
-return $default(_that.requiresWiFi,_that.retries,_that.allowPause,_that.maxConcurrent,_that.maxConcurrentByHost,_that.maxConcurrentByGroup);case _:
+return $default(_that.requiresWiFi,_that.removeWhenFinished);case _:
   return orElse();
 
 }
@@ -2067,10 +2065,10 @@ return $default(_that.requiresWiFi,_that.retries,_that.allowPause,_that.maxConcu
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool requiresWiFi,  int retries,  bool allowPause,  int maxConcurrent,  int maxConcurrentByHost,  int maxConcurrentByGroup)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool requiresWiFi,  bool removeWhenFinished)  $default,) {final _that = this;
 switch (_that) {
 case _DownloadSettings():
-return $default(_that.requiresWiFi,_that.retries,_that.allowPause,_that.maxConcurrent,_that.maxConcurrentByHost,_that.maxConcurrentByGroup);}
+return $default(_that.requiresWiFi,_that.removeWhenFinished);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2084,10 +2082,10 @@ return $default(_that.requiresWiFi,_that.retries,_that.allowPause,_that.maxConcu
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool requiresWiFi,  int retries,  bool allowPause,  int maxConcurrent,  int maxConcurrentByHost,  int maxConcurrentByGroup)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool requiresWiFi,  bool removeWhenFinished)?  $default,) {final _that = this;
 switch (_that) {
 case _DownloadSettings() when $default != null:
-return $default(_that.requiresWiFi,_that.retries,_that.allowPause,_that.maxConcurrent,_that.maxConcurrentByHost,_that.maxConcurrentByGroup);case _:
+return $default(_that.requiresWiFi,_that.removeWhenFinished);case _:
   return null;
 
 }
@@ -2099,15 +2097,13 @@ return $default(_that.requiresWiFi,_that.retries,_that.allowPause,_that.maxConcu
 @JsonSerializable()
 
 class _DownloadSettings implements DownloadSettings {
-  const _DownloadSettings({this.requiresWiFi = true, this.retries = 3, this.allowPause = true, this.maxConcurrent = 3, this.maxConcurrentByHost = 3, this.maxConcurrentByGroup = 3});
+  const _DownloadSettings({this.requiresWiFi = true, this.removeWhenFinished = false});
   factory _DownloadSettings.fromJson(Map<String, dynamic> json) => _$DownloadSettingsFromJson(json);
 
+/// Wait for Wi-Fi instead of using mobile data.
 @override@JsonKey() final  bool requiresWiFi;
-@override@JsonKey() final  int retries;
-@override@JsonKey() final  bool allowPause;
-@override@JsonKey() final  int maxConcurrent;
-@override@JsonKey() final  int maxConcurrentByHost;
-@override@JsonKey() final  int maxConcurrentByGroup;
+/// Delete a book's files once it is listened to the end.
+@override@JsonKey() final  bool removeWhenFinished;
 
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -2122,18 +2118,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadSettings&&(identical(other.requiresWiFi, requiresWiFi) || other.requiresWiFi == requiresWiFi)&&(identical(other.retries, retries) || other.retries == retries)&&(identical(other.allowPause, allowPause) || other.allowPause == allowPause)&&(identical(other.maxConcurrent, maxConcurrent) || other.maxConcurrent == maxConcurrent)&&(identical(other.maxConcurrentByHost, maxConcurrentByHost) || other.maxConcurrentByHost == maxConcurrentByHost)&&(identical(other.maxConcurrentByGroup, maxConcurrentByGroup) || other.maxConcurrentByGroup == maxConcurrentByGroup));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadSettings&&(identical(other.requiresWiFi, requiresWiFi) || other.requiresWiFi == requiresWiFi)&&(identical(other.removeWhenFinished, removeWhenFinished) || other.removeWhenFinished == removeWhenFinished));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,requiresWiFi,retries,allowPause,maxConcurrent,maxConcurrentByHost,maxConcurrentByGroup);
+    return Object.hash(runtimeType,requiresWiFi,removeWhenFinished);
 }
 
 @override
 String toString() {
-    return 'DownloadSettings(requiresWiFi: $requiresWiFi, retries: $retries, allowPause: $allowPause, maxConcurrent: $maxConcurrent, maxConcurrentByHost: $maxConcurrentByHost, maxConcurrentByGroup: $maxConcurrentByGroup)';
+    return 'DownloadSettings(requiresWiFi: $requiresWiFi, removeWhenFinished: $removeWhenFinished)';
 }
 
 
@@ -2144,7 +2140,7 @@ abstract mixin class _$DownloadSettingsCopyWith<$Res> implements $DownloadSettin
   factory _$DownloadSettingsCopyWith(_DownloadSettings value, $Res Function(_DownloadSettings) _then) = __$DownloadSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- bool requiresWiFi, int retries, bool allowPause, int maxConcurrent, int maxConcurrentByHost, int maxConcurrentByGroup
+ bool requiresWiFi, bool removeWhenFinished
 });
 
 
@@ -2161,15 +2157,11 @@ class __$DownloadSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? requiresWiFi = null,Object? retries = null,Object? allowPause = null,Object? maxConcurrent = null,Object? maxConcurrentByHost = null,Object? maxConcurrentByGroup = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? requiresWiFi = null,Object? removeWhenFinished = null,}) {
   return _then(_DownloadSettings(
 requiresWiFi: null == requiresWiFi ? _self.requiresWiFi : requiresWiFi // ignore: cast_nullable_to_non_nullable
-as bool,retries: null == retries ? _self.retries : retries // ignore: cast_nullable_to_non_nullable
-as int,allowPause: null == allowPause ? _self.allowPause : allowPause // ignore: cast_nullable_to_non_nullable
-as bool,maxConcurrent: null == maxConcurrent ? _self.maxConcurrent : maxConcurrent // ignore: cast_nullable_to_non_nullable
-as int,maxConcurrentByHost: null == maxConcurrentByHost ? _self.maxConcurrentByHost : maxConcurrentByHost // ignore: cast_nullable_to_non_nullable
-as int,maxConcurrentByGroup: null == maxConcurrentByGroup ? _self.maxConcurrentByGroup : maxConcurrentByGroup // ignore: cast_nullable_to_non_nullable
-as int,
+as bool,removeWhenFinished: null == removeWhenFinished ? _self.removeWhenFinished : removeWhenFinished // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

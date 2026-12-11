@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -9,6 +10,9 @@ abstract interface class CoverCache {
   Future<void> write(String key, Uint8List bytes);
 
   Future<void> remove(String key);
+
+  /// The stored file, for code that needs a path rather than bytes.
+  Future<File?> file(String key);
 }
 
 /// Keeps covers in a [BaseCacheManager]'s files. The manager is made on
@@ -37,4 +41,8 @@ class FileCoverCache implements CoverCache {
 
   @override
   Future<void> remove(String key) => _files.removeFile(key);
+
+  @override
+  Future<File?> file(String key) async =>
+      (await _files.getFileFromCache(key))?.file;
 }

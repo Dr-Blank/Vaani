@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
@@ -70,34 +71,64 @@ class DownloadRepository {
       );
     }
     query.orderBy([OrderingTerm.asc(_db.downloads.addedAt)]);
-    return query.watch().map((rows) {
-      final downloads =
-          <(String, String), (DownloadRow, List<DownloadedFileRow>)>{};
-      for (final row in rows) {
-        final download = row.readTable(_db.downloads);
-        final entry = downloads[(download.itemId, download.episodeId)] ??= (
-          download,
-          [],
-        );
-        if (row.readTableOrNull(_db.downloadedFiles) case final file?) {
-          entry.$2.add(file);
-        }
-      }
-      return [
-        for (final (download, files) in downloads.values)
-          Download(
-            item: download.item,
-            episode: _episode(download.episodeId),
-            state: download.state,
-            filesDone: files.where((f) => f.done).length,
-            filesTotal: files.length,
-            bytesTotal: files.any((f) => f.size == null)
-                ? null
-                : files.fold<int>(0, (sum, f) => sum + f.size!),
-            addedAt: download.addedAt,
-          ),
-      ];
-    });
+    return query
+        .watch()
+        .map((rows) {
+          final downloads =
+              <(String, String), (DownloadRow, List<DownloadedFileRow>)>{};
+          for (final row in rows) {
+            final download = row.readTable(_db.downloads);
+            final entry = downloads[(download.itemId, download.episodeId)] ??= (
+              download,
+              [],
+            );
+            if (row.readTableOrNull(_db.downloadedFiles) case final file?) {
+              entry.$2.add(file);
+            }
+          }
+          return [
+            for (final (download, files) in downloads.values)
+              Download(
+                item: download.item,
+                episode: _episode(download.episodeId),
+                state: download.state,
+                filesDone: files.where((f) => f.done).length,
+                filesTotal: files.length,
+                bytesTotal: files.any((f) => f.size == null)
+                    ? null
+                    : files.fold<int>(0, (sum, f) => sum + f.size!),
+                bytesDone: files.any((f) => f.size == null)
+                    ? null
+                    : files
+                          .where((f) => f.done)
+                          .fold<int>(0, (sum, f) => sum + f.size!),
+                addedAt: download.addedAt,
+              ),
+          ];
+        })
+        .distinct(const ListEquality<Download>().equals);
+  }
+
+  /// Bytes fetched so far of the file downloading now for [item]; 0 when
+  /// none is. Kept in memory only: it changes many times a second.
+  Stream<int> watchInFlight(ItemId item, {EpisodeId? episode}) async* {
+    final key = (item: item, episode: episode);
+    yield _inFlight[key] ?? 0;
+    yield* _inFlightChanged.stream
+        .where((changed) => changed == key)
+        .map((_) => _inFlight[key] ?? 0);
+  }
+
+  final _inFlight = <_Key, int>{};
+  final _inFlightChanged = StreamController<_Key>.broadcast();
+
+  void _setInFlight(_Key key, int? bytes) {
+    if (bytes == null) {
+      if (_inFlight.remove(key) == null) return;
+    } else {
+      _inFlight[key] = bytes;
+    }
+    if (!_inFlightChanged.isClosed) _inFlightChanged.add(key);
   }
 
   /// Queues [item], or [episode] of a podcast, unless it is queued or done
@@ -176,6 +207,26 @@ class DownloadRepository {
     _pump();
   }
 
+  /// Stops every download and deletes every downloaded file of the account.
+  /// One that fails doesn't stop the rest; the first failure is rethrown
+  /// after.
+  Future<void> removeAll() async {
+    final rows = await (_db.select(
+      _db.downloads,
+    )..where((d) => d.accountId.equals(_account.value))).get();
+    (Object, StackTrace)? failure;
+    for (final row in rows) {
+      try {
+        await remove(ItemId(row.itemId), episode: _episode(row.episodeId));
+      } on Object catch (e, st) {
+        failure ??= (e, st);
+      }
+    }
+    if (failure case (final error, final stackTrace)) {
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
   /// Stops [item] downloading and deletes its files.
   Future<void> remove(ItemId item, {EpisodeId? episode}) async {
     final key = (item: item, episode: episode);
@@ -188,9 +239,13 @@ class DownloadRepository {
             episodeId: Value(episode?.value ?? ''),
           ),
         );
-    await _fetcher.cancel(_group(key));
-    final dir = Directory(_dir(key));
-    if (dir.existsSync()) await dir.delete(recursive: true);
+    try {
+      await _fetcher.cancel(_group(key));
+    } finally {
+      // The files go even when cancelling fails.
+      final dir = Directory(_dir(key));
+      if (dir.existsSync()) await dir.delete(recursive: true);
+    }
   }
 
   /// The parts of [item] (or [episode]) on the device, by track index, also
@@ -227,6 +282,7 @@ class DownloadRepository {
   Future<void> dispose() async {
     _disposed = true;
     await _pumping;
+    await _inFlightChanged.close();
   }
 
   void _pump() {
@@ -280,13 +336,30 @@ class DownloadRepository {
           final file =
               current[row.relativePath] ??
               (throw NotFoundException('file ${row.relativePath}'));
-          await _fetcher.fetch(
-            uri: file.uri,
-            headers: {...file.headers, ...await backend.auth.requestHeaders()},
-            path: _path(key, row.relativePath),
-            group: _group(key),
-          );
-          await _markDone(key, row.position);
+          final size = row.size ?? file.size;
+          try {
+            await _fetcher.fetch(
+              uri: file.uri,
+              headers: {
+                ...file.headers,
+                ...await backend.auth.requestHeaders(),
+              },
+              path: _path(key, row.relativePath),
+              group: _group(key),
+              onProgress: size == null
+                  ? null
+                  : (progress) {
+                      // The downloader reports negative values for states
+                      // such as failed or paused.
+                      if (progress >= 0) {
+                        _setInFlight(key, (size * progress).round());
+                      }
+                    },
+            );
+            await _markDone(key, row.position);
+          } finally {
+            _setInFlight(key, null);
+          }
         }
         await _setState(key, DownloadState.done);
         return true;

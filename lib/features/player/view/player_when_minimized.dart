@@ -7,7 +7,6 @@ import 'package:vaani/features/player/providers/currently_playing_provider.dart'
 import 'package:vaani/features/player/view/audiobook_player.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/shared/widgets/collapsing.dart';
-import 'package:vaani_domain/vaani_domain.dart' show ItemId;
 
 class PlayerWhenMinimized extends HookConsumerWidget {
   const PlayerWhenMinimized({
@@ -38,7 +37,7 @@ class PlayerWhenMinimized extends HookConsumerWidget {
       initialData: Duration.zero,
     );
 
-    final bookMetaExpanded = ref.watch(currentBookMetadataProvider);
+    final nowPlaying = ref.watch(nowPlayingProvider);
 
     var barHeight = vanishingPercentage * 3;
     return Stack(
@@ -56,8 +55,11 @@ class PlayerWhenMinimized extends HookConsumerWidget {
                 button: true,
                 label: 'Open current book details',
                 child: InkWell(
-                  onTap: () =>
-                      context.openItem(ItemId(player.book!.libraryItemId)),
+                  onTap: () {
+                    if (nowPlaying != null) {
+                      context.openItem(nowPlaying.itemId);
+                    }
+                  },
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: maxImgSize),
                     child: imgWidget,
@@ -76,7 +78,7 @@ class PlayerWhenMinimized extends HookConsumerWidget {
                   children: [
                     // AutoScrollText(
                     Text(
-                      bookMetaExpanded?.title ?? '',
+                      nowPlaying?.title ?? '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       // velocity:
@@ -84,7 +86,7 @@ class PlayerWhenMinimized extends HookConsumerWidget {
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                     Text(
-                      bookMetaExpanded?.authorName ?? '',
+                      nowPlaying?.authorName ?? '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodyMedium!.copyWith(
@@ -142,9 +144,10 @@ class PlayerWhenMinimized extends HookConsumerWidget {
         SizedBox(
           height: barHeight,
           child: LinearProgressIndicator(
-            value:
-                (progress.data ?? Duration.zero).inSeconds /
-                player.book!.duration.inSeconds,
+            value: (nowPlaying?.duration.inSeconds ?? 0) == 0
+                ? 0
+                : (progress.data ?? Duration.zero).inSeconds /
+                      nowPlaying!.duration.inSeconds,
             color: Theme.of(context).colorScheme.onPrimaryContainer,
             backgroundColor: Theme.of(context).colorScheme.primaryContainer,
           ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:backend_memory/backend_memory.dart';
@@ -27,6 +29,18 @@ class _MemoryCoverCache implements CoverCache {
 
   @override
   Future<void> remove(String key) async => entries.remove(key);
+
+  /// Written on demand, under a temp folder the test deletes.
+  Directory? dir;
+
+  @override
+  Future<File?> file(String key) async {
+    final entry = entries[key];
+    if (entry == null) return null;
+    dir ??= await Directory.systemTemp.createTemp('covers');
+    return File('${dir!.path}/${Uri.encodeComponent(key)}')
+      ..writeAsBytesSync(entry.bytes);
+  }
 }
 
 void main() {
@@ -36,6 +50,9 @@ void main() {
   late _MemoryCoverCache cache;
   late List<http.Request> requests;
   late int status;
+
+  /// While set, requests never get an answer.
+  var hang = false;
 
   final served = Uint8List.fromList([1, 2, 3]);
   final old = Uint8List.fromList([9]);
@@ -48,6 +65,7 @@ void main() {
     cache = _MemoryCoverCache();
     requests = [];
     status = 200;
+    hang = false;
   });
 
   CoverRepository repository() {
@@ -58,6 +76,7 @@ void main() {
       ItemRepository(store, source),
       MockClient((request) async {
         requests.add(request);
+        if (hang) await Completer<void>().future;
         if (backend.offline) throw http.ClientException('offline');
         return http.Response.bytes(status == 200 ? served : const [], status);
       }),
@@ -73,6 +92,38 @@ void main() {
       detail.copyWith(book: detail.book.copyWith(updatedAt: updatedAt)),
     );
   }
+
+  group('fileUri', () {
+    tearDown(() => cache.dir?.delete(recursive: true));
+
+    test('fetches the cover and gives a local file holding it', () async {
+      final uri = await repository().fileUri(alpha);
+
+      expect(uri?.scheme, 'file');
+      expect(File.fromUri(uri!).readAsBytesSync(), served);
+    });
+
+    test('is null when the item has no cover', () async {
+      status = 404;
+      expect(await repository().fileUri(alpha), isNull);
+    });
+
+    test('is null offline with nothing cached, without throwing', () async {
+      backend.offline = true;
+      expect(await repository().fileUri(alpha), isNull);
+    });
+
+    test('does not wait long for a server that never answers', () async {
+      hang = true;
+      expect(
+        await repository().fileUri(
+          alpha,
+          wait: const Duration(milliseconds: 50),
+        ),
+        isNull,
+      );
+    });
+  });
 
   test('fetches a cover not cached yet, with auth, and keeps it', () async {
     expect(await repository().watch(alpha).toList(), [served]);

@@ -1,24 +1,19 @@
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart' as shelfsdk;
-import 'package:vaani/api/library_item_provider.dart';
-import 'package:vaani/features/downloads/providers/download_manager.dart'
-    show
-        downloadManagerProvider,
-        isItemDownloadedProvider,
-        isItemDownloadingProvider,
-        itemDownloadProgressProvider;
+import 'package:vaani/data/local/database.dart' show DownloadState;
+import 'package:vaani/features/downloads/providers/downloads.dart';
+import 'package:vaani/features/downloads/view/download_action.dart';
+import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/features/player/providers/player_form.dart'
     show playerMinHeight;
 import 'package:vaani/main.dart';
-import 'package:vaani_domain/vaani_domain.dart' show ItemId;
+import 'package:vaani_domain/vaani_domain.dart' show BookDetail, ItemId;
 
 /// Downloads the item, shows how far that got, or offers to delete it.
-/// Disabled until the downloader has the item: it still takes the server's
-/// own item type, fetched on its own.
+/// Disabled until the item and its download state have loaded: only books
+/// download, and one already downloaded must not be offered again.
 class ItemDownloadButton extends HookConsumerWidget {
   const ItemDownloadButton({super.key, required this.id});
 
@@ -26,45 +21,69 @@ class ItemDownloadButton extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final item = ref.watch(libraryItemProvider(id.value)).value;
-    if (item == null) {
+    final detail = ref.watch(itemDetailsProvider(id)).value;
+    final downloadState = ref.watch(itemDownloadProvider(id));
+    final download = downloadState.value;
+    if (detail is! BookDetail || !downloadState.hasValue) {
       return const IconButton(
         onPressed: null,
         icon: Icon(Icons.download_rounded),
       );
     }
-    if (ref.watch(isItemDownloadedProvider(item)).value ?? false) {
-      return _DownloadedButton(item: item);
-    }
-    if (ref.watch(isItemDownloadingProvider(item.id))) {
-      return _DownloadingIndicator(item: item);
-    }
-    return IconButton(
-      tooltip: 'Download item',
-      onPressed: () {
-        appLogger.fine('Pressed download button');
-        ref.read(downloadManagerProvider.notifier).queueAudioBookDownload(item);
-      },
-      icon: const Icon(Icons.download_rounded),
-    );
+    final title = detail.book.title;
+    return switch (download?.state) {
+      DownloadState.done => _DownloadedButton(id: id, title: title),
+      DownloadState.queued || DownloadState.running => IconButton(
+        tooltip: 'Cancel download',
+        onPressed: () async {
+          final confirmed = await confirmDownloadAction(
+            context,
+            title: 'Cancel download?',
+            body: 'Parts downloaded so far are deleted.',
+            action: 'Cancel download',
+          );
+          if (!confirmed || !context.mounted) return;
+          await runDownloadAction(
+            context,
+            'Could not cancel $title',
+            (container) => removeDownload(container, id),
+          );
+        },
+        icon: _DownloadingIndicator(id: id),
+      ),
+      DownloadState.failed || null => IconButton(
+        tooltip: download == null
+            ? 'Download item'
+            : 'Download failed, try again',
+        onPressed: () {
+          appLogger.fine('Pressed download button');
+          runDownloadAction(
+            context,
+            'Could not download $title',
+            (container) => downloadItem(container, id),
+          );
+        },
+        icon: Icon(
+          download == null
+              ? Icons.download_rounded
+              : Icons.sync_problem_rounded,
+        ),
+      ),
+    };
   }
 }
 
 class _DownloadingIndicator extends HookConsumerWidget {
-  const _DownloadingIndicator({required this.item});
+  const _DownloadingIndicator({required this.id});
 
-  final shelfsdk.LibraryItemExpanded item;
+  final ItemId id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref
-        .watch(itemDownloadProgressProvider(item.id))
+        .watch(itemDownloadFractionProvider(id))
         .value
         ?.clamp(0.05, 1.0);
-
-    if (progress == 1) {
-      return _DownloadedButton(item: item);
-    }
 
     const shimmerDuration = Duration(milliseconds: 1000);
     return Stack(
@@ -91,13 +110,14 @@ class _DownloadingIndicator extends HookConsumerWidget {
 }
 
 class _DownloadedButton extends HookConsumerWidget {
-  const _DownloadedButton({required this.item});
+  const _DownloadedButton({required this.id, required this.title});
 
-  final shelfsdk.LibraryItemExpanded item;
+  final ItemId id;
+  final String title;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isBookPlaying = ref.watch(audiobookPlayerProvider).book != null;
+    final isBookPlaying = ref.watch(audiobookPlayerProvider).current != null;
 
     return IconButton(
       tooltip: 'Downloaded item options',
@@ -112,7 +132,7 @@ class _DownloadedButton extends HookConsumerWidget {
                 top: 8.0,
                 bottom: (isBookPlaying ? playerMinHeight : 0) + 8,
               ),
-              child: _DownloadSheet(item: item),
+              child: _DownloadSheet(id: id, title: title),
             );
           },
         );
@@ -123,16 +143,13 @@ class _DownloadedButton extends HookConsumerWidget {
 }
 
 class _DownloadSheet extends HookConsumerWidget {
-  const _DownloadSheet({required this.item});
+  const _DownloadSheet({required this.id, required this.title});
 
-  final shelfsdk.LibraryItemExpanded item;
+  final ItemId id;
+  final String title;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // ignore: unused_local_variable, watching keeps the download manager alive
-    final manager = ref.watch(downloadManagerProvider);
-    final title = item.media.metadata.title;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -140,40 +157,37 @@ class _DownloadSheet extends HookConsumerWidget {
           title: const Text('Delete'),
           leading: const Icon(Icons.delete_rounded),
           onTap: () async {
-            final wasDeleted = await showDialog<bool>(
+            final confirmed = await showDialog<bool>(
               useRootNavigator: false,
               context: context,
-              builder: (context) {
+              builder: (dialog) {
                 return AlertDialog(
                   title: const Text('Delete'),
                   content: Text('Are you sure you want to delete $title?'),
                   actions: [
                     TextButton(
-                      onPressed: () {
-                        ref
-                            .read(downloadManagerProvider.notifier)
-                            .deleteDownloadedItem(item);
-                        GoRouter.of(context).pop(true);
-                      },
+                      onPressed: () => Navigator.of(dialog).pop(true),
                       child: const Text('Yes'),
                     ),
                     TextButton(
-                      onPressed: () {
-                        GoRouter.of(context).pop(false);
-                      },
+                      onPressed: () => Navigator.of(dialog).pop(false),
                       child: const Text('No'),
                     ),
                   ],
                 );
               },
             );
-
-            if (wasDeleted ?? false) {
+            if (!(confirmed ?? false) || !context.mounted) return;
+            final messenger = ScaffoldMessenger.of(context);
+            final deleting = runDownloadAction(
+              context,
+              'Could not delete $title',
+              (container) => removeDownload(container, id),
+            );
+            Navigator.of(context).pop();
+            if (await deleting) {
               appLogger.fine('Deleted $title');
-              if (!context.mounted) return;
-              GoRouter.of(context).pop();
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text('Deleted $title')));
+              messenger.showSnackBar(SnackBar(content: Text('Deleted $title')));
             }
           },
         ),

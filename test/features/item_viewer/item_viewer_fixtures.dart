@@ -1,15 +1,12 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:background_downloader/background_downloader.dart';
 import 'package:hooks_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart' show LibraryItemExpanded;
 import 'package:vaani/app/cover_image.dart';
-import 'package:vaani/api/library_item_provider.dart' as legacy;
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/data/models/account.dart';
-import 'package:vaani/features/downloads/providers/download_manager.dart';
+import 'package:vaani/features/downloads/providers/downloads.dart';
 import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart';
 import 'package:vaani/features/player/core/audiobook_player.dart' as core;
 import 'package:vaani/features/player/providers/audiobook_player.dart';
@@ -131,12 +128,6 @@ class _Cover extends CoverImage {
   Stream<Uint8List> build(ItemId id) => Stream.value(_bytes);
 }
 
-class _NeverLoadingLegacyItem extends legacy.LibraryItem {
-  @override
-  Stream<LibraryItemExpanded> build(String id) =>
-      StreamController<LibraryItemExpanded>().stream;
-}
-
 class _NeverLoadingCover extends CoverImage {
   @override
   Stream<Uint8List> build(ItemId id) => StreamController<Uint8List>().stream;
@@ -151,18 +142,9 @@ class _FakeSettings extends AppSettings {
 
 class _FakePlayer extends AudiobookPlayer {
   @override
-  core.AudiobookPlayer build() =>
-      core.AudiobookPlayer('token', Uri.parse('http://localhost'));
-}
-
-class _NotDownloading extends IsItemDownloading {
-  @override
-  bool build(String id) => false;
-}
-
-class _NotDownloaded extends IsItemDownloaded {
-  @override
-  FutureOr<bool> build(LibraryItemExpanded item) => false;
+  core.AudiobookPlayer build() => core.AudiobookPlayer(
+    notificationSettings: () => const model.NotificationSettings(),
+  );
 }
 
 /// Holds the page in the state before the full item arrives until the test
@@ -191,7 +173,6 @@ class ItemViewerHarness {
   List<Override> get overrides => [
     itemDetailsProvider.overrideWith2((_) => _FakeItemDetails(this)),
     itemProgressProvider(itemId).overrideWith((ref) => Stream.value(progress)),
-    legacy.libraryItemProvider.overrideWith2((_) => _NeverLoadingLegacyItem()),
     coverImageProvider.overrideWith2(
       (_) => switch (cover) {
         final bytes? => _Cover(bytes),
@@ -211,9 +192,6 @@ class ItemViewerHarness {
       ),
     ),
     audiobookPlayerProvider.overrideWith(_FakePlayer.new),
-    isItemDownloadingProvider.overrideWith2((_) => _NotDownloading()),
-    isItemDownloadedProvider.overrideWith2((_) => _NotDownloaded()),
-    downloadHistoryProvider(group: itemId.value)
-        .overrideWith((ref) async => <TaskRecord>[]),
+    itemDownloadProvider(itemId).overrideWith((ref) => Stream.value(null)),
   ];
 }

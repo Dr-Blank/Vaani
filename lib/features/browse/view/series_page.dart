@@ -8,7 +8,7 @@ import 'package:vaani/features/browse/view/entity_header.dart';
 import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart'
     show itemProgressProvider;
 import 'package:vaani/features/item_viewer/view/actions/play_button.dart'
-    show playOrPauseItem;
+    show playOrPauseFrom;
 import 'package:vaani/router/router.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/settings/models/app_settings.dart' show BrowseLayout;
@@ -217,8 +217,8 @@ class SeriesPage extends HookConsumerWidget {
               const SizedBox(height: 12),
               Center(
                 child: FilledButton.icon(
-                  onPressed: () => playOrPauseItem(
-                    ProviderScope.containerOf(context, listen: false),
+                  onPressed: () => playOrPauseFrom(
+                    context,
                     action.book.id,
                     startAt: progress[action.book.id]?.isFinished ?? false
                         ? Duration.zero

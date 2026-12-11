@@ -7,7 +7,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:miniplayer/miniplayer.dart';
 import 'package:vaani/app/cover_image.dart';
-import 'package:vaani_domain/vaani_domain.dart' show ItemId;
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/features/player/providers/currently_playing_provider.dart';
 import 'package:vaani/features/player/providers/player_form.dart';
@@ -28,12 +27,12 @@ class AudiobookPlayer extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appSettings = ref.watch(appSettingsProvider);
-    final currentBook = ref.watch(currentlyPlayingBookProvider);
-    if (currentBook == null) {
+    final nowPlaying = ref.watch(nowPlayingProvider);
+    if (nowPlaying == null) {
       return const SizedBox.shrink();
     }
     final player = ref.watch(audiobookPlayerProvider);
-    final playingId = ItemId(currentBook.libraryItemId);
+    final playingId = nowPlaying.itemId;
     final imageOfItemBeingPlayed = ref.watch(coverImageProvider(playingId));
     final imgWidget = imageOfItemBeingPlayed.value != null
         ? Image.memory(imageOfItemBeingPlayed.value!, fit: BoxFit.cover)
@@ -107,7 +106,7 @@ class AudiobookPlayer extends HookConsumerWidget {
             // add a delay before closing the player
             // to allow the user to see the player closing
             Future.delayed(const Duration(milliseconds: 300), () {
-              player.setSourceAudiobook(null);
+              player.open(null);
             });
           },
           curve: Curves.easeOut,
@@ -226,7 +225,7 @@ class AudiobookChapterProgressBar extends HookConsumerWidget {
       progress:
           currentChapterProgress ?? position.data ?? const Duration(seconds: 0),
       total: currentChapter == null
-          ? player.book?.duration ?? const Duration(seconds: 0)
+          ? player.current?.duration ?? const Duration(seconds: 0)
           : currentChapter.end - currentChapter.start,
       // ! TODO add onSeek
       onSeek: (duration) {

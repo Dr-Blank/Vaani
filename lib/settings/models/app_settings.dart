@@ -139,12 +139,11 @@ sealed class SleepTimerSettings with _$SleepTimerSettings {
 @freezed
 sealed class DownloadSettings with _$DownloadSettings {
   const factory DownloadSettings({
+    /// Wait for Wi-Fi instead of using mobile data.
     @Default(true) bool requiresWiFi,
-    @Default(3) int retries,
-    @Default(true) bool allowPause,
-    @Default(3) int maxConcurrent,
-    @Default(3) int maxConcurrentByHost,
-    @Default(3) int maxConcurrentByGroup,
+
+    /// Delete a book's files once it is listened to the end.
+    @Default(false) bool removeWhenFinished,
   }) = _DownloadSettings;
 
   factory DownloadSettings.fromJson(Map<String, dynamic> json) =>

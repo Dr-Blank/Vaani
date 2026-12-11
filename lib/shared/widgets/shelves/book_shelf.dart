@@ -237,8 +237,7 @@ class _BookOnShelfPlayButton extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final player = ref.watch(audiobookPlayerProvider);
-    final isCurrentBookSetInPlayer =
-        player.book?.libraryItemId == libraryItemId.value;
+    final isCurrentBookSetInPlayer = player.current?.itemId == libraryItemId;
     final isPlayingThisBook = player.playing && isCurrentBookSetInPlayer;
 
     // the same progress the item page shows
@@ -310,8 +309,8 @@ class _BookOnShelfPlayButton extends HookConsumerWidget {
                       .withValues(alpha: 0.9),
                 ),
               ),
-              onPressed: () => playOrPauseItem(
-                ProviderScope.containerOf(context, listen: false),
+              onPressed: () => playOrPauseFrom(
+                context,
                 libraryItemId,
                 startAt: userProgress?.position,
               ),

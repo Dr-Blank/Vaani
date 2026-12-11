@@ -7,7 +7,6 @@ import 'package:vaani/app/providers.dart';
 import 'package:vaani/app/reconnect.dart';
 import 'package:vaani/app/startup.dart';
 import 'package:vaani/db/storage.dart';
-import 'package:vaani/features/downloads/providers/download_manager.dart';
 import 'package:vaani/features/logging/core/logger.dart';
 import 'package:vaani/features/logging/providers/log_redaction.dart';
 import 'package:vaani/features/playback_reporting/providers/playback_reporter_provider.dart';
@@ -21,7 +20,6 @@ import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/theme/providers/system_theme_provider.dart';
 import 'package:vaani/theme/providers/theme_from_cover_provider.dart';
 import 'package:vaani/theme/theme.dart';
-import 'package:vaani_domain/vaani_domain.dart' show ItemId;
 
 final appLogger = Logger('vaani');
 
@@ -82,8 +80,7 @@ class MyApp extends ConsumerWidget {
     if (themeSettings.useCurrentPlayerThemeThroughoutApp) {
       try {
         final player = ref.watch(audiobookPlayerProvider);
-        if (player.book != null) {
-          final playingId = ItemId(player.book!.libraryItemId);
+        if (player.current?.itemId case final playingId?) {
           final themeLight = ref.watch(
             themeOfLibraryItemProvider(
               playingId,
@@ -165,7 +162,6 @@ class _EagerInitialization extends ConsumerWidget {
       ref.watch(simpleAudiobookPlayerProvider);
       ref.watch(sleepTimerProvider);
       ref.watch(playbackReporterProvider);
-      ref.watch(simpleDownloadManagerProvider);
       ref.watch(shakeDetectorProvider);
       ref.watch(backgroundSyncProvider);
       ref.watch(backendReconnectProvider);

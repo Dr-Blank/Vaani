@@ -11,8 +11,10 @@ _PlaybackClient _$PlaybackClientFromJson(Map<String, dynamic> json) =>
       clientName: json['clientName'] as String,
       clientVersion: json['clientVersion'] as String,
       deviceId: json['deviceId'] as String,
+      deviceName: json['deviceName'] as String?,
       manufacturer: json['manufacturer'] as String?,
       model: json['model'] as String?,
+      sdkVersion: json['sdkVersion'] as String?,
       supportedMimeTypes:
           (json['supportedMimeTypes'] as List<dynamic>?)
               ?.map((e) => e as String)
@@ -25,8 +27,10 @@ Map<String, dynamic> _$PlaybackClientToJson(_PlaybackClient instance) =>
       'clientName': instance.clientName,
       'clientVersion': instance.clientVersion,
       'deviceId': instance.deviceId,
+      'deviceName': instance.deviceName,
       'manufacturer': instance.manufacturer,
       'model': instance.model,
+      'sdkVersion': instance.sdkVersion,
       'supportedMimeTypes': instance.supportedMimeTypes,
     };
 

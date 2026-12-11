@@ -1,17 +1,16 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart' as shelfsdk;
-import 'package:vaani/api/library_item_provider.dart';
+import 'package:vaani/app/playback_client.dart';
+import 'package:vaani/app/providers.dart';
 import 'package:vaani/constants/hero_tag_conventions.dart';
-import 'package:vaani/features/downloads/providers/download_manager.dart'
-    show simpleDownloadManagerProvider;
 import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart';
 import 'package:vaani/features/per_book_settings/providers/book_settings_provider.dart';
+import 'package:vaani/features/player/core/now_playing.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 import 'package:vaani/main.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
-import 'package:vaani/shared/extensions/model_conversions.dart';
-import 'package:vaani_domain/vaani_domain.dart' show BookDetail, ItemId;
+import 'package:vaani_domain/vaani_domain.dart'
+    show BookDetail, ItemDetail, ItemId;
 
 /// Text of the play button.
 String playButtonLabel({
@@ -57,18 +56,14 @@ class ItemPlayButton extends HookConsumerWidget {
     final itemProgress = detail is BookDetail ? detail.book.progress : null;
     final progress = ref.watch(itemProgressProvider(id)).value ?? itemProgress;
     final player = ref.watch(audiobookPlayerProvider);
-    final isCurrentBookSetInPlayer = player.book?.libraryItemId == id.value;
+    final isCurrentBookSetInPlayer = player.current?.itemId == id;
     final isPlayingThisBook = player.playing && isCurrentBookSetInPlayer;
     final isBookCompleted = progress?.isFinished ?? false;
 
     return FilledButton.icon(
       // the player plays books only
       onPressed: detail is BookDetail
-          ? () => playOrPauseItem(
-              ProviderScope.containerOf(context, listen: false),
-              id,
-              startAt: progress?.position,
-            )
+          ? () => playOrPauseFrom(context, id, startAt: progress?.position)
           : null,
       icon: Hero(
         tag: HeroTagPrefixes.libraryItemPlayButton + id.value,
@@ -128,7 +123,8 @@ class DynamicItemPlayIcon extends StatelessWidget {
 ///
 /// Takes the container, not a widget's ref: the button that started it may
 /// be gone before the item has loaded.
-Future<void> playOrPauseItem(
+/// False when the item could not be opened.
+Future<bool> playOrPauseItem(
   ProviderContainer container,
   ItemId id, {
   Duration? startAt,
@@ -139,35 +135,20 @@ Future<void> playOrPauseItem(
       .read(bookSettingsProvider(id.value))
       .playerSettings;
   final appPlayerSettings = container.read(appSettingsProvider).playerSettings;
-  final isCurrentBookSetInPlayer = player.book?.libraryItemId == id.value;
+  final isCurrentBookSetInPlayer = player.current?.itemId == id;
 
-  Future<void>? setSourceFuture;
   if (!isCurrentBookSetInPlayer) {
-    appLogger.info('Setting the book ${id.value}, from $startAt');
-    // The player still takes the server's own item type. A provider nobody
-    // listens to is paused, so its future would never complete.
-    final loading = container.listen(
-      libraryItemProvider(id.value).future,
-      (_, _) {},
-    );
-    final shelfsdk.LibraryItemExpanded item;
+    appLogger.info('Opening ${id.value}, from $startAt');
     try {
-      item = await loading.read();
-    } finally {
-      loading.close();
+      await _openInPlayer(container, id, startAt: startAt);
+    } on Exception catch (e, st) {
+      appLogger.warning('Could not start playing ${id.value}', e, st);
+      return false;
     }
-    final downloadedUris = await container
-        .read(simpleDownloadManagerProvider)
-        .getDownloadedFilesUri(item);
-    setSourceFuture = player.setSourceAudiobook(
-      item.media.asBookExpanded,
-      initialPosition: startAt,
-      downloadedUris: downloadedUris,
-    );
   } else if (player.playing) {
     appLogger.info('Pausing the book');
     await player.pause();
-    return;
+    return true;
   }
 
   // set the volume as this is the first time playing and dismissing causes
@@ -175,7 +156,6 @@ Future<void> playOrPauseItem(
   final configurePlayerForEveryBook =
       appPlayerSettings.configurePlayerForEveryBook;
   await Future.wait([
-    setSourceFuture ?? Future.value(),
     player.setVolume(
       configurePlayerForEveryBook
           ? bookPlayerSettings.preferredDefaultVolume ??
@@ -191,4 +171,60 @@ Future<void> playOrPauseItem(
   ]);
 
   await player.play();
+  return true;
+}
+
+/// [playOrPauseItem] for a widget: tells the user when the item can't
+/// play. Reads what it needs from [context] first, so the widget may be
+/// gone by then.
+Future<void> playOrPauseFrom(
+  BuildContext context,
+  ItemId id, {
+  Duration? startAt,
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (!await playOrPauseItem(container, id, startAt: startAt)) {
+    messenger?.showSnackBar(
+      const SnackBar(content: Text('Could not play this book')),
+    );
+  }
+}
+
+/// Starts a session for [id] and opens it in the player, from [startAt] or
+/// where the session says to resume.
+Future<void> _openInPlayer(
+  ProviderContainer container,
+  ItemId id, {
+  Duration? startAt,
+}) async {
+  // A provider nobody listens to is paused, so its future would never
+  // complete.
+  final loading = container.listen(itemDetailsProvider(id).future, (_, _) {});
+  final ItemDetail item;
+  try {
+    item = await loading.read();
+  } finally {
+    loading.close();
+  }
+  final playback = await container.read(playbackRepositoryProvider.future);
+  final client = await container.read(playbackClientProvider.future);
+  final covers = await container.read(coverRepositoryProvider.future);
+  final (session, artUri) = await (
+    playback.start(item, client: client),
+    covers.fileUri(id),
+  ).wait;
+  try {
+    await container
+        .read(audiobookPlayerProvider)
+        .open(
+          NowPlaying(item: item, session: session),
+          initialPosition: startAt,
+          artUri: artUri,
+        );
+  } on Exception {
+    // Nothing played, so nothing was reported: no trace is left of it.
+    await playback.discard(session.id);
+    rethrow;
+  }
 }

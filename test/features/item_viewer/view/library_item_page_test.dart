@@ -9,6 +9,7 @@ import 'package:vaani/router/models/library_item_extras.dart';
 import 'package:vaani/shared/extensions/byte_size_format.dart';
 import 'package:vaani/shared/extensions/duration_format.dart';
 import 'package:vaani/shared/quips.dart';
+import 'package:vaani/shared/widgets/item_actions_menu.dart';
 import 'package:vaani/shared/widgets/load_error.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -232,6 +233,18 @@ void main() {
 
     expect(find.byType(LoadError), findsNothing);
     expect(find.text(shortTexts.title), findsOneWidget);
+  });
+
+  testWidgets('More opens the item menu', (tester) async {
+    final harness = ItemViewerHarness();
+    await _pump(tester, harness);
+    harness.deliver(fullDetail(shortTexts));
+    await _settle(tester);
+
+    await tester.tap(find.byTooltip('More options'));
+    await _settle(tester);
+
+    expect(find.byType(ItemActionsSheet), findsOneWidget);
   });
 
   testWidgets('the play button is disabled until the item arrives', (

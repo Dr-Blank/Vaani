@@ -8,12 +8,21 @@ part of 'playback_reporter_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Reports the player to the active account's sessions. Rebuilt only when
+/// the account changes; the player is then emptied, as its session belongs
+/// to the account left.
 
 @ProviderFor(PlaybackReporter)
 final playbackReporterProvider = PlaybackReporterProvider._();
 
+/// Reports the player to the active account's sessions. Rebuilt only when
+/// the account changes; the player is then emptied, as its session belongs
+/// to the account left.
 final class PlaybackReporterProvider
     extends $AsyncNotifierProvider<PlaybackReporter, core.PlaybackReporter> {
+  /// Reports the player to the active account's sessions. Rebuilt only when
+  /// the account changes; the player is then emptied, as its session belongs
+  /// to the account left.
   PlaybackReporterProvider._()
     : super(
         from: null,
@@ -33,7 +42,11 @@ final class PlaybackReporterProvider
   PlaybackReporter create() => PlaybackReporter();
 }
 
-String _$playbackReporterHash() => r'f5436d652e51c37bcc684acdaec94e17a97e68e5';
+String _$playbackReporterHash() => r'6da4a1b444ca128446f1e27c65b63063f5a38911';
+
+/// Reports the player to the active account's sessions. Rebuilt only when
+/// the account changes; the player is then emptied, as its session belongs
+/// to the account left.
 
 abstract class _$PlaybackReporter
     extends $AsyncNotifier<core.PlaybackReporter> {

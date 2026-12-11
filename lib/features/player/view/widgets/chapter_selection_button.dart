@@ -4,7 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart'
     show audiobookPlayerProvider;
 import 'package:vaani/features/player/providers/currently_playing_provider.dart'
-    show currentPlayingChapterProvider, currentlyPlayingBookProvider;
+    show currentPlayingChapterProvider, nowPlayingProvider;
 import 'package:vaani/features/player/view/widgets/playing_indicator_icon.dart';
 import 'package:vaani/main.dart' show appLogger;
 import 'package:vaani/shared/extensions/chapter.dart' show ChapterDuration;
@@ -50,9 +50,11 @@ class ChapterSelectionModal extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final noChapters = useQuip(Quips.noChapters);
     final currentChapter = ref.watch(currentPlayingChapterProvider);
-    final currentBook = ref.watch(currentlyPlayingBookProvider);
+    final chapters = ref.watch(nowPlayingProvider)?.chapters ?? const [];
     final notifier = ref.watch(audiobookPlayerProvider);
-    final currentChapterIndex = currentChapter?.id;
+    final currentChapterIndex = currentChapter == null
+        ? null
+        : chapters.indexOf(currentChapter);
     final chapterKey = GlobalKey();
     scrollToCurrentChapter() async {
       appLogger.fine('scrolling to chapter');
@@ -71,21 +73,22 @@ class ChapterSelectionModal extends HookConsumerWidget {
       children: [
         ListTile(
           title: Text(
-            'Chapters${currentChapterIndex == null ? '' : ' (${currentChapterIndex + 1}/${currentBook?.chapters.length})'}',
+            'Chapters${currentChapterIndex == null ? '' : ' (${currentChapterIndex + 1}/${chapters.length})'}',
           ),
         ),
         // scroll to current chapter after opening the dialog
         Expanded(
           child: Scrollbar(
             child: SingleChildScrollView(
-              child: currentBook?.chapters.isNotEmpty != true
+              child: chapters.isEmpty
                   ? Text(noChapters)
                   : Column(
-                      children: currentBook!.chapters.map((chapter) {
-                        final isCurrent = currentChapterIndex == chapter.id;
+                      children: chapters.indexed.map((entry) {
+                        final (index, chapter) = entry;
+                        final isCurrent = currentChapterIndex == index;
                         final isPlayed =
                             currentChapterIndex != null &&
-                            chapter.id < currentChapterIndex;
+                            index < currentChapterIndex;
                         return ListTile(
                           autofocus: isCurrent,
                           iconColor: isPlayed && !isCurrent

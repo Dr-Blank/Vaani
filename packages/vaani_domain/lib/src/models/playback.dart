@@ -15,8 +15,14 @@ abstract class PlaybackClient with _$PlaybackClient {
     required String clientName,
     required String clientVersion,
     required String deviceId,
+
+    /// The name the user gave the device, shown in the server's sessions.
+    String? deviceName,
     String? manufacturer,
     String? model,
+
+    /// OS version: Android API level, iOS version.
+    String? sdkVersion,
 
     /// Mime types the player can decode; the server may transcode the rest.
     @Default([]) List<String> supportedMimeTypes,

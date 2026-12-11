@@ -4,23 +4,36 @@ import 'package:vaani_domain/vaani_domain.dart';
 import 'common.dart';
 import 'item.dart';
 
-/// Track URIs use ABS's public session route, so they hold no token.
+/// Direct-play tracks use ABS's public session route, so they hold no
+/// token. A transcode is an HLS stream that needs [authHeaders] on every
+/// request, segments included.
 PlaybackSession mapPlaybackSession(
   AbsUrls urls,
-  abs.PlaybackSessionExpanded session,
-) => PlaybackSession(
+  abs.PlaybackSessionExpanded session, {
+  Map<String, String> authHeaders = const {},
+}) => PlaybackSession(
   id: SessionId(session.id),
   itemId: ItemId(session.libraryItemId),
   episodeId: _episodeId(session.episodeId),
   tracks: [
     for (final track in session.audioTracks)
-      PlayableTrack(
-        index: track.index,
-        uri: urls.sessionTrack(session.id, track.index),
-        startOffset: track.startOffset,
-        duration: track.duration,
-        mimeType: track.mimeType,
-      ),
+      if (session.playMethod == abs.PlayMethod.transcode)
+        PlayableTrack(
+          index: track.index,
+          uri: urls.resolve(track.contentUrl),
+          headers: authHeaders,
+          startOffset: track.startOffset,
+          duration: track.duration,
+          mimeType: track.mimeType,
+        )
+      else
+        PlayableTrack(
+          index: track.index,
+          uri: urls.sessionTrack(session.id, track.index),
+          startOffset: track.startOffset,
+          duration: track.duration,
+          mimeType: track.mimeType,
+        ),
   ],
   chapters: [for (final chapter in session.chapters) mapChapter(chapter)],
   startPosition: session.currentTime,
@@ -83,14 +96,15 @@ abs.PlayItemReqParams playRequest(PlaybackClient client) =>
         deviceId: client.deviceId,
         clientName: client.clientName,
         clientVersion: client.clientVersion,
+        deviceName: client.deviceName,
         manufacturer: client.manufacturer,
         model: client.model,
+        sdkVersion: client.sdkVersion,
       ),
       supportedMimeTypes: client.supportedMimeTypes.isEmpty
           ? null
           : client.supportedMimeTypes,
       mediaPlayer: client.clientName,
-      forceDirectPlay: true,
     );
 
 /// Body entry for `POST /api/session/local-all`.

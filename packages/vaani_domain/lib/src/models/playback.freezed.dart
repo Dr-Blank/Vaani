@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PlaybackClient {
 
- String get clientName; String get clientVersion; String get deviceId; String? get manufacturer; String? get model;/// Mime types the player can decode; the server may transcode the rest.
+ String get clientName; String get clientVersion; String get deviceId;/// The name the user gave the device, shown in the server's sessions.
+ String? get deviceName; String? get manufacturer; String? get model;/// OS version: Android API level, iOS version.
+ String? get sdkVersion;/// Mime types the player can decode; the server may transcode the rest.
  List<String> get supportedMimeTypes;
 /// Create a copy of PlaybackClient
 /// with the given fields replaced by the non-null parameter values.
@@ -31,20 +33,20 @@ $PlaybackClientCopyWith<PlaybackClient> get copyWith => _$PlaybackClientCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as PlaybackClient;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackClient&&(identical(other.clientName, _this.clientName) || other.clientName == _this.clientName)&&(identical(other.clientVersion, _this.clientVersion) || other.clientVersion == _this.clientVersion)&&(identical(other.deviceId, _this.deviceId) || other.deviceId == _this.deviceId)&&(identical(other.manufacturer, _this.manufacturer) || other.manufacturer == _this.manufacturer)&&(identical(other.model, _this.model) || other.model == _this.model)&&const DeepCollectionEquality().equals(other.supportedMimeTypes, _this.supportedMimeTypes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackClient&&(identical(other.clientName, _this.clientName) || other.clientName == _this.clientName)&&(identical(other.clientVersion, _this.clientVersion) || other.clientVersion == _this.clientVersion)&&(identical(other.deviceId, _this.deviceId) || other.deviceId == _this.deviceId)&&(identical(other.deviceName, _this.deviceName) || other.deviceName == _this.deviceName)&&(identical(other.manufacturer, _this.manufacturer) || other.manufacturer == _this.manufacturer)&&(identical(other.model, _this.model) || other.model == _this.model)&&(identical(other.sdkVersion, _this.sdkVersion) || other.sdkVersion == _this.sdkVersion)&&const DeepCollectionEquality().equals(other.supportedMimeTypes, _this.supportedMimeTypes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PlaybackClient;
-  return Object.hash(runtimeType,_this.clientName,_this.clientVersion,_this.deviceId,_this.manufacturer,_this.model,const DeepCollectionEquality().hash(_this.supportedMimeTypes));
+  return Object.hash(runtimeType,_this.clientName,_this.clientVersion,_this.deviceId,_this.deviceName,_this.manufacturer,_this.model,_this.sdkVersion,const DeepCollectionEquality().hash(_this.supportedMimeTypes));
 }
 
 @override
 String toString() {
   final _this = this as PlaybackClient;
-  return 'PlaybackClient(clientName: ${_this.clientName}, clientVersion: ${_this.clientVersion}, deviceId: ${_this.deviceId}, manufacturer: ${_this.manufacturer}, model: ${_this.model}, supportedMimeTypes: ${_this.supportedMimeTypes})';
+  return 'PlaybackClient(clientName: ${_this.clientName}, clientVersion: ${_this.clientVersion}, deviceId: ${_this.deviceId}, deviceName: ${_this.deviceName}, manufacturer: ${_this.manufacturer}, model: ${_this.model}, sdkVersion: ${_this.sdkVersion}, supportedMimeTypes: ${_this.supportedMimeTypes})';
 }
 
 
@@ -55,7 +57,7 @@ abstract mixin class $PlaybackClientCopyWith<$Res>  {
   factory $PlaybackClientCopyWith(PlaybackClient value, $Res Function(PlaybackClient) _then) = _$PlaybackClientCopyWithImpl;
 @useResult
 $Res call({
- String clientName, String clientVersion, String deviceId, String? manufacturer, String? model, List<String> supportedMimeTypes
+ String clientName, String clientVersion, String deviceId, String? deviceName, String? manufacturer, String? model, String? sdkVersion, List<String> supportedMimeTypes
 });
 
 
@@ -72,13 +74,15 @@ class _$PlaybackClientCopyWithImpl<$Res>
 
 /// Create a copy of PlaybackClient
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientName = null,Object? clientVersion = null,Object? deviceId = null,Object? manufacturer = freezed,Object? model = freezed,Object? supportedMimeTypes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientName = null,Object? clientVersion = null,Object? deviceId = null,Object? deviceName = freezed,Object? manufacturer = freezed,Object? model = freezed,Object? sdkVersion = freezed,Object? supportedMimeTypes = null,}) {
   return _then(PlaybackClient(
 clientName: null == clientName ? _self.clientName : clientName // ignore: cast_nullable_to_non_nullable
 as String,clientVersion: null == clientVersion ? _self.clientVersion : clientVersion // ignore: cast_nullable_to_non_nullable
 as String,deviceId: null == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
-as String,manufacturer: freezed == manufacturer ? _self.manufacturer : manufacturer // ignore: cast_nullable_to_non_nullable
+as String,deviceName: freezed == deviceName ? _self.deviceName : deviceName // ignore: cast_nullable_to_non_nullable
+as String?,manufacturer: freezed == manufacturer ? _self.manufacturer : manufacturer // ignore: cast_nullable_to_non_nullable
 as String?,model: freezed == model ? _self.model : model // ignore: cast_nullable_to_non_nullable
+as String?,sdkVersion: freezed == sdkVersion ? _self.sdkVersion : sdkVersion // ignore: cast_nullable_to_non_nullable
 as String?,supportedMimeTypes: null == supportedMimeTypes ? _self.supportedMimeTypes : supportedMimeTypes // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
@@ -165,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientName,  String clientVersion,  String deviceId,  String? manufacturer,  String? model,  List<String> supportedMimeTypes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientName,  String clientVersion,  String deviceId,  String? deviceName,  String? manufacturer,  String? model,  String? sdkVersion,  List<String> supportedMimeTypes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlaybackClient() when $default != null:
-return $default(_that.clientName,_that.clientVersion,_that.deviceId,_that.manufacturer,_that.model,_that.supportedMimeTypes);case _:
+return $default(_that.clientName,_that.clientVersion,_that.deviceId,_that.deviceName,_that.manufacturer,_that.model,_that.sdkVersion,_that.supportedMimeTypes);case _:
   return orElse();
 
 }
@@ -186,10 +190,10 @@ return $default(_that.clientName,_that.clientVersion,_that.deviceId,_that.manufa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientName,  String clientVersion,  String deviceId,  String? manufacturer,  String? model,  List<String> supportedMimeTypes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientName,  String clientVersion,  String deviceId,  String? deviceName,  String? manufacturer,  String? model,  String? sdkVersion,  List<String> supportedMimeTypes)  $default,) {final _that = this;
 switch (_that) {
 case _PlaybackClient():
-return $default(_that.clientName,_that.clientVersion,_that.deviceId,_that.manufacturer,_that.model,_that.supportedMimeTypes);case _:
+return $default(_that.clientName,_that.clientVersion,_that.deviceId,_that.deviceName,_that.manufacturer,_that.model,_that.sdkVersion,_that.supportedMimeTypes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +210,10 @@ return $default(_that.clientName,_that.clientVersion,_that.deviceId,_that.manufa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientName,  String clientVersion,  String deviceId,  String? manufacturer,  String? model,  List<String> supportedMimeTypes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientName,  String clientVersion,  String deviceId,  String? deviceName,  String? manufacturer,  String? model,  String? sdkVersion,  List<String> supportedMimeTypes)?  $default,) {final _that = this;
 switch (_that) {
 case _PlaybackClient() when $default != null:
-return $default(_that.clientName,_that.clientVersion,_that.deviceId,_that.manufacturer,_that.model,_that.supportedMimeTypes);case _:
+return $default(_that.clientName,_that.clientVersion,_that.deviceId,_that.deviceName,_that.manufacturer,_that.model,_that.sdkVersion,_that.supportedMimeTypes);case _:
   return null;
 
 }
@@ -221,14 +225,18 @@ return $default(_that.clientName,_that.clientVersion,_that.deviceId,_that.manufa
 @JsonSerializable()
 
 class _PlaybackClient implements PlaybackClient {
-  const _PlaybackClient({required this.clientName, required this.clientVersion, required this.deviceId, this.manufacturer, this.model,  List<String> supportedMimeTypes = const []}): _supportedMimeTypes = supportedMimeTypes;
+  const _PlaybackClient({required this.clientName, required this.clientVersion, required this.deviceId, this.deviceName, this.manufacturer, this.model, this.sdkVersion,  List<String> supportedMimeTypes = const []}): _supportedMimeTypes = supportedMimeTypes;
   factory _PlaybackClient.fromJson(Map<String, dynamic> json) => _$PlaybackClientFromJson(json);
 
 @override final  String clientName;
 @override final  String clientVersion;
 @override final  String deviceId;
+/// The name the user gave the device, shown in the server's sessions.
+@override final  String? deviceName;
 @override final  String? manufacturer;
 @override final  String? model;
+/// OS version: Android API level, iOS version.
+@override final  String? sdkVersion;
 /// Mime types the player can decode; the server may transcode the rest.
  final  List<String> _supportedMimeTypes;
 /// Mime types the player can decode; the server may transcode the rest.
@@ -252,18 +260,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackClient&&(identical(other.clientName, clientName) || other.clientName == clientName)&&(identical(other.clientVersion, clientVersion) || other.clientVersion == clientVersion)&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId)&&(identical(other.manufacturer, manufacturer) || other.manufacturer == manufacturer)&&(identical(other.model, model) || other.model == model)&&const DeepCollectionEquality().equals(other.supportedMimeTypes, _supportedMimeTypes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackClient&&(identical(other.clientName, clientName) || other.clientName == clientName)&&(identical(other.clientVersion, clientVersion) || other.clientVersion == clientVersion)&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId)&&(identical(other.deviceName, deviceName) || other.deviceName == deviceName)&&(identical(other.manufacturer, manufacturer) || other.manufacturer == manufacturer)&&(identical(other.model, model) || other.model == model)&&(identical(other.sdkVersion, sdkVersion) || other.sdkVersion == sdkVersion)&&const DeepCollectionEquality().equals(other.supportedMimeTypes, _supportedMimeTypes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,clientName,clientVersion,deviceId,manufacturer,model,const DeepCollectionEquality().hash(_supportedMimeTypes));
+    return Object.hash(runtimeType,clientName,clientVersion,deviceId,deviceName,manufacturer,model,sdkVersion,const DeepCollectionEquality().hash(_supportedMimeTypes));
 }
 
 @override
 String toString() {
-    return 'PlaybackClient(clientName: $clientName, clientVersion: $clientVersion, deviceId: $deviceId, manufacturer: $manufacturer, model: $model, supportedMimeTypes: $supportedMimeTypes)';
+    return 'PlaybackClient(clientName: $clientName, clientVersion: $clientVersion, deviceId: $deviceId, deviceName: $deviceName, manufacturer: $manufacturer, model: $model, sdkVersion: $sdkVersion, supportedMimeTypes: $supportedMimeTypes)';
 }
 
 
@@ -274,7 +282,7 @@ abstract mixin class _$PlaybackClientCopyWith<$Res> implements $PlaybackClientCo
   factory _$PlaybackClientCopyWith(_PlaybackClient value, $Res Function(_PlaybackClient) _then) = __$PlaybackClientCopyWithImpl;
 @override @useResult
 $Res call({
- String clientName, String clientVersion, String deviceId, String? manufacturer, String? model, List<String> supportedMimeTypes
+ String clientName, String clientVersion, String deviceId, String? deviceName, String? manufacturer, String? model, String? sdkVersion, List<String> supportedMimeTypes
 });
 
 
@@ -291,13 +299,15 @@ class __$PlaybackClientCopyWithImpl<$Res>
 
 /// Create a copy of PlaybackClient
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientName = null,Object? clientVersion = null,Object? deviceId = null,Object? manufacturer = freezed,Object? model = freezed,Object? supportedMimeTypes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientName = null,Object? clientVersion = null,Object? deviceId = null,Object? deviceName = freezed,Object? manufacturer = freezed,Object? model = freezed,Object? sdkVersion = freezed,Object? supportedMimeTypes = null,}) {
   return _then(_PlaybackClient(
 clientName: null == clientName ? _self.clientName : clientName // ignore: cast_nullable_to_non_nullable
 as String,clientVersion: null == clientVersion ? _self.clientVersion : clientVersion // ignore: cast_nullable_to_non_nullable
 as String,deviceId: null == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
-as String,manufacturer: freezed == manufacturer ? _self.manufacturer : manufacturer // ignore: cast_nullable_to_non_nullable
+as String,deviceName: freezed == deviceName ? _self.deviceName : deviceName // ignore: cast_nullable_to_non_nullable
+as String?,manufacturer: freezed == manufacturer ? _self.manufacturer : manufacturer // ignore: cast_nullable_to_non_nullable
 as String?,model: freezed == model ? _self.model : model // ignore: cast_nullable_to_non_nullable
+as String?,sdkVersion: freezed == sdkVersion ? _self.sdkVersion : sdkVersion // ignore: cast_nullable_to_non_nullable
 as String?,supportedMimeTypes: null == supportedMimeTypes ? _self._supportedMimeTypes : supportedMimeTypes // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));

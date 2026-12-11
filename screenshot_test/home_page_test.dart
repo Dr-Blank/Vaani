@@ -41,8 +41,9 @@ class _Settings extends AppSettings {
 
 class _Player extends AudiobookPlayer {
   @override
-  core.AudiobookPlayer build() =>
-      core.AudiobookPlayer('token', Uri.parse('http://localhost'));
+  core.AudiobookPlayer build() => core.AudiobookPlayer(
+    notificationSettings: () => const model.NotificationSettings(),
+  );
 }
 
 const _lib = LibraryId('lib');

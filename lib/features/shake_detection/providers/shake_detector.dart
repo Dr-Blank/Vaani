@@ -46,7 +46,7 @@ class ShakeDetector extends _$ShakeDetector {
     });
     ref.onDispose(subscription.cancel);
 
-    if (player.book == null) {
+    if (player.current == null) {
       _logger.config('No book is loaded, disabling shake detection');
       wasPlayerLoaded = false;
       return null;
@@ -89,7 +89,7 @@ class ShakeDetector extends _$ShakeDetector {
   /// Perform the shake action and return whether the action was successful
   bool doShakeAction(ShakeAction shakeAction, {required Ref ref}) {
     final player = ref.read(simpleAudiobookPlayerProvider);
-    if (player.book == null && shakeAction.isPlaybackManagementEnabled) {
+    if (player.current == null && shakeAction.isPlaybackManagementEnabled) {
       _logger.warning('No book is loaded');
       return false;
     }
