@@ -652,7 +652,7 @@ final class CoverRepositoryProvider
   }
 }
 
-String _$coverRepositoryHash() => r'829d88179770f43a4a125cd82f1d655d6185d84b';
+String _$coverRepositoryHash() => r'5126229af1fd5c6b10c66bf6920f9ae3f3ad36d3';
 
 @ProviderFor(homeRepository)
 final homeRepositoryProvider = HomeRepositoryProvider._();
@@ -692,6 +692,126 @@ final class HomeRepositoryProvider
 }
 
 String _$homeRepositoryHash() => r'791643bbe033977602257418ba13244a3086353b';
+
+@ProviderFor(searchRepository)
+final searchRepositoryProvider = SearchRepositoryProvider._();
+
+final class SearchRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<SearchRepository>,
+          SearchRepository,
+          FutureOr<SearchRepository>
+        >
+    with $FutureModifier<SearchRepository>, $FutureProvider<SearchRepository> {
+  SearchRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'searchRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$searchRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<SearchRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<SearchRepository> create(Ref ref) {
+    return searchRepository(ref);
+  }
+}
+
+String _$searchRepositoryHash() => r'e2caa8719d1ac5b8558e2acc05b225801cbbcaa5';
+
+@ProviderFor(recentSearchesRepository)
+final recentSearchesRepositoryProvider = RecentSearchesRepositoryProvider._();
+
+final class RecentSearchesRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<RecentSearchesRepository>,
+          RecentSearchesRepository,
+          FutureOr<RecentSearchesRepository>
+        >
+    with
+        $FutureModifier<RecentSearchesRepository>,
+        $FutureProvider<RecentSearchesRepository> {
+  RecentSearchesRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'recentSearchesRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$recentSearchesRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<RecentSearchesRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<RecentSearchesRepository> create(Ref ref) {
+    return recentSearchesRepository(ref);
+  }
+}
+
+String _$recentSearchesRepositoryHash() =>
+    r'd2e72834dc0fe01717ff34ea1926a037244ff34c';
+
+@ProviderFor(peopleRepository)
+final peopleRepositoryProvider = PeopleRepositoryProvider._();
+
+final class PeopleRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<PeopleRepository>,
+          PeopleRepository,
+          FutureOr<PeopleRepository>
+        >
+    with $FutureModifier<PeopleRepository>, $FutureProvider<PeopleRepository> {
+  PeopleRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'peopleRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$peopleRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<PeopleRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<PeopleRepository> create(Ref ref) {
+    return peopleRepository(ref);
+  }
+}
+
+String _$peopleRepositoryHash() => r'39be09e7b7388476d4afc3f39d6bb4079026b110';
 
 @ProviderFor(progressRepository)
 final progressRepositoryProvider = ProgressRepositoryProvider._();

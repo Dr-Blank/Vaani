@@ -20,6 +20,9 @@ import 'package:vaani/data/repositories/download_repository.dart';
 import 'package:vaani/data/repositories/home_repository.dart';
 import 'package:vaani/data/repositories/item_repository.dart';
 import 'package:vaani/data/repositories/library_repository.dart';
+import 'package:vaani/data/repositories/people_repository.dart';
+import 'package:vaani/data/repositories/recent_searches_repository.dart';
+import 'package:vaani/data/repositories/search_repository.dart';
 import 'package:vaani/data/repositories/playback_repository.dart';
 import 'package:vaani/data/repositories/progress_repository.dart';
 import 'package:vaani_domain/vaani_domain.dart';
@@ -238,6 +241,29 @@ Future<CoverRepository> coverRepository(Ref ref) async {
 Future<HomeRepository> homeRepository(Ref ref) async {
   final account = await _activeAccountId(ref);
   return HomeRepository(
+    SnapshotStore(ref.watch(vaaniDatabaseProvider), account),
+    _backendOf(ref, account),
+  );
+}
+
+@Riverpod(keepAlive: true)
+Future<SearchRepository> searchRepository(Ref ref) async {
+  final account = await _activeAccountId(ref);
+  return SearchRepository(_backendOf(ref, account));
+}
+
+@Riverpod(keepAlive: true)
+Future<RecentSearchesRepository> recentSearchesRepository(Ref ref) async {
+  final account = await _activeAccountId(ref);
+  return RecentSearchesRepository(
+    SnapshotStore(ref.watch(vaaniDatabaseProvider), account),
+  );
+}
+
+@Riverpod(keepAlive: true)
+Future<PeopleRepository> peopleRepository(Ref ref) async {
+  final account = await _activeAccountId(ref);
+  return PeopleRepository(
     SnapshotStore(ref.watch(vaaniDatabaseProvider), account),
     _backendOf(ref, account),
   );

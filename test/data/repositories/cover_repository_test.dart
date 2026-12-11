@@ -138,4 +138,61 @@ void main() {
       expect(await covers.watch(alpha).toList(), [served]);
     },
   );
+
+  group('photo', () {
+    const photo = ImageRef(path: 'api/authors/a1/image');
+
+    test('fetches with auth and keeps it', () async {
+      expect(await repository().photo(photo), served);
+
+      expect(requests.single.headers['Authorization'], 'Bearer memory');
+      expect(
+        requests.single.url,
+        photo.resolve(backend.server.url, width: CoverRepository.photoWidth),
+      );
+    });
+
+    test('a kept photo is not fetched again, even offline', () async {
+      await repository().photo(photo);
+      requests.clear();
+      backend.offline = true;
+
+      expect(await repository().photo(photo), served);
+      expect(requests, isEmpty);
+    });
+
+    test('does not mix with item covers', () async {
+      cache.entries[alpha.value] = (bytes: old, storedAt: DateTime.utc(2021));
+
+      expect(await repository().photo(ImageRef(path: alpha.value)), served);
+    });
+
+    test('none on the server gives empty bytes', () async {
+      status = 404;
+
+      expect(await repository().photo(photo), Uint8List(0));
+    });
+
+    test('a missing photo is not asked for again while the app runs', () async {
+      final covers = repository();
+      status = 404;
+      await covers.photo(photo);
+      requests.clear();
+
+      expect(await covers.photo(photo), Uint8List(0));
+      expect(requests, isEmpty);
+    });
+
+    test(
+      'a photo missing once shows after it is added on the server',
+      () async {
+        status = 404;
+        await repository().photo(photo);
+        status = 200;
+
+        // next launch: a new repository over the same device cache
+        expect(await repository().photo(photo), served);
+      },
+    );
+  });
 }

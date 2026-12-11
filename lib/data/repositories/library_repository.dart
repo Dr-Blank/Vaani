@@ -74,6 +74,10 @@ class LibraryRepository {
     _logger,
   );
 
+  /// The cached page of [query], without asking the server.
+  Future<Paged<ItemSummary>?> cachedBrowse(ItemQuery query) =>
+      _store.read(SnapshotKind.browse, _queryKey(query), _paged);
+
   Future<void> refreshBrowse(ItemQuery query) {
     final key = _queryKey(query);
     return _inFlight('browse $key', () async {

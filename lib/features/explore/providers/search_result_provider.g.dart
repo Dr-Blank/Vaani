@@ -8,29 +8,39 @@ part of 'search_result_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The provider for the search result.
+/// Matches for [query] in the active library. With no library chosen there
+/// is nothing to search, so the results are empty.
+///
+/// Not retried by itself: the backend already retries, and the page offers
+/// Try again.
 
 @ProviderFor(searchResult)
 final searchResultProvider = SearchResultFamily._();
 
-/// The provider for the search result.
+/// Matches for [query] in the active library. With no library chosen there
+/// is nothing to search, so the results are empty.
+///
+/// Not retried by itself: the backend already retries, and the page offers
+/// Try again.
 
 final class SearchResultProvider
     extends
         $FunctionalProvider<
-          AsyncValue<LibrarySearchResponse?>,
-          LibrarySearchResponse?,
-          FutureOr<LibrarySearchResponse?>
+          AsyncValue<SearchResults>,
+          SearchResults,
+          FutureOr<SearchResults>
         >
-    with
-        $FutureModifier<LibrarySearchResponse?>,
-        $FutureProvider<LibrarySearchResponse?> {
-  /// The provider for the search result.
+    with $FutureModifier<SearchResults>, $FutureProvider<SearchResults> {
+  /// Matches for [query] in the active library. With no library chosen there
+  /// is nothing to search, so the results are empty.
+  ///
+  /// Not retried by itself: the backend already retries, and the page offers
+  /// Try again.
   SearchResultProvider._({
     required SearchResultFamily super.from,
     required (String, {int limit}) super.argument,
   }) : super(
-         retry: null,
+         retry: noRetry,
          name: r'searchResultProvider',
          isAutoDispose: true,
          dependencies: null,
@@ -49,12 +59,12 @@ final class SearchResultProvider
 
   @$internal
   @override
-  $FutureProviderElement<LibrarySearchResponse?> $createElement(
+  $FutureProviderElement<SearchResults> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<LibrarySearchResponse?> create(Ref ref) {
+  FutureOr<SearchResults> create(Ref ref) {
     final argument = this.argument as (String, {int limit});
     return searchResult(ref, argument.$1, limit: argument.limit);
   }
@@ -70,28 +80,36 @@ final class SearchResultProvider
   }
 }
 
-String _$searchResultHash() => r'9dffa91b2e22acd1322218fbc2433ec0a38eac94';
+String _$searchResultHash() => r'b322ef658b7f1fe5c20c21549e58a88c3d9c7d49';
 
-/// The provider for the search result.
+/// Matches for [query] in the active library. With no library chosen there
+/// is nothing to search, so the results are empty.
+///
+/// Not retried by itself: the backend already retries, and the page offers
+/// Try again.
 
 final class SearchResultFamily extends $Family
     with
         $FunctionalFamilyOverride<
-          FutureOr<LibrarySearchResponse?>,
+          FutureOr<SearchResults>,
           (String, {int limit})
         > {
   SearchResultFamily._()
     : super(
-        retry: null,
+        retry: noRetry,
         name: r'searchResultProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  /// The provider for the search result.
+  /// Matches for [query] in the active library. With no library chosen there
+  /// is nothing to search, so the results are empty.
+  ///
+  /// Not retried by itself: the backend already retries, and the page offers
+  /// Try again.
 
-  SearchResultProvider call(String query, {int limit = 25}) =>
+  SearchResultProvider call(String query, {int limit = resultLimit}) =>
       SearchResultProvider._(argument: (query, limit: limit), from: this);
 
   @override

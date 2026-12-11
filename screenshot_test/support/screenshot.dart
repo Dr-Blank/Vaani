@@ -16,13 +16,15 @@ final screenshotDir =
 const phone = Size(412, 915);
 
 /// Renders [child] in a themed app with [overrides] and writes
-/// `<screenshotDir>/<name>.png`. Images are decoded before the capture, so
-/// covers show.
+/// `<screenshotDir>/<name>.png`. [act] runs once the screen has settled,
+/// e.g. to type a query. Images are decoded before the capture, so covers
+/// show.
 Future<void> screenshot(
   WidgetTester tester,
   String name,
   Widget child, {
   List<Override> overrides = const [],
+  Future<void> Function()? act,
   Size size = phone,
   Brightness brightness = Brightness.light,
   double pixelRatio = 2,
@@ -55,6 +57,13 @@ Future<void> screenshot(
   for (var i = 0; i < 5; i++) {
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pump(const Duration(milliseconds: 100));
+  }
+  if (act != null) {
+    await act();
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
   await tester.runAsync(() async {
     for (final element in find.byType(Image).evaluate()) {

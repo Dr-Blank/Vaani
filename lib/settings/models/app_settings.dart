@@ -20,11 +20,17 @@ sealed class AppSettings with _$AppSettings {
     @Default(ShakeDetectionSettings())
     ShakeDetectionSettings shakeDetectionSettings,
     @Default(HomePageSettings()) HomePageSettings homePageSettings,
+
+    /// How lists of books show: one setting everywhere, so the toggle means
+    /// the same on every page.
+    @Default(BrowseLayout.list) BrowseLayout browseLayout,
   }) = _AppSettings;
 
   factory AppSettings.fromJson(Map<String, dynamic> json) =>
       _$AppSettingsFromJson(json);
 }
+
+enum BrowseLayout { list, grid }
 
 @freezed
 sealed class ThemeSettings with _$ThemeSettings {

@@ -1,383 +1,466 @@
-import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart';
-import 'package:vaani/api/api_provider.dart';
-import 'package:vaani/app/cover_image.dart';
-import 'package:vaani_domain/vaani_domain.dart' show ItemId;
-import 'package:vaani/app/providers.dart';
-import 'package:vaani/constants/hero_tag_conventions.dart';
+import 'package:vaani/app/providers.dart' show activeLibraryProvider;
+import 'package:vaani/features/browse/providers/browse_providers.dart';
+import 'package:vaani/features/browse/view/browsed_books.dart' show FilterKind;
+import 'package:vaani/features/explore/view/search_rows.dart'
+    show FilterChipLink;
+import 'package:vaani/features/explore/providers/recent_searches_provider.dart';
 import 'package:vaani/features/explore/providers/search_controller.dart';
-import 'package:vaani/features/explore/view/search_result_page.dart';
+import 'package:vaani/features/explore/providers/search_suggestions_provider.dart';
+import 'package:vaani/features/explore/view/search_suggestions_view.dart';
+import 'package:vaani/features/library_browser/providers/libraries_provider.dart'
+    show currentLibraryProvider, librariesProvider;
 import 'package:vaani/router/router.dart';
-import 'package:vaani/settings/app_settings_provider.dart';
-import 'package:vaani/shared/extensions/model_conversions.dart';
-import 'package:vaani/shared/widgets/shelves/book_shelf.dart';
+import 'package:vaani/shared/genre_icon.dart';
+import 'package:vaani/shared/quips.dart';
+import 'package:vaani/shared/text/line_height.dart';
+import 'package:vaani/shared/widgets/load_error.dart';
+import 'package:vaani/shared/widgets/section_header.dart';
+import 'package:vaani/shared/widgets/skeleton.dart';
+import 'package:vaani/shared/widgets/state_message.dart';
+import 'package:vaani_domain/vaani_domain.dart' show LibraryFilterValues;
 
-const Duration debounceDuration = Duration(milliseconds: 500);
+/// Genres on the Explore page before "All genres".
+const exploreGenreCount = 9;
 
+/// Tags on the Explore page before "All tags".
+const exploreTagCount = 12;
+
+/// Content wider than this is centred, so rows stay readable on tablets.
+const _maxContentWidth = 960.0;
+
+/// Search, recent searches, and ways into the library by genre and tag.
 class ExplorePage extends HookConsumerWidget {
   const ExplorePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // hooks for the dark mode
-    // ignore: unused_local_variable, watching rebuilds the page on settings change
-    final settings = ref.watch(appSettingsProvider);
-    // ignore: unused_local_variable, watching rebuilds the page on server change
-    final api = ref.watch(authenticatedApiProvider);
+    final library = ref.watch(activeLibraryProvider);
+    final values = ref.watch(activeFilterValuesProvider);
+    final recents = ref.watch(recentSearchesProvider).value ?? const [];
+    // A new mix of genres and tags on each load and pull to refresh, to
+    // wander into something new; steady in between, so they don't move
+    // under a thumb.
+    final shuffles = useState(0);
+    final genres = values.value?.genres ?? const <String>[];
+    final tags = values.value?.tags ?? const <String>[];
+    final shuffledGenres = useMemoized(() => [...genres]..shuffle(), [
+      genres,
+      shuffles.value,
+    ]);
+    final shuffledTags = useMemoized(() => [...tags]..shuffle(), [
+      tags,
+      shuffles.value,
+    ]);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Explore')),
-      body: const MySearchBar(),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = ((constraints.maxWidth - _maxContentWidth) / 2).clamp(
+            0.0,
+            double.infinity,
+          );
+          final padding = EdgeInsets.symmetric(horizontal: side);
+          return RefreshIndicator(
+            onRefresh: () async {
+              shuffles.value++;
+              ref.read(activeFilterValuesProvider.notifier).refresh();
+              await ref
+                  .read(activeFilterValuesProvider.future)
+                  .catchError((_) => null);
+            },
+            child: CustomScrollView(
+              slivers: [
+                SliverAppBar(
+                  pinned: true,
+                  title: const Text('Explore'),
+                  bottom: PreferredSize(
+                    preferredSize: const Size.fromHeight(72),
+                    child: Padding(
+                      padding:
+                          padding + const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                      child: const ExploreSearchBar(),
+                    ),
+                  ),
+                ),
+                if (library == null)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: StateMessage(
+                      icon: Icons.library_books_outlined,
+                      title: TextSpan(text: 'No library chosen'),
+                      body:
+                          'Pick a library in Library to search and browse it.',
+                    ),
+                  )
+                else ...[
+                  if (recents.isNotEmpty)
+                    SliverPadding(
+                      padding: padding,
+                      sliver: SliverToBoxAdapter(
+                        child: _RecentChips(recents: recents),
+                      ),
+                    ),
+                  ..._browseSlivers(
+                    context,
+                    ref,
+                    values,
+                    shuffledGenres,
+                    shuffledTags,
+                    padding,
+                  ),
+                ],
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
-}
 
-class MySearchBar extends HookConsumerWidget {
-  const MySearchBar({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final searchController = ref.watch(globalSearchControllerProvider);
-    final searchBarFocusNode = useFocusNode();
-    final api = ref.watch(authenticatedApiProvider);
-    final library = ref.watch(activeLibraryProvider);
-
-    // The query currently being searched for. If null, there is no pending
-    // request.
-    String? currentQuery;
-
-    // The most recent suggestions received from the API.
-    final lastOptions = useState(<Widget>[]);
-
-    // Calls the "remote" API to search with the given query. Returns null when
-    // the call has been made obsolete.
-    Future<LibrarySearchResponse?> search(String query) async {
-      currentQuery = query;
-
-      // In a real application, there should be some error handling here.
-      final options = await api.libraries.search(
-        libraryId: library!.value,
-        query: query,
-        limit: 3,
-      );
-
-      // If another search happened after this one, throw away these options.
-      if (currentQuery != query) {
-        return null;
-      }
-      currentQuery = null;
-
-      return options;
-    }
-
-    final debouncedSearch = _debounce(search);
-
-    return SearchAnchor(
-      searchController: searchController,
-      textInputAction: TextInputAction.search,
-      dividerColor: Colors.transparent,
-      builder: (context, controller) {
-        return SearchBar(
-          controller: controller,
-          focusNode: searchBarFocusNode,
-          // "What's your next page-turner?"
-          // "Looking for a good read? Type it in!"
-          // "Your next adventure is a search away..."
-          // "Bookworms unite! What's your pick today?"
-          // "Let's find your next literary love..."
-          // "Type in your next escape..."
-          // "What's on your reading list today?"
-          // "Seek and you shall find... your next book!"
-          // "Let's uncover your next favorite book..."
-          // "Ready to dive into a new story?"
-          hintText: 'Seek and you shall discover...',
-          // opacity: 0.5 for the hint text
-          hintStyle: WidgetStatePropertyAll(
-            Theme.of(context).textTheme.bodyMedium!.copyWith(
-              color: Theme.of(context).colorScheme.onSurface
-                  .withValues(alpha: 0.5),
+  List<Widget> _browseSlivers(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<LibraryFilterValues?> values,
+    List<String> genres,
+    List<String> tags,
+    EdgeInsets padding,
+  ) {
+    final loaded = values.value;
+    if (loaded == null) {
+      if (values case AsyncError(:final error)) {
+        return [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: LoadError(
+              error: error,
+              onRetry: () =>
+                  ref.read(activeFilterValuesProvider.notifier).refresh(),
             ),
           ),
-          textInputAction: TextInputAction.search,
-          onTapOutside: (_) {
-            searchBarFocusNode.unfocus();
-          },
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 16.0),
+        ];
+      }
+      return [SliverPadding(padding: padding, sliver: const _GenreSkeleton())];
+    }
+    if (loaded.genres.isEmpty && loaded.tags.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: StateMessage(
+            icon: Icons.category_outlined,
+            title: const TextSpan(text: 'No genres or tags'),
+            body: pickQuip(Quips.nothingToBrowse),
           ),
-          onTap: () {
-            controller.openView();
-          },
-          onChanged: (_) {
-            controller.openView();
-          },
-          leading: const Icon(Icons.search),
-        );
-      },
-      viewOnSubmitted: (value) {
-        context.pushNamed(Routes.search.name, queryParameters: {'q': value});
-      },
-      suggestionsBuilder: (context, controller) async {
-        // check if the search controller is empty
-        if (controller.text.isEmpty) {
-          // TODO: show recent searches
-          return <Widget>[];
-        }
-        final options = await debouncedSearch(controller.text);
-        if (!context.mounted) return lastOptions.value;
-        // debugPrint('options: $options');
-        if (options == null) {
-          // TODO: show loading indicator or failure message
-          return <Widget>[const ListTile(title: Text('Loading...'))];
-        }
-        // see if BookLibrarySearchResponse or PodcastLibrarySearchResponse
-        if (options is BookLibrarySearchResponse) {
-          lastOptions.value = buildBookSearchResult(options, context);
-        } else if (options is PodcastLibrarySearchResponse) {
-          lastOptions.value = options.podcast
-              .map(
-                (result) => ListTile(
-                  title: Text(result.libraryItem.id),
-                  subtitle: Text(result.libraryItem.libraryId),
-                ),
-              )
-              .toList();
-        }
-        return lastOptions.value;
-      },
-      viewBuilder: (suggestions) {
-        // return a container such that on tap other than the suggestions, the view is closed
-        return GestureDetector(
-          onTap: () {
-            searchController.closeView(searchController.text);
-            searchBarFocusNode.unfocus();
-          },
-          child: ListView.builder(
-            itemCount: suggestions.length,
-            itemBuilder: (context, index) {
-              return suggestions.toList()[index];
-            },
-          ),
-        );
-      },
-    );
-  }
-}
-
-List<Widget> buildBookSearchResult(
-  BookLibrarySearchResponse options,
-  BuildContext context,
-) {
-  // build sections for the search results
-  // 1. Books
-  // 2. Authors
-  // 3. Series
-  // 4. Tags
-  // 5. Narrators
-  // each section will have a title and a list of items
-  // only show the section if there are items in it
-  final sections = <Widget>[];
-  if (options.book.isNotEmpty) {
-    sections.add(
-      SearchResultMiniSection(
-        // title: 'Books',
-        category: SearchResultCategory.books,
-        options: options.book.map((result) {
-          // convert result to a book object
-          final book = result.libraryItem.media.asBookExpanded;
-          final metadata = book.metadata.asBookMetadataExpanded;
-          return BookSearchResultMini(book: book, metadata: metadata);
-        }),
-      ),
-    );
-  }
-  if (options.authors.isNotEmpty) {
-    sections.add(
-      SearchResultMiniSection(
-        // title: 'Authors',
-        category: SearchResultCategory.authors,
-        options: options.authors.map((result) {
-          return ListTile(title: Text(result.name));
-        }),
-      ),
-    );
-  }
-
-  return sections;
-}
-
-/// A mini version of the book that is displayed in the search results.
-class BookSearchResultMini extends HookConsumerWidget {
-  const BookSearchResultMini({
-    super.key,
-    required this.book,
-    required this.metadata,
-  });
-
-  final BookExpanded book;
-  final BookMetadataExpanded metadata;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final image = ref.watch(coverImageProvider(ItemId(book.libraryItemId)));
-    return ListTile(
-      leading: SizedBox(
-        width: 50,
-        height: 50,
-        child: Hero(
-          tag: HeroTagPrefixes.bookCover + book.libraryItemId,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(5),
-            child: image.when(
-              data: (bytes) => Image.memory(bytes, fit: BoxFit.cover),
-              loading: () => const BookCoverSkeleton(),
-              error: (error, _) => const Icon(Icons.error),
+        ),
+      ];
+    }
+    final shownGenres = genres.length > exploreGenreCount + 1
+        ? genres.take(exploreGenreCount).toList()
+        : genres;
+    final shownTags = tags.length > exploreTagCount + 1
+        ? tags.take(exploreTagCount).toList()
+        : tags;
+    return [
+      if (genres.isNotEmpty) ...[
+        SliverPadding(
+          padding: padding,
+          sliver: SliverToBoxAdapter(
+            child: SectionHeader(
+              title: 'Genres',
+              count: '${genres.length}',
+              // all on show: the full list would add nothing
+              onSeeAll: shownGenres == genres ? null : context.openGenres,
+              seeAllLabel: 'See all genres',
             ),
           ),
         ),
-      ),
-      title: Text(book.metadata.title ?? ''),
-      subtitle: Text(
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        metadata.authors.map((author) => author.name).join(', '),
-      ),
-      onTap: () {
-        // navigate to the book details page
-        context.pushNamed(
-          Routes.libraryItem.name,
-          pathParameters: {
-            Routes.libraryItem.pathParamName!: book.libraryItemId,
-          },
-        );
-      },
-      trailing: IconButton(
-        tooltip: 'More options',
-        icon: const Icon(Icons.more_vert),
-        onPressed: () {
-          // TODO: show a menu with options for the book
-        },
-      ),
-    );
+        SliverPadding(
+          padding: padding + const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverGrid.builder(
+            gridDelegate: _genreGrid(context),
+            itemCount: shownGenres.length + (shownGenres == genres ? 0 : 1),
+            itemBuilder: (context, i) => i < shownGenres.length
+                ? GenreTile(
+                    label: shownGenres[i],
+                    icon: genreIcon(shownGenres[i]),
+                    onTap: () => context.openGenre(shownGenres[i]),
+                    iconHero: FilterKind.genre.iconHero(shownGenres[i]),
+                  )
+                : GenreTile(
+                    label: 'All genres',
+                    icon: Icons.apps,
+                    onTap: context.openGenres,
+                  ),
+          ),
+        ),
+      ],
+      if (tags.isNotEmpty) ...[
+        SliverPadding(
+          padding: padding + const EdgeInsets.only(top: 16),
+          sliver: SliverToBoxAdapter(
+            child: SectionHeader(
+              title: 'Tags',
+              count: '${tags.length}',
+              onSeeAll: shownTags == tags ? null : context.openTags,
+              seeAllLabel: 'See all tags',
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: padding + const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverToBoxAdapter(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final tag in shownTags)
+                  FilterChipLink(
+                    kind: FilterKind.tag,
+                    name: tag,
+                    onPressed: () => context.openTag(tag),
+                  ),
+                if (shownTags != tags)
+                  ActionChip(
+                    avatar: const Icon(Icons.apps, size: 18),
+                    label: Text('All ${tags.length} tags'),
+                    onPressed: context.openTags,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ];
   }
 }
 
-class SearchResultMiniSection extends HookConsumerWidget {
-  const SearchResultMiniSection({
-    super.key,
-    required this.category,
-    required this.options,
-    this.onTap,
-  });
-
-  // final String title;
-  final SearchResultCategory category;
-  final Iterable<Widget> options;
-
-  /// A callback that is called when the section is tapped.
-  /// typically used to navigate to a search page for the section
-  final VoidCallback? onTap;
+/// The search field. Opens the search view, which shows recent searches and
+/// live suggestions; submitting opens the full results.
+class ExploreSearchBar extends HookConsumerWidget {
+  const ExploreSearchBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final searchController = ref.watch(globalSearchControllerProvider);
-    openSearch() {
-      final query = searchController.text;
-      context.pushNamed(
-        Routes.search.name,
-        queryParameters: {
-          'q': query,
-          'category': category.toString().split('.').last,
-        },
-      );
+    final controller = ref.watch(globalSearchControllerProvider);
+    final library = ref.watch(activeLibraryProvider);
+    final several = (ref.watch(librariesProvider).value?.length ?? 0) > 1;
+    final libraryName = ref.watch(currentLibraryProvider).value?.name;
+    final hint = several && libraryName != null
+        ? 'Search in $libraryName'
+        : 'Search books, authors, series…';
+
+    void openView() {
+      if (library != null) openSearchView(controller);
     }
 
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // title for the section
-          // Heading and then a hr line
-          Row(
-            children: [
-              Text(
-                category.displayLabel,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const Spacer(),
-              IconButton(
-                tooltip: 'View more ${category.displayLabel}',
-                icon: const Icon(Icons.arrow_forward_ios),
-                onPressed: onTap ?? openSearch,
-              ),
-            ],
-          ),
-          // const Divider(
-          //   height: 1,
-          //   thickness: BorderSide.strokeAlignCenter,
-          // ),
-          ...options,
-        ],
+    void submit(String text) {
+      final query = text.trim();
+      if (query.isEmpty) return;
+      ref.read(recentSearchesProvider.notifier).add(query);
+      if (controller.isOpen) controller.closeView(query);
+      context.pushNamed(Routes.search.name, queryParameters: {'q': query});
+    }
+
+    void open(void Function(BuildContext origin) navigate) {
+      ref.read(recentSearchesProvider.notifier).add(controller.text);
+      if (controller.isOpen) controller.closeView(controller.text);
+      navigate(context);
+    }
+
+    return SearchAnchor(
+      searchController: controller,
+      isFullScreen: MediaQuery.sizeOf(context).width < 600,
+      viewHintText: hint,
+      textInputAction: TextInputAction.search,
+      dividerColor: Colors.transparent,
+      viewOnChanged: ref.read(searchSuggestionsProvider.notifier).type,
+      viewOnSubmitted: submit,
+      viewOnOpen: () =>
+          ref.read(searchSuggestionsProvider.notifier).type(controller.text),
+      viewBuilder: (_) => SearchSuggestionsView(
+        controller: controller,
+        submit: submit,
+        open: open,
+      ),
+      suggestionsBuilder: (_, _) => const [],
+      builder: (context, controller) => SearchBar(
+        controller: controller,
+        enabled: library != null,
+        hintText: library == null ? 'Choose a library to search' : hint,
+        elevation: const WidgetStatePropertyAll(0),
+        backgroundColor: WidgetStatePropertyAll(
+          Theme.of(context).colorScheme.surfaceContainerHigh,
+        ),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 16),
+        ),
+        leading: const Icon(Icons.search),
+        onTap: openView,
+        onChanged: (_) => openView(),
       ),
     );
   }
 }
 
-typedef _Debounceable<S, T> = Future<S?> Function(T parameter);
+class _RecentChips extends ConsumerWidget {
+  const _RecentChips({required this.recents});
 
-/// Returns a new function that is a debounced version of the given function.
-///
-/// This means that the original function will be called only after no calls
-/// have been made for the given Duration.
-_Debounceable<S, T> _debounce<S, T>(_Debounceable<S?, T> function) {
-  _DebounceTimer? debounceTimer;
+  final List<String> recents;
 
-  return (T parameter) async {
-    if (debounceTimer != null && !debounceTimer!.isCompleted) {
-      debounceTimer!.cancel();
-    }
-    debounceTimer = _DebounceTimer();
-    try {
-      await debounceTimer!.future;
-    } catch (error) {
-      if (error is _CancelException) {
-        return null;
-      }
-      rethrow;
-    }
-    return function(parameter);
-  };
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(recentSearchesProvider.notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeader(
+          title: 'Recent searches',
+          trailing: TextButton(
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              final cleared = await notifier.clear();
+              messenger
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: const Text('Recent searches cleared'),
+                    action: SnackBarAction(
+                      label: 'Undo',
+                      onPressed: () => notifier.restore(cleared),
+                    ),
+                  ),
+                );
+            },
+            child: const Text('Clear all'),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final query in recents)
+                InputChip(
+                  avatar: const Icon(Icons.history, size: 18),
+                  label: Text(query),
+                  onPressed: () {
+                    notifier.add(query);
+                    context.pushNamed(
+                      Routes.search.name,
+                      queryParameters: {'q': query},
+                    );
+                  },
+                  onDeleted: () => notifier.remove(query),
+                  deleteButtonTooltipMessage: 'Remove $query',
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-// A wrapper around Timer used for debouncing.
-class _DebounceTimer {
-  _DebounceTimer() {
-    _timer = Timer(debounceDuration, _onComplete);
-  }
+/// Genre tile height: 64, or two label lines and padding when the text is
+/// large enough to need more.
+double genreTileExtent(BuildContext context) {
+  final line = lineHeight(context, Theme.of(context).textTheme.titleSmall);
+  return max(64, 2 * line + 16);
+}
 
-  late final Timer _timer;
-  final Completer<void> _completer = Completer<void>();
+SliverGridDelegate _genreGrid(BuildContext context) =>
+    SliverGridDelegateWithMaxCrossAxisExtent(
+      maxCrossAxisExtent: 200,
+      mainAxisExtent: genreTileExtent(context),
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+    );
 
-  void _onComplete() {
-    _completer.complete();
-  }
+/// A genre as a tonal tile with its icon.
+class GenreTile extends StatelessWidget {
+  const GenreTile({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.iconHero,
+  });
 
-  Future<void> get future => _completer.future;
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
 
-  bool get isCompleted => _completer.isCompleted;
+  /// Tag under which the icon flies to the genre's page.
+  final Object? iconHero;
 
-  void cancel() {
-    _timer.cancel();
-    _completer.completeError(const _CancelException());
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      color: scheme.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              if (iconHero case final tag?)
+                Hero(
+                  tag: tag,
+                  child: Icon(icon, color: scheme.primary),
+                )
+              else
+                Icon(icon, color: scheme.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.titleSmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
-// An exception indicating that the timer was canceled.
-class _CancelException implements Exception {
-  const _CancelException();
+class _GenreSkeleton extends StatelessWidget {
+  const _GenreSkeleton();
+
+  @override
+  Widget build(BuildContext context) => SliverMainAxisGroup(
+    slivers: [
+      const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Skeleton.text(width: 96, height: 16),
+          ),
+        ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        sliver: SliverGrid.builder(
+          gridDelegate: _genreGrid(context),
+          itemCount: exploreGenreCount + 1,
+          itemBuilder: (_, _) => const Skeleton(radius: 12),
+        ),
+      ),
+    ],
+  );
 }

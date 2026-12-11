@@ -14,3 +14,17 @@ class GlobalSearchController extends _$GlobalSearchController {
     return controller;
   }
 }
+
+/// Opens the search view with its text selected, so typing replaces the
+/// last query. Does nothing when it is open already.
+void openSearchView(SearchController controller) {
+  if (controller.isOpen) return;
+  controller.openView();
+  // The view focuses its own field after it opens.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: controller.text.length,
+    );
+  });
+}

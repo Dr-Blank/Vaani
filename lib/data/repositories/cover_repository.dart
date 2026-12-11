@@ -49,9 +49,39 @@ class CoverRepository {
   /// The server changed the item: its cover is fetched again next time.
   Future<void> changed(ItemId id) => _cache.remove(id.value);
 
+  /// Width asked for [photo]; people are shown small.
+  static const photoWidth = 400;
+
+  /// Photos the server had none of, this run. Not kept on the device: one
+  /// added later shows on the next launch.
+  final _noPhoto = <String>{};
+
+  /// Another server image, such as an author's photo: the cached copy, else
+  /// the server's. Kept until the cache drops it. Empty bytes: none.
+  Future<Uint8List> photo(ImageRef ref) async {
+    final key = 'photo/${ref.path}';
+    // A long author list would otherwise ask for every missing photo again
+    // on each scroll.
+    if (_noPhoto.contains(key)) return Uint8List(0);
+    final cached = await _cache.read(key);
+    if (cached != null) return cached.bytes;
+    final backend = await _backend();
+    final bytes = await _get(key, ref, backend, width: photoWidth);
+    if (bytes.isEmpty) _noPhoto.add(key);
+    return bytes;
+  }
+
   Future<Uint8List> _fetch(ItemId id) async {
     final backend = await _backend();
-    final ref = backend.items.cover(id);
+    return _get(id.value, backend.items.cover(id), backend, width: width);
+  }
+
+  Future<Uint8List> _get(
+    String key,
+    ImageRef ref,
+    MediaBackend backend, {
+    required int width,
+  }) async {
     final uri = ref.resolve(backend.server.url, width: width);
     final http.Response response;
     try {
@@ -60,21 +90,21 @@ class CoverRepository {
         headers: {...ref.headers, ...await backend.auth.requestHeaders()},
       );
     } on SocketException catch (e) {
-      throw NetworkException('Cover of ${id.value} not fetched', e);
+      throw NetworkException('Image $key not fetched', e);
     } on http.ClientException catch (e) {
-      throw NetworkException('Cover of ${id.value} not fetched', e);
+      throw NetworkException('Image $key not fetched', e);
     }
     return switch (response.statusCode) {
-      200 => await _store(id, response.bodyBytes),
+      200 => await _store(key, response.bodyBytes),
       404 => Uint8List(0),
-      401 => throw const UnauthorizedException('Cover refused'),
-      403 => throw const ForbiddenException('Cover refused'),
+      401 => throw const UnauthorizedException('Image refused'),
+      403 => throw const ForbiddenException('Image refused'),
       final status => throw ServerException(status: status),
     };
   }
 
-  Future<Uint8List> _store(ItemId id, Uint8List bytes) async {
-    await _cache.write(id.value, bytes);
+  Future<Uint8List> _store(String key, Uint8List bytes) async {
+    await _cache.write(key, bytes);
     return bytes;
   }
 }

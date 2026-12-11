@@ -86,6 +86,18 @@ abstract final class Quips {
     'Dusting the empty shelves…',
   ];
 
+  /// A library with no genres or tags to browse.
+  static const nothingToBrowse = [
+    'No genres on these shelves yet. Search still works.',
+    'Nothing sorted into genres here. Try a search.',
+  ];
+
+  /// An author, narrator, genre or tag with no books in this library.
+  static const noBooksHere = [
+    'Not a single book here yet.',
+    'This shelf is waiting for its first book.',
+  ];
+
   /// A search that found nothing.
   static const noSearchResults = [
     // 'No data found',

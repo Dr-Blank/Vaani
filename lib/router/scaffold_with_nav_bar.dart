@@ -129,14 +129,18 @@ class ScaffoldWithNavBar extends HookConsumerWidget {
     if (index == navigationShell.currentIndex) {
       appLogger.fine('Tapped the current branch');
 
-      // if current branch is explore, open the search view
+      // Explore again: back to its first page (goBranch above) and into the
+      // search field; once more closes the search view.
       if (index == 2) {
-        final searchController = ref.read(globalSearchControllerProvider);
-        // open the search view if not already open
-        if (!searchController.isOpen) {
-          searchController.openView();
+        final search = ref.read(globalSearchControllerProvider);
+        if (search.isOpen) {
+          search.closeView(search.text);
         } else {
-          searchController.closeView(null);
+          // After goBranch has popped to Explore: opened now, the view would
+          // sit on the page being popped and go with it.
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => openSearchView(search),
+          );
         }
       }
 

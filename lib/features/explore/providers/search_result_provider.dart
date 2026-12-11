@@ -1,23 +1,27 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart';
-import 'package:vaani/api/api_provider.dart';
-import 'package:vaani/app/providers.dart';
+import 'package:vaani/app/providers.dart'
+    show activeLibraryProvider, noRetry, searchRepositoryProvider;
+import 'package:vaani_domain/vaani_domain.dart' show SearchResults;
 
 part 'search_result_provider.g.dart';
 
-/// The provider for the search result.
-@riverpod
-FutureOr<LibrarySearchResponse?> searchResult(
+/// Matches per kind on the results page. Search can't page, so a kind that
+/// fills this ends with a hint to narrow the query instead.
+const resultLimit = 50;
+
+/// Matches for [query] in the active library. With no library chosen there
+/// is nothing to search, so the results are empty.
+///
+/// Not retried by itself: the backend already retries, and the page offers
+/// Try again.
+@Riverpod(retry: noRetry)
+Future<SearchResults> searchResult(
   Ref ref,
   String query, {
-  int limit = 25,
+  int limit = resultLimit,
 }) async {
-  final api = ref.watch(authenticatedApiProvider);
   final library = ref.watch(activeLibraryProvider);
-
-  return await api.libraries.search(
-    libraryId: library!.value,
-    query: query,
-    limit: limit,
-  );
+  if (library == null) return const SearchResults();
+  final repository = await ref.watch(searchRepositoryProvider.future);
+  return repository.search(library, query, limit: limit);
 }

@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppSettings {
 
- ThemeSettings get themeSettings; PlayerSettings get playerSettings; SleepTimerSettings get sleepTimerSettings; DownloadSettings get downloadSettings; NotificationSettings get notificationSettings; ShakeDetectionSettings get shakeDetectionSettings; HomePageSettings get homePageSettings;
+ ThemeSettings get themeSettings; PlayerSettings get playerSettings; SleepTimerSettings get sleepTimerSettings; DownloadSettings get downloadSettings; NotificationSettings get notificationSettings; ShakeDetectionSettings get shakeDetectionSettings; HomePageSettings get homePageSettings;/// How lists of books show: one setting everywhere, so the toggle means
+/// the same on every page.
+ BrowseLayout get browseLayout;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +32,20 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 @override
 bool operator ==(Object other) {
   final _this = this as AppSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.themeSettings, _this.themeSettings) || other.themeSettings == _this.themeSettings)&&(identical(other.playerSettings, _this.playerSettings) || other.playerSettings == _this.playerSettings)&&(identical(other.sleepTimerSettings, _this.sleepTimerSettings) || other.sleepTimerSettings == _this.sleepTimerSettings)&&(identical(other.downloadSettings, _this.downloadSettings) || other.downloadSettings == _this.downloadSettings)&&(identical(other.notificationSettings, _this.notificationSettings) || other.notificationSettings == _this.notificationSettings)&&(identical(other.shakeDetectionSettings, _this.shakeDetectionSettings) || other.shakeDetectionSettings == _this.shakeDetectionSettings)&&(identical(other.homePageSettings, _this.homePageSettings) || other.homePageSettings == _this.homePageSettings));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.themeSettings, _this.themeSettings) || other.themeSettings == _this.themeSettings)&&(identical(other.playerSettings, _this.playerSettings) || other.playerSettings == _this.playerSettings)&&(identical(other.sleepTimerSettings, _this.sleepTimerSettings) || other.sleepTimerSettings == _this.sleepTimerSettings)&&(identical(other.downloadSettings, _this.downloadSettings) || other.downloadSettings == _this.downloadSettings)&&(identical(other.notificationSettings, _this.notificationSettings) || other.notificationSettings == _this.notificationSettings)&&(identical(other.shakeDetectionSettings, _this.shakeDetectionSettings) || other.shakeDetectionSettings == _this.shakeDetectionSettings)&&(identical(other.homePageSettings, _this.homePageSettings) || other.homePageSettings == _this.homePageSettings)&&(identical(other.browseLayout, _this.browseLayout) || other.browseLayout == _this.browseLayout));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AppSettings;
-  return Object.hash(runtimeType,_this.themeSettings,_this.playerSettings,_this.sleepTimerSettings,_this.downloadSettings,_this.notificationSettings,_this.shakeDetectionSettings,_this.homePageSettings);
+  return Object.hash(runtimeType,_this.themeSettings,_this.playerSettings,_this.sleepTimerSettings,_this.downloadSettings,_this.notificationSettings,_this.shakeDetectionSettings,_this.homePageSettings,_this.browseLayout);
 }
 
 @override
 String toString() {
   final _this = this as AppSettings;
-  return 'AppSettings(themeSettings: ${_this.themeSettings}, playerSettings: ${_this.playerSettings}, sleepTimerSettings: ${_this.sleepTimerSettings}, downloadSettings: ${_this.downloadSettings}, notificationSettings: ${_this.notificationSettings}, shakeDetectionSettings: ${_this.shakeDetectionSettings}, homePageSettings: ${_this.homePageSettings})';
+  return 'AppSettings(themeSettings: ${_this.themeSettings}, playerSettings: ${_this.playerSettings}, sleepTimerSettings: ${_this.sleepTimerSettings}, downloadSettings: ${_this.downloadSettings}, notificationSettings: ${_this.notificationSettings}, shakeDetectionSettings: ${_this.shakeDetectionSettings}, homePageSettings: ${_this.homePageSettings}, browseLayout: ${_this.browseLayout})';
 }
 
 
@@ -54,7 +56,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- ThemeSettings themeSettings, PlayerSettings playerSettings, SleepTimerSettings sleepTimerSettings, DownloadSettings downloadSettings, NotificationSettings notificationSettings, ShakeDetectionSettings shakeDetectionSettings, HomePageSettings homePageSettings
+ ThemeSettings themeSettings, PlayerSettings playerSettings, SleepTimerSettings sleepTimerSettings, DownloadSettings downloadSettings, NotificationSettings notificationSettings, ShakeDetectionSettings shakeDetectionSettings, HomePageSettings homePageSettings, BrowseLayout browseLayout
 });
 
 
@@ -71,7 +73,7 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? themeSettings = null,Object? playerSettings = null,Object? sleepTimerSettings = null,Object? downloadSettings = null,Object? notificationSettings = null,Object? shakeDetectionSettings = null,Object? homePageSettings = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? themeSettings = null,Object? playerSettings = null,Object? sleepTimerSettings = null,Object? downloadSettings = null,Object? notificationSettings = null,Object? shakeDetectionSettings = null,Object? homePageSettings = null,Object? browseLayout = null,}) {
   return _then(AppSettings(
 themeSettings: null == themeSettings ? _self.themeSettings : themeSettings // ignore: cast_nullable_to_non_nullable
 as ThemeSettings,playerSettings: null == playerSettings ? _self.playerSettings : playerSettings // ignore: cast_nullable_to_non_nullable
@@ -80,7 +82,8 @@ as SleepTimerSettings,downloadSettings: null == downloadSettings ? _self.downloa
 as DownloadSettings,notificationSettings: null == notificationSettings ? _self.notificationSettings : notificationSettings // ignore: cast_nullable_to_non_nullable
 as NotificationSettings,shakeDetectionSettings: null == shakeDetectionSettings ? _self.shakeDetectionSettings : shakeDetectionSettings // ignore: cast_nullable_to_non_nullable
 as ShakeDetectionSettings,homePageSettings: null == homePageSettings ? _self.homePageSettings : homePageSettings // ignore: cast_nullable_to_non_nullable
-as HomePageSettings,
+as HomePageSettings,browseLayout: null == browseLayout ? _self.browseLayout : browseLayout // ignore: cast_nullable_to_non_nullable
+as BrowseLayout,
   ));
 }
 /// Create a copy of AppSettings
@@ -225,10 +228,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeSettings themeSettings,  PlayerSettings playerSettings,  SleepTimerSettings sleepTimerSettings,  DownloadSettings downloadSettings,  NotificationSettings notificationSettings,  ShakeDetectionSettings shakeDetectionSettings,  HomePageSettings homePageSettings)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeSettings themeSettings,  PlayerSettings playerSettings,  SleepTimerSettings sleepTimerSettings,  DownloadSettings downloadSettings,  NotificationSettings notificationSettings,  ShakeDetectionSettings shakeDetectionSettings,  HomePageSettings homePageSettings,  BrowseLayout browseLayout)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.themeSettings,_that.playerSettings,_that.sleepTimerSettings,_that.downloadSettings,_that.notificationSettings,_that.shakeDetectionSettings,_that.homePageSettings);case _:
+return $default(_that.themeSettings,_that.playerSettings,_that.sleepTimerSettings,_that.downloadSettings,_that.notificationSettings,_that.shakeDetectionSettings,_that.homePageSettings,_that.browseLayout);case _:
   return orElse();
 
 }
@@ -246,10 +249,10 @@ return $default(_that.themeSettings,_that.playerSettings,_that.sleepTimerSetting
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeSettings themeSettings,  PlayerSettings playerSettings,  SleepTimerSettings sleepTimerSettings,  DownloadSettings downloadSettings,  NotificationSettings notificationSettings,  ShakeDetectionSettings shakeDetectionSettings,  HomePageSettings homePageSettings)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeSettings themeSettings,  PlayerSettings playerSettings,  SleepTimerSettings sleepTimerSettings,  DownloadSettings downloadSettings,  NotificationSettings notificationSettings,  ShakeDetectionSettings shakeDetectionSettings,  HomePageSettings homePageSettings,  BrowseLayout browseLayout)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.themeSettings,_that.playerSettings,_that.sleepTimerSettings,_that.downloadSettings,_that.notificationSettings,_that.shakeDetectionSettings,_that.homePageSettings);}
+return $default(_that.themeSettings,_that.playerSettings,_that.sleepTimerSettings,_that.downloadSettings,_that.notificationSettings,_that.shakeDetectionSettings,_that.homePageSettings,_that.browseLayout);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -263,10 +266,10 @@ return $default(_that.themeSettings,_that.playerSettings,_that.sleepTimerSetting
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeSettings themeSettings,  PlayerSettings playerSettings,  SleepTimerSettings sleepTimerSettings,  DownloadSettings downloadSettings,  NotificationSettings notificationSettings,  ShakeDetectionSettings shakeDetectionSettings,  HomePageSettings homePageSettings)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeSettings themeSettings,  PlayerSettings playerSettings,  SleepTimerSettings sleepTimerSettings,  DownloadSettings downloadSettings,  NotificationSettings notificationSettings,  ShakeDetectionSettings shakeDetectionSettings,  HomePageSettings homePageSettings,  BrowseLayout browseLayout)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.themeSettings,_that.playerSettings,_that.sleepTimerSettings,_that.downloadSettings,_that.notificationSettings,_that.shakeDetectionSettings,_that.homePageSettings);case _:
+return $default(_that.themeSettings,_that.playerSettings,_that.sleepTimerSettings,_that.downloadSettings,_that.notificationSettings,_that.shakeDetectionSettings,_that.homePageSettings,_that.browseLayout);case _:
   return null;
 
 }
@@ -278,7 +281,7 @@ return $default(_that.themeSettings,_that.playerSettings,_that.sleepTimerSetting
 @JsonSerializable()
 
 class _AppSettings implements AppSettings {
-  const _AppSettings({this.themeSettings = const ThemeSettings(), this.playerSettings = const PlayerSettings(), this.sleepTimerSettings = const SleepTimerSettings(), this.downloadSettings = const DownloadSettings(), this.notificationSettings = const NotificationSettings(), this.shakeDetectionSettings = const ShakeDetectionSettings(), this.homePageSettings = const HomePageSettings()});
+  const _AppSettings({this.themeSettings = const ThemeSettings(), this.playerSettings = const PlayerSettings(), this.sleepTimerSettings = const SleepTimerSettings(), this.downloadSettings = const DownloadSettings(), this.notificationSettings = const NotificationSettings(), this.shakeDetectionSettings = const ShakeDetectionSettings(), this.homePageSettings = const HomePageSettings(), this.browseLayout = BrowseLayout.list});
   factory _AppSettings.fromJson(Map<String, dynamic> json) => _$AppSettingsFromJson(json);
 
 @override@JsonKey() final  ThemeSettings themeSettings;
@@ -288,6 +291,9 @@ class _AppSettings implements AppSettings {
 @override@JsonKey() final  NotificationSettings notificationSettings;
 @override@JsonKey() final  ShakeDetectionSettings shakeDetectionSettings;
 @override@JsonKey() final  HomePageSettings homePageSettings;
+/// How lists of books show: one setting everywhere, so the toggle means
+/// the same on every page.
+@override@JsonKey() final  BrowseLayout browseLayout;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -302,18 +308,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.themeSettings, themeSettings) || other.themeSettings == themeSettings)&&(identical(other.playerSettings, playerSettings) || other.playerSettings == playerSettings)&&(identical(other.sleepTimerSettings, sleepTimerSettings) || other.sleepTimerSettings == sleepTimerSettings)&&(identical(other.downloadSettings, downloadSettings) || other.downloadSettings == downloadSettings)&&(identical(other.notificationSettings, notificationSettings) || other.notificationSettings == notificationSettings)&&(identical(other.shakeDetectionSettings, shakeDetectionSettings) || other.shakeDetectionSettings == shakeDetectionSettings)&&(identical(other.homePageSettings, homePageSettings) || other.homePageSettings == homePageSettings));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.themeSettings, themeSettings) || other.themeSettings == themeSettings)&&(identical(other.playerSettings, playerSettings) || other.playerSettings == playerSettings)&&(identical(other.sleepTimerSettings, sleepTimerSettings) || other.sleepTimerSettings == sleepTimerSettings)&&(identical(other.downloadSettings, downloadSettings) || other.downloadSettings == downloadSettings)&&(identical(other.notificationSettings, notificationSettings) || other.notificationSettings == notificationSettings)&&(identical(other.shakeDetectionSettings, shakeDetectionSettings) || other.shakeDetectionSettings == shakeDetectionSettings)&&(identical(other.homePageSettings, homePageSettings) || other.homePageSettings == homePageSettings)&&(identical(other.browseLayout, browseLayout) || other.browseLayout == browseLayout));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,themeSettings,playerSettings,sleepTimerSettings,downloadSettings,notificationSettings,shakeDetectionSettings,homePageSettings);
+    return Object.hash(runtimeType,themeSettings,playerSettings,sleepTimerSettings,downloadSettings,notificationSettings,shakeDetectionSettings,homePageSettings,browseLayout);
 }
 
 @override
 String toString() {
-    return 'AppSettings(themeSettings: $themeSettings, playerSettings: $playerSettings, sleepTimerSettings: $sleepTimerSettings, downloadSettings: $downloadSettings, notificationSettings: $notificationSettings, shakeDetectionSettings: $shakeDetectionSettings, homePageSettings: $homePageSettings)';
+    return 'AppSettings(themeSettings: $themeSettings, playerSettings: $playerSettings, sleepTimerSettings: $sleepTimerSettings, downloadSettings: $downloadSettings, notificationSettings: $notificationSettings, shakeDetectionSettings: $shakeDetectionSettings, homePageSettings: $homePageSettings, browseLayout: $browseLayout)';
 }
 
 
@@ -324,7 +330,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- ThemeSettings themeSettings, PlayerSettings playerSettings, SleepTimerSettings sleepTimerSettings, DownloadSettings downloadSettings, NotificationSettings notificationSettings, ShakeDetectionSettings shakeDetectionSettings, HomePageSettings homePageSettings
+ ThemeSettings themeSettings, PlayerSettings playerSettings, SleepTimerSettings sleepTimerSettings, DownloadSettings downloadSettings, NotificationSettings notificationSettings, ShakeDetectionSettings shakeDetectionSettings, HomePageSettings homePageSettings, BrowseLayout browseLayout
 });
 
 
@@ -341,7 +347,7 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? themeSettings = null,Object? playerSettings = null,Object? sleepTimerSettings = null,Object? downloadSettings = null,Object? notificationSettings = null,Object? shakeDetectionSettings = null,Object? homePageSettings = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? themeSettings = null,Object? playerSettings = null,Object? sleepTimerSettings = null,Object? downloadSettings = null,Object? notificationSettings = null,Object? shakeDetectionSettings = null,Object? homePageSettings = null,Object? browseLayout = null,}) {
   return _then(_AppSettings(
 themeSettings: null == themeSettings ? _self.themeSettings : themeSettings // ignore: cast_nullable_to_non_nullable
 as ThemeSettings,playerSettings: null == playerSettings ? _self.playerSettings : playerSettings // ignore: cast_nullable_to_non_nullable
@@ -350,7 +356,8 @@ as SleepTimerSettings,downloadSettings: null == downloadSettings ? _self.downloa
 as DownloadSettings,notificationSettings: null == notificationSettings ? _self.notificationSettings : notificationSettings // ignore: cast_nullable_to_non_nullable
 as NotificationSettings,shakeDetectionSettings: null == shakeDetectionSettings ? _self.shakeDetectionSettings : shakeDetectionSettings // ignore: cast_nullable_to_non_nullable
 as ShakeDetectionSettings,homePageSettings: null == homePageSettings ? _self.homePageSettings : homePageSettings // ignore: cast_nullable_to_non_nullable
-as HomePageSettings,
+as HomePageSettings,browseLayout: null == browseLayout ? _self.browseLayout : browseLayout // ignore: cast_nullable_to_non_nullable
+as BrowseLayout,
   ));
 }
 

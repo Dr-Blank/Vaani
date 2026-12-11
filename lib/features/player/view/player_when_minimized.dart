@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:vaani/constants/sizes.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
@@ -8,6 +7,7 @@ import 'package:vaani/features/player/providers/currently_playing_provider.dart'
 import 'package:vaani/features/player/view/audiobook_player.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/shared/widgets/collapsing.dart';
+import 'package:vaani_domain/vaani_domain.dart' show ItemId;
 
 class PlayerWhenMinimized extends HookConsumerWidget {
   const PlayerWhenMinimized({
@@ -56,16 +56,8 @@ class PlayerWhenMinimized extends HookConsumerWidget {
                 button: true,
                 label: 'Open current book details',
                 child: InkWell(
-                  onTap: () {
-                    // navigate to item page
-                    context.pushNamed(
-                      Routes.libraryItem.name,
-                      pathParameters: {
-                        Routes.libraryItem.pathParamName!:
-                            player.book!.libraryItemId,
-                      },
-                    );
-                  },
+                  onTap: () =>
+                      context.openItem(ItemId(player.book!.libraryItemId)),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: maxImgSize),
                     child: imgWidget,

@@ -38,6 +38,9 @@ _AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => _AppSettings(
       : HomePageSettings.fromJson(
           json['homePageSettings'] as Map<String, dynamic>,
         ),
+  browseLayout:
+      $enumDecodeNullable(_$BrowseLayoutEnumMap, json['browseLayout']) ??
+      BrowseLayout.list,
 );
 
 Map<String, dynamic> _$AppSettingsToJson(_AppSettings instance) =>
@@ -49,7 +52,13 @@ Map<String, dynamic> _$AppSettingsToJson(_AppSettings instance) =>
       'notificationSettings': instance.notificationSettings,
       'shakeDetectionSettings': instance.shakeDetectionSettings,
       'homePageSettings': instance.homePageSettings,
+      'browseLayout': _$BrowseLayoutEnumMap[instance.browseLayout]!,
     };
+
+const _$BrowseLayoutEnumMap = {
+  BrowseLayout.list: 'list',
+  BrowseLayout.grid: 'grid',
+};
 
 _ThemeSettings _$ThemeSettingsFromJson(Map<String, dynamic> json) =>
     _ThemeSettings(

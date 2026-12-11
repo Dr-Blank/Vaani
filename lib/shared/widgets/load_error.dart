@@ -3,6 +3,7 @@ import 'package:vaani/data/repositories/account_repository.dart'
     show SignInRequiredException;
 import 'package:vaani/data/repositories/library_repository.dart'
     show NoLibrariesException;
+import 'package:vaani/shared/widgets/state_message.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 /// What went wrong while loading, in words a listener can act on.
@@ -54,45 +55,18 @@ class LoadError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (:icon, :title, :hint) = describeLoadError(error);
-    final theme = Theme.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: theme.textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              hint,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                FilledButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Try again'),
-                ),
-                ...actions,
-              ],
-            ),
-          ],
+    return StateMessage(
+      icon: icon,
+      title: TextSpan(text: title),
+      body: hint,
+      actions: [
+        FilledButton.icon(
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh),
+          label: const Text('Try again'),
         ),
-      ),
+        ...actions,
+      ],
     );
   }
 }

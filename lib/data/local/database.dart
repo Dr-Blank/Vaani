@@ -77,7 +77,19 @@ class AppState extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-enum SnapshotKind { libraries, library, filterValues, browse, item, shelves }
+enum SnapshotKind {
+  libraries,
+  library,
+  filterValues,
+  browse,
+  item,
+  shelves,
+  author,
+  series,
+
+  /// Queries this device searched for; local only, never from a server.
+  recentSearches,
+}
 
 /// Server data as last fetched, shown before a refresh and while offline.
 @DataClassName('SnapshotRow')

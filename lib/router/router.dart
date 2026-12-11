@@ -1,8 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:vaani/features/browse/view/author_page.dart';
+import 'package:vaani/features/browse/view/browsed_books.dart' show FilterKind;
+import 'package:vaani/features/browse/view/filtered_books_page.dart';
+import 'package:vaani/features/browse/view/names_list_page.dart';
+import 'package:vaani/features/browse/view/series_page.dart';
 import 'package:vaani/features/downloads/view/downloads_page.dart';
 import 'package:vaani/features/explore/view/explore_page.dart';
 import 'package:vaani/features/explore/view/search_result_page.dart';
+import 'package:vaani/features/explore/view/search_rows.dart' show SearchKind;
 import 'package:vaani/features/item_viewer/view/library_item_page.dart';
 import 'package:vaani/features/library_browser/view/library_browser_page.dart';
 import 'package:vaani/features/logging/view/logs_page.dart';
@@ -11,6 +17,9 @@ import 'package:vaani/features/onboarding/view/onboarding_page.dart';
 import 'package:vaani/features/you/view/server_manager.dart';
 import 'package:vaani/features/you/view/you_page.dart';
 import 'package:vaani/main.dart';
+import 'package:vaani/router/models/library_item_extras.dart';
+import 'package:vaani_domain/vaani_domain.dart'
+    show Author, AuthorId, BookSummary, ItemId, Series, SeriesDetail, SeriesId;
 import 'package:vaani/pages/home_page.dart';
 import 'package:vaani/settings/view/app_settings_page.dart';
 import 'package:vaani/settings/view/auto_sleep_timer_settings_page.dart';
@@ -24,6 +33,7 @@ import 'scaffold_with_nav_bar.dart';
 import 'transitions/slide.dart';
 
 part 'constants.dart';
+part 'entity_routes.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
@@ -91,6 +101,7 @@ class MyAppRouter {
                 name: Routes.home.name,
                 // builder: (context, state) => const HomePage(),
                 pageBuilder: defaultPageBuilder(const HomePage()),
+                routes: _entityRoutes(),
               ),
               GoRoute(
                 path: Routes.libraryItem.localPath,
@@ -147,25 +158,13 @@ class MyAppRouter {
               GoRoute(
                 path: Routes.search.localPath,
                 name: Routes.search.name,
-                // builder: (context, state) {
-                //   final libraryId = state
-                //       .pathParameters[Routes.library.pathParamName]!;
-                //   return LibrarySearchPage(
-                //     libraryId: libraryId,
-                //     extra: state.extra,
-                //   );
-                // },
                 pageBuilder: (context, state) {
-                  final queryParam = state.uri.queryParameters['q']!;
-                  final category = state.uri.queryParameters['category'];
+                  final params = state.uri.queryParameters;
                   final child = SearchResultPage(
-                    extra: state.extra,
-                    query: queryParam,
-                    category: category != null
-                        ? SearchResultCategory.values.firstWhere(
-                            (e) => e.toString().split('.').last == category,
-                          )
-                        : null,
+                    // a new query is a new page, not new results in the old
+                    key: ValueKey(params['q']),
+                    query: params['q'] ?? '',
+                    tab: SearchKind.values.asNameMap()[params['tab']],
                   );
                   return buildPageWithDefaultTransition(
                     context: context,
