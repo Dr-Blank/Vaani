@@ -41,6 +41,16 @@ extension DurationFormat on Duration {
   }
 }
 
+extension ClockFormat on Duration {
+  /// A position as a player shows it: `2:10:05`, or `45:12` under an hour.
+  String get clockFormat {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final seconds = two(inSeconds.remainder(60));
+    if (inHours == 0) return '$inMinutes:$seconds';
+    return '$inHours:${two(inMinutes.remainder(60))}:$seconds';
+  }
+}
+
 extension OnlyTime on DateTime {
   // in format HH:MM:ss
   // padding with 0

@@ -42,7 +42,7 @@ final class PlaybackReporterProvider
   PlaybackReporter create() => PlaybackReporter();
 }
 
-String _$playbackReporterHash() => r'6da4a1b444ca128446f1e27c65b63063f5a38911';
+String _$playbackReporterHash() => r'7f4c9050acfe276e93557b413b46e9252d38437a';
 
 /// Reports the player to the active account's sessions. Rebuilt only when
 /// the account changes; the player is then emptied, as its session belongs

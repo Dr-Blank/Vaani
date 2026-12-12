@@ -23,6 +23,7 @@ import 'package:vaani/data/repositories/library_repository.dart';
 import 'package:vaani/data/repositories/people_repository.dart';
 import 'package:vaani/data/repositories/recent_searches_repository.dart';
 import 'package:vaani/data/repositories/search_repository.dart';
+import 'package:vaani/data/repositories/stats_repository.dart';
 import 'package:vaani/data/repositories/playback_repository.dart';
 import 'package:vaani/data/repositories/progress_repository.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
@@ -254,6 +255,15 @@ Future<HomeRepository> homeRepository(Ref ref) async {
 Future<SearchRepository> searchRepository(Ref ref) async {
   final account = await _activeAccountId(ref);
   return SearchRepository(_backendOf(ref, account));
+}
+
+@Riverpod(keepAlive: true)
+Future<StatsRepository> statsRepository(Ref ref) async {
+  final account = await _activeAccountId(ref);
+  return StatsRepository(
+    SnapshotStore(ref.watch(vaaniDatabaseProvider), account),
+    _backendOf(ref, account),
+  );
 }
 
 @Riverpod(keepAlive: true)

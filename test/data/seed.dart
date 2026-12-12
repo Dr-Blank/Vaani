@@ -101,6 +101,19 @@ MemorySeed librarySeed({
   progress: progress,
 );
 
+/// The [i]th day's ten minutes of Alpha; a higher [i] is newer.
+ListeningSession listeningSession(int i) => ListeningSession(
+  id: SessionId('s$i'),
+  itemId: alpha,
+  displayTitle: 'Alpha',
+  duration: const Duration(hours: 1),
+  startPosition: Duration.zero,
+  currentPosition: const Duration(minutes: 10),
+  timeListening: const Duration(minutes: 10),
+  startedAt: t0.add(Duration(days: i)),
+  updatedAt: t0.add(Duration(days: i, minutes: 10)),
+);
+
 Progress progressAt(
   ItemId item,
   Duration position,

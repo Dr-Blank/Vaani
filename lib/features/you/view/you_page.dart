@@ -5,6 +5,7 @@ import 'package:vaani/app/providers.dart';
 import 'package:vaani/features/library_browser/providers/libraries_provider.dart'
     show librariesProvider;
 import 'package:vaani/features/you/view/widgets/library_switch_chip.dart';
+import 'package:vaani/features/you/view/widgets/listening_card.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/settings/constants.dart';
 import 'package:vaani/shared/utils.dart';
@@ -111,6 +112,8 @@ class YouPage extends HookConsumerWidget {
                       // ),
                     ],
                   ),
+                  const SizedBox(height: 16),
+                  const ListeningCard(),
                   const SizedBox(height: 16),
                   ListTile(
                     leading: const Icon(Icons.playlist_play),

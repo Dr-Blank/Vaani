@@ -86,6 +86,7 @@ enum SnapshotKind {
   shelves,
   author,
   series,
+  stats,
 
   /// Queries this device searched for; local only, never from a server.
   recentSearches,

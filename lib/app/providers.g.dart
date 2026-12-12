@@ -732,6 +732,45 @@ final class SearchRepositoryProvider
 
 String _$searchRepositoryHash() => r'e2caa8719d1ac5b8558e2acc05b225801cbbcaa5';
 
+@ProviderFor(statsRepository)
+final statsRepositoryProvider = StatsRepositoryProvider._();
+
+final class StatsRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<StatsRepository>,
+          StatsRepository,
+          FutureOr<StatsRepository>
+        >
+    with $FutureModifier<StatsRepository>, $FutureProvider<StatsRepository> {
+  StatsRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'statsRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$statsRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<StatsRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<StatsRepository> create(Ref ref) {
+    return statsRepository(ref);
+  }
+}
+
+String _$statsRepositoryHash() => r'b4f3f41133da4b0c76893c9782f97c161bdca395';
+
 @ProviderFor(recentSearchesRepository)
 final recentSearchesRepositoryProvider = RecentSearchesRepositoryProvider._();
 

@@ -50,4 +50,4 @@ final class PlaybackClientProvider
   }
 }
 
-String _$playbackClientHash() => r'2f6de72608b2524bf42e146b8b04a5920f0f6312';
+String _$playbackClientHash() => r'92ee9e8670817c4a8f9a563145fdb9df28378dce';

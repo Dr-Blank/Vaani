@@ -72,6 +72,11 @@ class Routes {
 
   // you page for the user
   static const you = _SimpleRoute(pathName: 'you', name: 'you');
+  static const listeningHistory = _SimpleRoute(
+    pathName: 'history',
+    name: 'listeningHistory',
+    parentRoute: you,
+  );
 
   // user management
   static const userManagement = _SimpleRoute(

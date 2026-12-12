@@ -8,8 +8,8 @@ import 'package:vaani/shared/genre_icon.dart';
 import 'package:vaani/shared/widgets/item_grid_tile.dart';
 import 'package:vaani/shared/widgets/item_list_tile.dart';
 import 'package:vaani/shared/widgets/load_error.dart';
+import 'package:vaani/shared/widgets/page_footer.dart';
 import 'package:vaani/shared/widgets/skeleton.dart';
-import 'package:vaani/shared/widgets/state_message.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 /// Kinds of name that filter a library's books.
@@ -193,8 +193,10 @@ class BrowsedBooksView extends HookConsumerWidget {
             ),
           ),
         SliverToBoxAdapter(
-          child: _PageFooter(
-            pages: value,
+          child: PageFooter(
+            hasMore: value.hasMore,
+            loadingMore: value.loadingMore,
+            error: value.moreError,
             onRetry: () => notifier.loadMore(retry: true),
           ),
         ),
@@ -234,36 +236,6 @@ class BrowsedBooksView extends HookConsumerWidget {
         ),
       ),
     );
-  }
-}
-
-class _PageFooter extends StatelessWidget {
-  const _PageFooter({required this.pages, required this.onRetry});
-
-  final BrowsePages pages;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    if (pages.moreError != null) {
-      return InlineStateMessage(
-        icon: Icons.cloud_off,
-        title: const TextSpan(text: "Couldn't load more"),
-        action: TextButton(onPressed: onRetry, child: const Text('Retry')),
-      );
-    }
-    if (pages.hasMore || pages.loadingMore) {
-      return const SizedBox(
-        height: 56,
-        child: Center(
-          child: SizedBox.square(
-            dimension: 24,
-            child: CircularProgressIndicator(strokeWidth: 3),
-          ),
-        ),
-      );
-    }
-    return const SizedBox.shrink();
   }
 }
 

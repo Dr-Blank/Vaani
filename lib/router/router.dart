@@ -15,6 +15,7 @@ import 'package:vaani/features/logging/view/logs_page.dart';
 import 'package:vaani/features/onboarding/view/callback_page.dart';
 import 'package:vaani/features/onboarding/view/onboarding_page.dart';
 import 'package:vaani/features/you/view/server_manager.dart';
+import 'package:vaani/features/you/view/listening_history_page.dart';
 import 'package:vaani/features/you/view/you_page.dart';
 import 'package:vaani/main.dart';
 import 'package:vaani/router/models/library_item_extras.dart';
@@ -182,6 +183,15 @@ class MyAppRouter {
                 path: Routes.you.localPath,
                 name: Routes.you.name,
                 pageBuilder: defaultPageBuilder(const YouPage()),
+                routes: [
+                  GoRoute(
+                    path: Routes.listeningHistory.pathName,
+                    name: Routes.listeningHistory.name,
+                    pageBuilder: defaultPageBuilder(
+                      const ListeningHistoryPage(),
+                    ),
+                  ),
+                ],
               ),
               GoRoute(
                 path: Routes.settings.localPath,
