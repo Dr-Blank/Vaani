@@ -3,8 +3,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart' as shelfsdk;
-import 'package:vaani/api/api_provider.dart';
 import 'package:vaani/app/cover_image.dart';
 import 'package:vaani/data/repositories/library_repository.dart'
     show NoLibrariesException;
@@ -101,14 +99,6 @@ void main() {
         coverImageProvider.overrideWith2((_) => _Covers(covers)),
         appSettingsProvider.overrideWith(_Settings.new),
         audiobookPlayerProvider.overrideWith(_Player.new),
-        meProvider.overrideWith(
-          (ref) => shelfsdk.User.withSessionAndMostRecentProgress(
-            id: 'u1',
-            username: 'ann',
-            type: shelfsdk.UserType.user,
-            createdAt: DateTime(2024),
-          ),
-        ),
       ],
     );
   }

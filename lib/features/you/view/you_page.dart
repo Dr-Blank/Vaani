@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:vaani/api/api_provider.dart';
+import 'package:vaani/app/providers.dart';
 import 'package:vaani/features/library_browser/providers/libraries_provider.dart'
     show librariesProvider;
 import 'package:vaani/features/you/view/widgets/library_switch_chip.dart';
@@ -16,7 +16,9 @@ class YouPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final api = ref.watch(authenticatedApiProvider);
+    final serverUrl = ref.watch(
+      activeAccountProvider.select((a) => a.value?.serverUrl),
+    );
     final librariesAsyncValue = ref.watch(librariesProvider);
     return Scaffold(
       appBar: AppBar(
@@ -118,16 +120,12 @@ class YouPage extends HookConsumerWidget {
                       showNotImplementedToast(context);
                     },
                   ),
-                  ListTile(
-                    leading: const Icon(Icons.web),
-                    title: const Text('Web Version'),
-                    onTap: () {
-                      handleLaunchUrl(
-                        // get url from api and launch it
-                        api.baseUrl,
-                      );
-                    },
-                  ),
+                  if (serverUrl != null)
+                    ListTile(
+                      leading: const Icon(Icons.web),
+                      title: const Text('Web Version'),
+                      onTap: () => handleLaunchUrl(serverUrl),
+                    ),
                   ListTile(
                     leading: const Icon(Icons.help),
                     title: const Text('Help'),
@@ -176,59 +174,51 @@ class UserBar extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final me = ref.watch(meProvider);
-    final api = ref.watch(authenticatedApiProvider);
+    final account = ref.watch(activeAccountProvider).value;
+    if (account == null) return const SizedBox.shrink();
 
     final themeData = Theme.of(context);
     final textTheme = themeData.textTheme;
 
-    return me.when(
-      data: (userData) {
-        return Row(
-          children: [
-            CircleAvatar(
-              radius: 40,
-              // backgroundImage: NetworkImage(userData.avatarUrl),
-              // first letter of the username
-              child: Text(
-                userData.username[0].toUpperCase(),
-                style: textTheme.headlineLarge?.copyWith(
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 40,
+          // backgroundImage: NetworkImage(userData.avatarUrl),
+          // first letter of the username
+          child: Text(
+            account.username.isEmpty ? '?' : account.username[0].toUpperCase(),
+            style: textTheme.headlineLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                account.username,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    userData.username,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    api.baseUrl.toString(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: themeData.colorScheme.onSurface.withValues(
-                        alpha: 0.6,
-                      ),
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 4),
+              Text(
+                account.serverUrl.toString(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: themeData.colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
               ),
-            ),
-          ],
-        );
-      },
-      loading: () => const CircularProgressIndicator(),
-      error: (error, stack) => Text('Error: $error'),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

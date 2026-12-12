@@ -74,7 +74,7 @@ entry = '''^\s*(import|export)\s+['"]package:backend_'''
 id = "no-shelfsdk-outside-backend-abs"
 name = "shelfsdk imported only by backend_abs"
 language = "pygrep"
-files = '^packages/(vaani_domain|backend_memory)/.*\.dart$'
+files = '^(lib|test|screenshot_test|integration_test|packages/(vaani_domain|backend_memory))/.*\.dart$'
 entry = '''^\s*(import|export)\s+['"]package:shelfsdk/'''
 
 # The domain stays pure Dart and backend-neutral.
