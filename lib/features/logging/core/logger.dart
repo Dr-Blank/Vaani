@@ -30,11 +30,33 @@ Future<void> initLogging() async {
     Logger.root.onRecord.listen((record) {
       debugPrint(
         logRedactor.redact(
-          '${record.loggerName}: ${record.level.name}: ${record.time.time}: ${record.message}',
+          '${record.loggerName}: ${record.level.name}: ${record.time.time}: ${record.message}'
+          '${record.error == null ? '' : '\n${record.error}'}'
+          '${record.stackTrace == null ? '' : '\n${record.stackTrace}'}',
         ),
       );
     });
   }
+  logUncaughtErrors(Logger('uncaught'));
+}
+
+/// Sends errors nothing caught to [logger], so they are redacted and reach
+/// the log file that users share. Flutter's own handling prints them raw to
+/// the console, which other apps can read on Android; [presentInDebug]
+/// keeps it in debug builds for the error screen and full details.
+void logUncaughtErrors(Logger logger, {bool presentInDebug = kDebugMode}) {
+  FlutterError.onError = (details) {
+    logger.shout(
+      'Uncaught framework error: ${details.context ?? ''}',
+      details.exception,
+      details.stack,
+    );
+    if (presentInDebug) FlutterError.presentError(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    logger.shout('Uncaught error', error, stack);
+    return true;
+  };
 }
 
 /// Runs the whole formatted record, error and stack trace included, through

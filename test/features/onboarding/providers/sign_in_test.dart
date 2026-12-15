@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:logging/logging.dart';
 import 'package:vaani/app/backend_registry.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/features/logging/core/log_redactor.dart';
@@ -79,6 +80,26 @@ void main() {
       await container.read(accountRepositoryProvider).watchAll().first,
       isEmpty,
     );
+  });
+
+  test('a failed sign-in or server check is logged with its cause, since the '
+      'screen shows only a plain message', () async {
+    final records = <LogRecord>[];
+    final sub = Logger.root.onRecord.listen(records.add);
+    addTearDown(sub.cancel);
+
+    await notifier().withPassword(server, username: 'ann', password: 'wrong');
+    descriptor.failProbe = const NetworkException('refused');
+    await expectLater(
+      container.read(serverProbeProvider(Uri.parse('memory://down')).future),
+      throwsA(isA<NetworkException>()),
+    );
+
+    expect(records.map((r) => r.error), [
+      isA<UnauthorizedException>(),
+      isA<NetworkException>(),
+    ]);
+    expect(records.map((r) => r.level), everyElement(Level.WARNING));
   });
 
   test('an API key is trimmed of the spaces a paste brings', () async {

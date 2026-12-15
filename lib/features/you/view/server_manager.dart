@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/data/models/account.dart';
 import 'package:vaani/router/router.dart' show Routes;
+import 'package:vaani/shared/widgets/load_error.dart' show describeLoadError;
 
 /// The accounts on this device: switch between them, sign out, add one.
 class ServerManagerPage extends ConsumerWidget {
@@ -53,7 +54,9 @@ class ServerManagerPage extends ConsumerWidget {
             ],
           ],
         ),
-        AsyncError(:final error) => Center(child: Text('$error')),
+        AsyncError(:final error) => Center(
+          child: Text(describeLoadError(error).title),
+        ),
         _ => const Center(child: CircularProgressIndicator()),
       },
     );

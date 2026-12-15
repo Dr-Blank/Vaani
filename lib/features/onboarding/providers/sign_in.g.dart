@@ -77,7 +77,7 @@ final class ServerProbeProvider
   }
 }
 
-String _$serverProbeHash() => r'53c2134293666a8f02fc3063f66fa7efd63ea9b2';
+String _$serverProbeHash() => r'cf4ee45c6250a95e488ce405e1d55cac1efda6bb';
 
 /// The server at [url], or null when no backend this build knows answers
 /// there. Throws [TooOldException] for a server too old to sign in to.
@@ -323,7 +323,7 @@ final class SignInProvider
   }
 }
 
-String _$signInHash() => r'0bf5a063a3c891e0ba064fcd503f9a19fe531ae6';
+String _$signInHash() => r'6eabfcd66319e9c86ee50304108de27df6f64fba';
 
 /// Signs in to a server found with [serverProbe]. The state is the account
 /// signed into, the sign-in under way, or why it failed.

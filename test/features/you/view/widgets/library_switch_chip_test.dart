@@ -121,14 +121,43 @@ void main() {
     testWidgets('a failed load says so and offers Retry', (tester) async {
       await openSwitcher(
         tester,
-        () => Stream.error(const NetworkException('offline')),
+        () => Stream.error(
+          const NetworkException('https://abs.example.org unreachable'),
+        ),
       );
 
-      expect(find.textContaining('Error loading libraries'), findsOneWidget);
+      expect(
+        find.text("Error loading libraries: Can't reach your server"),
+        findsOneWidget,
+      );
+      expect(find.textContaining('abs.example.org'), findsNothing);
       await tester.tap(find.text('Retry'));
 
       expect(libraries.refreshes, 1);
     });
+  });
+
+  testWidgets('the error chip says the plain cause, not the error', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: LibrariesErrorChip(
+            error: NetworkException('https://abs.example.org unreachable'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Error Loading Libs'));
+    await tester.pump();
+
+    expect(
+      find.text("Failed to load libraries: Can't reach your server"),
+      findsOneWidget,
+    );
+    expect(find.textContaining('abs.example.org'), findsNothing);
   });
 }
 

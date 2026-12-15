@@ -63,11 +63,6 @@ int get hashCode {
   return Object.hash(runtimeType,_this.id,_this.username,_this.type,const DeepCollectionEquality().hash(_this.mediaProgress),_this.lastSeen,_this.createdAt);
 }
 
-@override
-String toString() {
-  final _this = this as User;
-  return 'User(id: ${_this.id}, username: ${_this.username}, type: ${_this.type}, mediaProgress: ${_this.mediaProgress}, lastSeen: ${_this.lastSeen}, createdAt: ${_this.createdAt})';
-}
 
 
 }
@@ -322,10 +317,6 @@ int get hashCode {
     return Object.hash(runtimeType,id,username,type,token,accessToken,refreshToken,const DeepCollectionEquality().hash(_mediaProgress),const DeepCollectionEquality().hash(_seriesHideFromContinueListening),const DeepCollectionEquality().hash(_bookmarks),isActive,isLocked,lastSeen,createdAt,permissions,const DeepCollectionEquality().hash(_librariesAccessible));
 }
 
-@override
-String toString() {
-    return 'User(id: $id, username: $username, type: $type, token: $token, accessToken: $accessToken, refreshToken: $refreshToken, mediaProgress: $mediaProgress, seriesHideFromContinueListening: $seriesHideFromContinueListening, bookmarks: $bookmarks, isActive: $isActive, isLocked: $isLocked, lastSeen: $lastSeen, createdAt: $createdAt, permissions: $permissions, librariesAccessible: $librariesAccessible)';
-}
 
 
 }
@@ -435,10 +426,6 @@ int get hashCode {
     return Object.hash(runtimeType,id,username,type,session,mostRecent,lastSeen,createdAt,const DeepCollectionEquality().hash(_mediaProgress));
 }
 
-@override
-String toString() {
-    return 'User.withSessionAndMostRecentProgress(id: $id, username: $username, type: $type, session: $session, mostRecent: $mostRecent, lastSeen: $lastSeen, createdAt: $createdAt, mediaProgress: $mediaProgress)';
-}
 
 
 }

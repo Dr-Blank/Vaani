@@ -9,10 +9,50 @@ part of 'logs_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(logFilePath)
+final logFilePathProvider = LogFilePathProvider._();
+
+final class LogFilePathProvider
+    extends $FunctionalProvider<AsyncValue<String>, String, FutureOr<String>>
+    with $FutureModifier<String>, $FutureProvider<String> {
+  LogFilePathProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'logFilePathProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$logFilePathHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<String> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<String> create(Ref ref) {
+    return logFilePath(ref);
+  }
+}
+
+String _$logFilePathHash() => r'4972f6454c9b4b775b41fcf3e8cd878af93fba8b';
+
+/// The log file's lines, each run through the current redactor again: a line
+/// may have been written before the secret in it was known.
+
 @ProviderFor(Logs)
 final logsProvider = LogsProvider._();
 
+/// The log file's lines, each run through the current redactor again: a line
+/// may have been written before the secret in it was known.
 final class LogsProvider extends $AsyncNotifierProvider<Logs, List<LogRecord>> {
+  /// The log file's lines, each run through the current redactor again: a line
+  /// may have been written before the secret in it was known.
   LogsProvider._()
     : super(
         from: null,
@@ -32,7 +72,10 @@ final class LogsProvider extends $AsyncNotifierProvider<Logs, List<LogRecord>> {
   Logs create() => Logs();
 }
 
-String _$logsHash() => r'aa9d3d56586cba6ddf69615320ea605d071ea5e2';
+String _$logsHash() => r'e48ab9c0dc2215f6850232ccd91239ef8cdadaf1';
+
+/// The log file's lines, each run through the current redactor again: a line
+/// may have been written before the secret in it was known.
 
 abstract class _$Logs extends $AsyncNotifier<List<LogRecord>> {
   FutureOr<List<LogRecord>> build();

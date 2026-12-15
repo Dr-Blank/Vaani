@@ -69,4 +69,32 @@ void main() {
 
     expect(redactor.redact('key renewed-secret-key'), 'key <token>');
   });
+
+  test('a token renewed by a backend opened before the latest sign-in is '
+      'hidden, though it is never stored', () async {
+    await signIn('u1', 'first.example');
+    await container.read(backendProvider.future);
+    final stale = descriptor.lastOnCredentialsChanged!;
+    await signIn('u1', 'first.example');
+
+    stale(const Credentials.apiKey('stale-renewed-key'));
+    await pumpEventQueue();
+
+    expect(redactor.redact('key stale-renewed-key'), 'key <token>');
+  });
+
+  test(
+    'stored accounts and tokens are hidden before any provider runs',
+    () async {
+      await signIn('u1', 'first.example');
+      final fresh = LogRedactor(hideIdentity: true);
+
+      await seedLogRedactor(container.read(vaaniDatabaseProvider), fresh);
+
+      expect(
+        fresh.redact('name-u1 on first.example with access-name-u1'),
+        '<user-1> on <host-1> with <token>',
+      );
+    },
+  );
 }

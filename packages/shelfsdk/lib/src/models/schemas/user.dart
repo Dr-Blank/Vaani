@@ -53,6 +53,10 @@ abstract class User with _$User {
   factory User.fromJson(Map<String, dynamic> json) =>
       const UserConverter().fromJson(json);
 
+  /// Only who the user is: the generated one would print every token.
+  @override
+  String toString() => 'User(id: $id, username: $username, type: $type)';
+
   UserVariant get variant {
     return map(
       (_) => UserVariant.base,

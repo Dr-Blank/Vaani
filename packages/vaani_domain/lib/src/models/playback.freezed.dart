@@ -344,11 +344,6 @@ int get hashCode {
   return Object.hash(runtimeType,_this.index,_this.uri,const DeepCollectionEquality().hash(_this.headers),_this.startOffset,_this.duration,_this.mimeType);
 }
 
-@override
-String toString() {
-  final _this = this as PlayableTrack;
-  return 'PlayableTrack(index: ${_this.index}, uri: ${_this.uri}, headers: ${_this.headers}, startOffset: ${_this.startOffset}, duration: ${_this.duration}, mimeType: ${_this.mimeType})';
-}
 
 
 }
@@ -523,8 +518,8 @@ return $default(_that.index,_that.uri,_that.headers,_that.startOffset,_that.dura
 /// @nodoc
 @JsonSerializable()
 
-class _PlayableTrack implements PlayableTrack {
-  const _PlayableTrack({required this.index, required this.uri,  Map<String, String> headers = const {}, required this.startOffset, required this.duration, this.mimeType}): _headers = headers;
+class _PlayableTrack extends PlayableTrack {
+  const _PlayableTrack({required this.index, required this.uri,  Map<String, String> headers = const {}, required this.startOffset, required this.duration, this.mimeType}): _headers = headers,super._();
   factory _PlayableTrack.fromJson(Map<String, dynamic> json) => _$PlayableTrackFromJson(json);
 
 @override final  int index;
@@ -562,10 +557,6 @@ int get hashCode {
     return Object.hash(runtimeType,index,uri,const DeepCollectionEquality().hash(_headers),startOffset,duration,mimeType);
 }
 
-@override
-String toString() {
-    return 'PlayableTrack(index: $index, uri: $uri, headers: $headers, startOffset: $startOffset, duration: $duration, mimeType: $mimeType)';
-}
 
 
 }
@@ -935,11 +926,6 @@ int get hashCode {
   return Object.hash(runtimeType,_this.uri,const DeepCollectionEquality().hash(_this.headers),_this.relativePath,_this.size);
 }
 
-@override
-String toString() {
-  final _this = this as DownloadFile;
-  return 'DownloadFile(uri: ${_this.uri}, headers: ${_this.headers}, relativePath: ${_this.relativePath}, size: ${_this.size})';
-}
 
 
 }
@@ -1112,8 +1098,8 @@ return $default(_that.uri,_that.headers,_that.relativePath,_that.size);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _DownloadFile implements DownloadFile {
-  const _DownloadFile({required this.uri,  Map<String, String> headers = const {}, required this.relativePath, this.size}): _headers = headers;
+class _DownloadFile extends DownloadFile {
+  const _DownloadFile({required this.uri,  Map<String, String> headers = const {}, required this.relativePath, this.size}): _headers = headers,super._();
   factory _DownloadFile.fromJson(Map<String, dynamic> json) => _$DownloadFileFromJson(json);
 
 @override final  Uri uri;
@@ -1149,10 +1135,6 @@ int get hashCode {
     return Object.hash(runtimeType,uri,const DeepCollectionEquality().hash(_headers),relativePath,size);
 }
 
-@override
-String toString() {
-    return 'DownloadFile(uri: $uri, headers: $headers, relativePath: $relativePath, size: $size)';
-}
 
 
 }

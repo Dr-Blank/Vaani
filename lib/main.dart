@@ -100,10 +100,8 @@ class MyApp extends ConsumerWidget {
             darkColorScheme = themeDark.value!;
           }
         }
-      } catch (e) {
-        debugPrintStack(stackTrace: StackTrace.current, label: e.toString());
-        appLogger.severe('not building with player theme');
-        appLogger.severe(e.toString());
+      } catch (e, st) {
+        appLogger.severe('not building with player theme', e, st);
       }
     }
     final appThemeLight = ThemeData(
@@ -135,9 +133,8 @@ class MyApp extends ConsumerWidget {
           );
         },
       );
-    } catch (e) {
-      debugPrintStack(stackTrace: StackTrace.current, label: e.toString());
-      appLogger.severe(e.toString());
+    } catch (e, st) {
+      appLogger.severe('Could not build the app', e, st);
 
       if (needOnboarding) {
         routerConfig.goNamed(Routes.onboarding.name);
@@ -165,9 +162,8 @@ class _EagerInitialization extends ConsumerWidget {
       ref.watch(shakeDetectorProvider);
       ref.watch(backgroundSyncProvider);
       ref.watch(backendReconnectProvider);
-    } catch (e) {
-      debugPrintStack(stackTrace: StackTrace.current, label: e.toString());
-      appLogger.severe(e.toString());
+    } catch (e, st) {
+      appLogger.severe('Could not start a background service', e, st);
     }
 
     return child;

@@ -167,4 +167,24 @@ void main() {
 
     expect(find.textContaining("Couldn't sign out user-b"), findsOneWidget);
   });
+
+  testWidgets('accounts that fail to load show a plain cause, not the error', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          allAccountsProvider.overrideWith(
+            (ref) => Stream.error(Exception('db at /home/alice/vaani.db')),
+          ),
+          activeAccountProvider.overrideWith((ref) => Stream.value(null)),
+        ],
+        child: const MaterialApp(home: ServerManagerPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('alice'), findsNothing);
+    expect(find.text('Something went wrong'), findsOneWidget);
+  });
 }

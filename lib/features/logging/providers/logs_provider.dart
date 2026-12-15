@@ -1,57 +1,55 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
-import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/features/logging/core/logger.dart';
+import 'package:vaani/features/logging/providers/log_redaction.dart';
 part 'logs_provider.g.dart';
 
+final _logger = Logger('Logs');
+
+@Riverpod(keepAlive: true)
+Future<String> logFilePath(Ref ref) => getLoggingFilePath();
+
+/// The log file's lines, each run through the current redactor again: a line
+/// may have been written before the secret in it was known.
 @riverpod
 class Logs extends _$Logs {
   @override
   Future<List<LogRecord>> build() async {
-    final path = await getLoggingFilePath();
-    final file = File(path);
-    if (!file.existsSync()) {
-      return [];
-    }
-    final lines = await file.readAsLines();
+    final lines = await _redactedLines();
     return lines.map(parseLogLine).toList();
   }
 
+  Future<List<String>> _redactedLines() async {
+    final file = File(await ref.read(logFilePathProvider.future));
+    if (!file.existsSync()) return [];
+    final redactor = ref.read(logRedactorProvider);
+    return [for (final line in await file.readAsLines()) redactor.redact(line)];
+  }
+
   Future<void> clear() async {
-    final path = await getLoggingFilePath();
-    final file = File(path);
+    final file = File(await ref.read(logFilePathProvider.future));
     await file.writeAsString('');
     state = AsyncData([]);
   }
 
-  Future<String> getZipFilePath() async {
-    final String targetZipPath = await generateZipFilePath();
-    var encoder = ZipFileEncoder();
-    encoder.create(targetZipPath);
-    final logFilePath = await getLoggingFilePath();
-    final logFile = File(logFilePath);
-    if (await logFile.exists()) {
-      // Check if log file exists before adding
-      await encoder.addFile(logFile);
-    } else {
-      // Handle case where log file doesn't exist? Maybe log a warning?
-      // Or create an empty file inside the zip? For now, just don't add.
-      debugPrint(
-        'Warning: Log file not found at $logFilePath, creating potentially empty zip.',
-      );
-    }
+  /// Zips the redacted log into [into], the temporary folder by default,
+  /// and returns the zip's path.
+  Future<String> getZipFilePath({Directory? into}) async {
+    final dir = into ?? await getTemporaryDirectory();
+    final targetZipPath = '${dir.path}/${generateZipFileName()}';
+    final lines = await _redactedLines();
+    if (lines.isEmpty) _logger.warning('Log file is empty or missing');
+    final bytes = utf8.encode(lines.map((l) => '$l\n').join());
+    final encoder = ZipFileEncoder()..create(targetZipPath);
+    encoder.addArchiveFile(ArchiveFile.bytes('vaani.log', bytes));
     await encoder.close();
     return targetZipPath;
   }
-}
-
-Future<String> generateZipFilePath() async {
-  Directory appDocDirectory = await getTemporaryDirectory();
-  return '${appDocDirectory.path}/${generateZipFileName()}';
 }
 
 String generateZipFileName() {

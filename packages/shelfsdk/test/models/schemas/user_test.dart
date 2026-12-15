@@ -69,6 +69,24 @@ void main() {
           );
         });
       });
+
+      test('printed, it shows no token', () {
+        final withTokens = User.fromJson({
+          ...json,
+          'accessToken': 'access-secret',
+          'refreshToken': 'refresh-secret',
+        });
+
+        for (final text in [
+          '$withTokens',
+          '${[withTokens]}',
+          '$sutWithSessionAndMostRecentProgress',
+        ]) {
+          expect(text, isNot(contains(token)), reason: text);
+          expect(text, isNot(contains('secret')), reason: text);
+        }
+        expect('$withTokens', contains(username));
+      });
     },
   );
 }

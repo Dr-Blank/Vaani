@@ -1,5 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vaani/app/backend_registry.dart';
 import 'package:vaani/app/providers.dart';
+import 'package:vaani/data/local/database.dart';
+import 'package:vaani/data/repositories/account_repository.dart';
 import 'package:vaani/features/logging/core/log_redactor.dart';
 import 'package:vaani/features/logging/core/logger.dart' as logger;
 
@@ -22,4 +25,13 @@ void logRedaction(Ref ref) {
       .watchSecrets()
       .listen(redactor.addSecrets);
   ref.onDispose(secrets.cancel);
+}
+
+/// Gives [redactor] the accounts and tokens stored in [db] once, so lines
+/// logged while the app starts are hidden before [logRedaction] runs.
+Future<void> seedLogRedactor(VaaniDatabase db, LogRedactor redactor) async {
+  final accounts = AccountRepository(db, BackendRegistry(const []));
+  redactor
+    ..addAccounts(await accounts.all())
+    ..addSecrets(await accounts.secrets());
 }

@@ -6,6 +6,7 @@ import 'package:vaani/features/library_browser/providers/libraries_provider.dart
     show librariesProvider;
 import 'package:vaani_domain/vaani_domain.dart' show Library;
 import 'package:vaani/shared/icons/abs_icons.dart';
+import 'package:vaani/shared/widgets/load_error.dart' show describeLoadError;
 
 import 'dart:io' show Platform;
 
@@ -33,6 +34,32 @@ class LibrarySwitchChip extends HookConsumerWidget {
       onPressed: libraries.isNotEmpty
           ? () => showLibrarySwitcher(context, ref)
           : null, // Disable if no libraries
+    );
+  }
+}
+
+/// Stands in for [LibrarySwitchChip] when the libraries failed to load.
+class LibrariesErrorChip extends StatelessWidget {
+  const LibrariesErrorChip({super.key, required this.error});
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(
+      avatar: Icon(
+        Icons.error_outline,
+        color: Theme.of(context).colorScheme.error,
+      ),
+      label: const Text('Error Loading Libs'),
+      onPressed: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Failed to load libraries: ${describeLoadError(error).title}',
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -134,7 +161,7 @@ class _LibrarySelectionContent extends ConsumerWidget {
               Icon(Icons.error_outline, color: errorColor),
               const SizedBox(height: 10),
               Text(
-                'Error loading libraries: $error',
+                'Error loading libraries: ${describeLoadError(error).title}',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: errorColor),
               ),

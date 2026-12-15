@@ -48,7 +48,93 @@ void main() {
       expect(text, isNot(contains('code=c1')));
       expect(text, contains('"accessToken": "<token>"'));
       expect(text, contains('w=200'));
-      expect(text, contains('state=s1'));
+    });
+
+    test('hides OpenID state and PKCE values', () {
+      final text = redactor.redact(
+        'callback vaani://login/callback?code=c1&state=st4te1 '
+        'authorize /auth/openid?code_challenge=ch4llenge&state=st4te2 '
+        'exchange ?code_verifier=ver1fier&state=st4te3',
+      );
+
+      for (final secret in [
+        'st4te1', 'st4te2', 'st4te3', 'ch4llenge', 'ver1fier', //
+      ]) {
+        expect(text, isNot(contains(secret)), reason: secret);
+      }
+      expect(text, contains('state=<token>'));
+    });
+
+    test('hides cookies, basic auth and header keys', () {
+      final text = redactor.redact(
+        'set Set-Cookie: connect.sid=s%3Acookie1.sig; Path=/; HttpOnly\n'
+        'sent Cookie: connect.sid=cookie2; theme=dark\n'
+        'jar Cookie(connect.sid=cookie3; HttpOnly)\n'
+        'header Authorization: Basic YWxpY2U6aHVudGVyMg==\n'
+        'headers {x-api-key: key1, Accept: */*}\n'
+        'body {"x-api-key": "key2", "api-key":"key3"}',
+      );
+
+      for (final secret in [
+        'cookie1', 'cookie2', 'cookie3', 'YWxpY2U6aHVudGVyMg', 'key1', //
+        'key2', 'key3',
+      ]) {
+        expect(text, isNot(contains(secret)), reason: secret);
+      }
+      expect(text, contains('Accept: */*'));
+    });
+
+    test('hides secrets in escaped and percent-encoded text', () {
+      final text = redactor.redact(
+        r'error {\"accessToken\":\"esc1\",\"name\":\"x\"} '
+        'redirect /login?next=%2Fcover%3Ftoken%3Dpct1%26w%3D200 '
+        'state %7B%22refreshToken%22%3A%22pct2%22%7D',
+      );
+
+      for (final secret in ['esc1', 'pct1', 'pct2']) {
+        expect(text, isNot(contains(secret)), reason: secret);
+      }
+      expect(text, contains(r'\"name\":\"x\"'));
+      expect(text, contains('%26w%3D200'));
+    });
+
+    test('hides session ids that open a stream without a token', () {
+      final text = redactor.redact(
+        'track https://abs.example.org/public/session/sess-1/track/2 '
+        'hls /hls/sess-2/output.m3u8 '
+        'sync /api/session/sess-3/sync',
+      );
+
+      expect(text, isNot(contains('sess-1')));
+      expect(text, isNot(contains('sess-2')));
+      expect(text, contains('/public/session/<session>/track/2'));
+      expect(text, contains('/hls/<session>/output.m3u8'));
+      // Needs a token to use, and tells syncs apart.
+      expect(text, contains('/api/session/sess-3/sync'));
+    });
+
+    test('hides the token in a socket auth frame', () {
+      expect(
+        redactor.redact('emit 42["auth","opaque-socket-token"]'),
+        'emit 42["auth","<token>"]',
+      );
+    });
+
+    test('hides user info that holds an @ or a /', () {
+      final text = redactor.redact(
+        'a https://bob:p@ss@abs.example.org/x '
+        'b https://bob:pa/ss@abs.example.org/y',
+      );
+
+      expect(text, isNot(contains('p@ss')));
+      expect(text, isNot(contains('pa/ss')));
+      expect(text, contains('https://<token>@abs.example.org/x'));
+      expect(text, contains('https://<token>@abs.example.org/y'));
+    });
+
+    test('an @ in a path is not user info', () {
+      const line = 'GET https://abs.example.org/api/users/@me';
+      expect(redactor.redact(line), line);
     });
 
     test('keeps server, username and user id for debugging', () {

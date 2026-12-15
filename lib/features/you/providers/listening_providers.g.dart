@@ -90,7 +90,7 @@ final class ListeningSessionsProvider
   ListeningSessions create() => ListeningSessions();
 }
 
-String _$listeningSessionsHash() => r'2d3e327dca3ea979e4c05152c8dc6f314905ff14';
+String _$listeningSessionsHash() => r'fc31729e4476f11c5d10236d4f7c8e66f6897b61';
 
 /// Past listening sessions, newest first, page 0 at once and more as
 /// [loadMore] asks. Not cached: offline it fails.

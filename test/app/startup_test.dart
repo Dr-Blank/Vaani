@@ -5,6 +5,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/app/startup.dart';
+import 'package:vaani/data/local/database.dart';
+import 'package:vaani/features/logging/core/log_redactor.dart';
+import 'package:vaani_domain/vaani_domain.dart' show BackendKind;
 
 import '../data/fakes.dart';
 
@@ -41,5 +44,44 @@ void main() {
 
     expect(find.text('ready'), findsOneWidget);
     expect(attempts, 2);
+  });
+
+  testWidgets('stored accounts are hidden from logs before the app shows', (
+    tester,
+  ) async {
+    final db = memoryDatabase();
+    addTearDown(db.close);
+    await tester.runAsync(
+      () => db
+          .into(db.accounts)
+          .insert(
+            AccountsCompanion.insert(
+              id: 'a1',
+              kind: BackendKind.memory,
+              serverUrl: Uri.parse('https://abs.example.org'),
+              userId: 'user-uuid-1',
+              username: 'alice',
+            ),
+          ),
+    );
+    final redactor = LogRedactor(hideIdentity: true);
+    String? seenAtStart;
+
+    await tester.pumpWidget(
+      AppStartup(
+        open: () async => (database: db, downloads: Directory.systemTemp),
+        redactor: redactor,
+        child: Builder(
+          builder: (_) {
+            seenAtStart ??= redactor.redact('alice on abs.example.org');
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    await tester.runAsync(() => pumpEventQueue());
+    await tester.pumpAndSettle();
+
+    expect(seenAtStart, '<user-1> on <host-1>');
   });
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
@@ -41,6 +42,14 @@ class AccountRepository {
   Stream<List<Account>> watchAll() =>
       _db.select(_db.accounts).map(_account).watch();
 
+  Future<List<Account>> all() => _db.select(_db.accounts).map(_account).get();
+
+  /// Every stored token and key.
+  Future<List<String>> secrets() async => [
+    for (final row in await _db.select(_db.accountCredentials).get())
+      ...row.credentials.secrets,
+  ];
+
   /// Emits again when the active account or any of its fields change, never
   /// when only its credentials do.
   Stream<Account?> watchActive() => _activeQuery().watchSingleOrNull().map(
@@ -81,11 +90,26 @@ class AccountRepository {
     return row?.credentials;
   }
 
-  /// Every stored token and key, again whenever one changes.
-  Stream<List<String>> watchSecrets() => _db
-      .select(_db.accountCredentials)
-      .watch()
-      .map((rows) => [for (final row in rows) ...row.credentials.secrets]);
+  /// Every stored token and key, again whenever one changes; also each one an
+  /// open backend renews, even when it is not stored.
+  Stream<List<String>> watchSecrets() {
+    final stored = _db
+        .select(_db.accountCredentials)
+        .watch()
+        .map((rows) => [for (final row in rows) ...row.credentials.secrets]);
+    final subs = <StreamSubscription<List<String>>>[];
+    late final StreamController<List<String>> out;
+    out = StreamController(
+      onListen: () => subs.addAll([
+        stored.listen(out.add, onError: out.addError),
+        _renewed.stream.listen(out.add),
+      ]),
+      onCancel: () => Future.wait([for (final s in subs) s.cancel()]),
+    );
+    return out.stream;
+  }
+
+  final _renewed = StreamController<List<String>>.broadcast();
 
   Future<void> saveCredentials(AccountId id, Credentials credentials) => _db
       .into(_db.accountCredentials)
@@ -195,11 +219,17 @@ class AccountRepository {
     return _registry[account.kind].open(
       account.serverUrl,
       stored,
-      onCredentialsChanged: (renewed) =>
+      onCredentialsChanged: (renewed) {
+        // A backend from before the latest sign-in still uses what it
+        // renewed, though it is not stored.
+        _renewed.add(renewed.secrets);
+        unawaited(
           _saveRenewed(id, account.signInGeneration, renewed).catchError(
             (Object e, StackTrace st) =>
                 _logger.severe('Could not store renewed credentials', e, st),
           ),
+        );
+      },
     );
   }
 

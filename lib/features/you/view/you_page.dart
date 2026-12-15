@@ -79,23 +79,7 @@ class YouPage extends HookConsumerWidget {
                           label: Text('Loading Libs...'),
                           onPressed: null, // Disable while loading
                         ),
-                        error: (error, stack) => ActionChip(
-                          avatar: Icon(
-                            Icons.error_outline,
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                          label: const Text('Error Loading Libs'),
-                          onPressed: () {
-                            // Maybe show error details or allow retry
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Failed to load libraries: $error',
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+                        error: (error, _) => LibrariesErrorChip(error: error),
                       ), // ActionChip(
                       //   avatar: const Icon(Icons.logout),
                       //   label: const Text('Logout'),

@@ -151,9 +151,14 @@ class FakeDescriptor implements BackendDescriptor {
   @override
   String get displayName => 'Memory';
 
+  /// While set, [probe] fails with it.
+  BackendException? failProbe;
+
   @override
-  Future<ServerInfo?> probe(Uri url) async =>
-      url.scheme == 'memory' ? seedFor(userId).server : null;
+  Future<ServerInfo?> probe(Uri url) async {
+    if (failProbe case final e?) throw e;
+    return url.scheme == 'memory' ? seedFor(userId).server : null;
+  }
 
   @override
   Future<SignedIn> signIn(

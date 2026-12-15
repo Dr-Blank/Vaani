@@ -101,19 +101,43 @@ class LogRedactor {
     );
   }
 
+  static const _secretKey = r'[\w-]*(?:token|api[-_]?key|password|secret)';
+
+  /// Query keys whose values are secrets. OpenID `state` and the PKCE
+  /// values are single-use, but bind a sign-in until it completes.
+  static const _secretQueryKey =
+      r'(?:\w*token|api_?key|code|code_verifier|code_challenge|state'
+      r'|password|secret)';
+
   static final _secretShapes = <(RegExp, String Function(Match))>[
     // JWTs: ABS access, refresh and API key tokens.
     (RegExp(r'eyJ[\w-]+\.[\w-]+\.[\w-]+'), (_) => token),
+    // Socket.io sign-in frame.
+    (RegExp(r'(\["auth",\s*")[^"]*"'), (m) => '${m[1]}$token"'),
+    // JSON, also escaped inside an error message (`\"token\":\"…\"`).
     (
       RegExp(
-        r'"(\w*(?:token|apikey|api_key|password|secret))"(\s*:\s*)"[^"]*"',
+        '(\\\\?")($_secretKey)\\\\?"(\\s*:\\s*)\\\\?"(?:[^"\\\\]|\\\\(?!"))*'
+        '\\\\?"',
         caseSensitive: false,
       ),
-      (m) => '"${m[1]}"${m[2]}"$token"',
+      (m) => '${m[1]}${m[2]}${m[1]}${m[3]}${m[1]}$token${m[1]}',
     ),
     (
       RegExp(
-        r'([?&](?:\w*token|api_?key|code|password|secret)=)[^&\s#"]+',
+        '(%22$_secretKey%22%3A%22)(?:(?!%22)[^\\s"])*',
+        caseSensitive: false,
+      ),
+      (m) => '${m[1]}$token',
+    ),
+    (
+      RegExp('([?&]$_secretQueryKey=)[^&\\s#"]+', caseSensitive: false),
+      (m) => '${m[1]}$token',
+    ),
+    // A URL inside another URL's query.
+    (
+      RegExp(
+        '((?:%3F|%26)$_secretQueryKey%3D)(?:(?!%26)[^&\\s#"])+',
         caseSensitive: false,
       ),
       (m) => '${m[1]}$token',
@@ -122,7 +146,37 @@ class LogRedactor {
       RegExp(r'\b(Bearer\s+)[^\s"]+', caseSensitive: false),
       (m) => '${m[1]}$token',
     ),
-    // User info in a URL, such as `user:password@`.
+    (
+      RegExp(
+        r'\b(Authorization\s*:\s*Basic\s+)[^\s",}]+',
+        caseSensitive: false,
+      ),
+      (m) => '${m[1]}$token',
+    ),
+    // Headers, also as a printed map (`{x-api-key: …}`).
+    (
+      RegExp(
+        r'\b((?:x-)?api[-_]?key\s*[:=]\s*)[^\s,;}&"]+',
+        caseSensitive: false,
+      ),
+      (m) => '${m[1]}$token',
+    ),
+    (
+      RegExp(r'\b((?:set-)?cookie\s*:\s*)[^\n}]+', caseSensitive: false),
+      (m) => '${m[1]}$token',
+    ),
+    // The ABS session cookie, also from a printed `Cookie`.
+    (RegExp(r'\b(connect\.sid=)[^;\s,")]+'), (m) => '${m[1]}$token'),
+    // Session ids that open a stream without a token.
+    (RegExp(r'(/public/session/|/hls/)[^/\s?#"]+'), (m) => '${m[1]}<session>'),
+    // User info in a URL, such as `user:password@`, the password possibly
+    // holding a raw `@` or `/`: up to the last `@` before the host.
+    (
+      RegExp(
+        r'''(\w://)[^:/\s<>"@]+:[^\s<>"]*?@(?=[^/\s@<>"']+(?:[/:?#\s"']|$))''',
+      ),
+      (m) => '${m[1]}$token@',
+    ),
     (RegExp(r'(\w://)[^@/\s<>"]+@'), (m) => '${m[1]}$token@'),
   ];
 

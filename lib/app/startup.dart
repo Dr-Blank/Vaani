@@ -10,6 +10,10 @@ import 'package:vaani/app/providers.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani/data/local/database_key.dart';
 import 'package:vaani/data/local/open_database.dart';
+import 'package:vaani/features/logging/core/log_redactor.dart';
+import 'package:vaani/features/logging/core/logger.dart' show logRedactor;
+import 'package:vaani/features/logging/providers/log_redaction.dart'
+    show seedLogRedactor;
 
 final _logger = Logger('startup');
 
@@ -36,10 +40,19 @@ Future<AppStores> openAppStores() async {
 /// Opens [open] and then shows [child] with the stores in its
 /// [ProviderScope]; while that fails, an error with a retry.
 class AppStartup extends HookWidget {
-  const AppStartup({super.key, required this.child, this.open = openAppStores});
+  const AppStartup({
+    super.key,
+    required this.child,
+    this.open = openAppStores,
+    this.redactor,
+  });
 
   final Widget child;
   final Future<AppStores> Function() open;
+
+  /// Learns the stored accounts before [child] starts; the app's own by
+  /// default.
+  final LogRedactor? redactor;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +60,9 @@ class AppStartup extends HookWidget {
     final stores = useFuture(
       useMemoized(() async {
         try {
-          return await open();
+          final stores = await open();
+          await seedLogRedactor(stores.database, redactor ?? logRedactor);
+          return stores;
         } catch (e, st) {
           _logger.severe('Could not open the app data', e, st);
           rethrow;

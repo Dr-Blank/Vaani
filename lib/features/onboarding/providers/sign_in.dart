@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/data/models/account.dart';
@@ -24,8 +25,16 @@ final browserSignInRedirect = Uri.parse(
 Future<ServerInfo?> serverProbe(Ref ref, Uri url) async {
   // Not an account yet, so nothing else hides its address in logs.
   ref.read(logRedactorProvider).addServer(url);
-  return (await ref.watch(backendRegistryProvider).probe(url))?.$2;
+  try {
+    return (await ref.watch(backendRegistryProvider).probe(url))?.$2;
+  } catch (e, st) {
+    _logger.warning('Server check failed', e, st);
+    rethrow;
+  }
 }
+
+/// The screens show a plain message; the cause is only in the log.
+final _logger = Logger('SignIn');
 
 /// The server at a typed [address]. Without a scheme, https is tried first
 /// and plain http only when no server answers over https or the connection
@@ -123,6 +132,7 @@ class SignIn extends _$SignIn {
       if (ref.mounted) state = const AsyncData(null);
       return signIn.authorizeUrl;
     } catch (e, st) {
+      _logger.warning('Browser sign-in could not start', e, st);
       if (ref.mounted) state = AsyncError(e, st);
       return null;
     }
@@ -168,6 +178,9 @@ class SignIn extends _$SignIn {
       await _untilActive(account.id);
       return account;
     });
+    if (result case AsyncError(:final error, :final stackTrace)) {
+      _logger.warning('Sign-in failed', error, stackTrace);
+    }
     if (ref.mounted) state = result;
     return result.value;
   }

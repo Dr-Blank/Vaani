@@ -20,5 +20,7 @@ String signInErrorText(Object error) => switch (error) {
     "Can't reach the server. Check the address and your connection.",
   ServerException(:final status) =>
     'The server answered with an error ($status).',
-  _ => 'Sign-in failed: $error',
+  // The raw error can hold the server address and username, and screenshots
+  // of this screen end up in public issues.
+  _ => 'Sign-in failed. Try again.',
 };

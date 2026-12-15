@@ -35,6 +35,8 @@ abstract class PlaybackClient with _$PlaybackClient {
 /// A track the player can open. [headers] are valid for this session only.
 @freezed
 abstract class PlayableTrack with _$PlayableTrack {
+  const PlayableTrack._();
+
   const factory PlayableTrack({
     required int index,
     required Uri uri,
@@ -46,6 +48,13 @@ abstract class PlayableTrack with _$PlayableTrack {
 
   factory PlayableTrack.fromJson(Map<String, dynamic> json) =>
       _$PlayableTrackFromJson(json);
+
+  /// Leaves out header values: they hold the session's token.
+  @override
+  String toString() =>
+      'PlayableTrack(index: $index, uri: $uri, '
+      'headers: ${headers.keys.toList()}, startOffset: $startOffset, '
+      'duration: $duration, mimeType: $mimeType)';
 }
 
 @freezed
@@ -68,6 +77,8 @@ abstract class PlaybackSession with _$PlaybackSession {
 /// the item's download folder.
 @freezed
 abstract class DownloadFile with _$DownloadFile {
+  const DownloadFile._();
+
   const factory DownloadFile({
     required Uri uri,
     @Default({}) Map<String, String> headers,
@@ -77,6 +88,12 @@ abstract class DownloadFile with _$DownloadFile {
 
   factory DownloadFile.fromJson(Map<String, dynamic> json) =>
       _$DownloadFileFromJson(json);
+
+  /// Leaves out header values: they hold the account's token.
+  @override
+  String toString() =>
+      'DownloadFile(uri: $uri, headers: ${headers.keys.toList()}, '
+      'relativePath: $relativePath, size: $size)';
 }
 
 /// A past or offline listening session, for history and for syncing listening
