@@ -39,24 +39,18 @@ hooks:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
-  animated_list_plus: ^0.5.2
   archive: ^4.0.5
   audio_service: ^0.18.15
   audio_session: ^0.1.23
   audio_video_progress_bar: ^2.0.2
-  auto_scroll_text: ^0.0.7
   background_downloader: ^9.2.0
   backend_abs:
     path: packages/backend_abs
-  cached_network_image: ^3.3.1
-  coast: ^2.0.2
   collection: ^1.18.0
-  cupertino_icons: ^1.0.6
   device_info_plus: ^13.3.0
   drift: ^2.35.4
   duration_picker: ^1.2.0
   dynamic_color: ^2.1.0
-  easy_stepper: ^0.8.4
   file_picker: ^13.4.1
   flutter:
     sdk: flutter
@@ -92,13 +86,10 @@ dependencies:
     git:
       url: https://github.com/Dr-Blank/miniplayer.git
       ref: master
-  numberpicker: ^2.1.2
   package_info_plus: ^10.2.2
   path: ^1.9.0
   path_provider: ^2.1.0
-  permission_handler: ^11.3.1
   riverpod_annotation: ^4.0.0
-  scroll_loop_auto_scroll: ^0.0.5
   sensors_plus: ^7.1.1
   share_plus: ^13.3.1
   shimmer: ^3.0.0
