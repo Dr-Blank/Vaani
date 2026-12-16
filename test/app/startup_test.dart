@@ -7,6 +7,9 @@ import 'package:vaani/app/providers.dart';
 import 'package:vaani/app/startup.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani/features/logging/core/log_redactor.dart';
+import 'package:vaani/settings/app_settings_provider.dart'
+    show appSettingsProvider;
+import 'package:vaani/settings/models/app_settings.dart';
 import 'package:vaani_domain/vaani_domain.dart' show BackendKind;
 
 import '../data/fakes.dart';
@@ -19,7 +22,11 @@ void main() {
     var attempts = 0;
     Future<AppStores> open() async {
       if (attempts++ == 0) throw Exception('keyring locked');
-      return (database: db, downloads: Directory.systemTemp);
+      return (
+        database: db,
+        downloads: Directory.systemTemp,
+        settings: const AppSettings(),
+      );
     }
 
     await tester.pumpWidget(
@@ -46,6 +53,31 @@ void main() {
     expect(attempts, 2);
   });
 
+  testWidgets('the app reads the settings opened with the stores', (
+    tester,
+  ) async {
+    final db = memoryDatabase();
+    addTearDown(db.close);
+    const dark = AppSettings(
+      themeSettings: ThemeSettings(themeMode: ThemeMode.dark),
+    );
+
+    await tester.pumpWidget(
+      AppStartup(
+        open: () async =>
+            (database: db, downloads: Directory.systemTemp, settings: dark),
+        child: Consumer(
+          builder: (context, ref, _) => MaterialApp(
+            home: Text('${ref.watch(appSettingsProvider).themeSettings}'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('ThemeMode.dark'), findsOneWidget);
+  });
+
   testWidgets('stored accounts are hidden from logs before the app shows', (
     tester,
   ) async {
@@ -69,7 +101,11 @@ void main() {
 
     await tester.pumpWidget(
       AppStartup(
-        open: () async => (database: db, downloads: Directory.systemTemp),
+        open: () async => (
+          database: db,
+          downloads: Directory.systemTemp,
+          settings: const AppSettings(),
+        ),
         redactor: redactor,
         child: Builder(
           builder: (_) {

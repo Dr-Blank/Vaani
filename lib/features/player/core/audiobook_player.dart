@@ -9,7 +9,6 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:logging/logging.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:vaani/features/player/core/now_playing.dart';
-import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/settings/models/app_settings.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -34,12 +33,10 @@ class NothingToPlay implements Exception {
 }
 
 class AudiobookPlayer extends AudioPlayer {
-  AudiobookPlayer({NotificationSettings Function()? notificationSettings})
-    : _notificationSettings =
-          notificationSettings ??
-          (() => loadOrCreateAppSettings().notificationSettings);
+  AudiobookPlayer({required this.notificationSettings});
 
-  final NotificationSettings Function() _notificationSettings;
+  /// Read each time an item opens, for what its notification shows.
+  final NotificationSettings Function() notificationSettings;
 
   NowPlaying? _current;
 
@@ -124,7 +121,7 @@ class AudiobookPlayer extends AudioPlayer {
     }
     _currentChanges.add(next);
     final at = locateInRun(_queued, start);
-    final settings = _notificationSettings();
+    final settings = notificationSettings();
     _logger.info(
       'Loading ${next.itemId.value} at $start, '
       '${_queued.length} of ${next.session.tracks.length} tracks',

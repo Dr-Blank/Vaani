@@ -48,7 +48,7 @@ final class SimpleAudiobookPlayerProvider
 }
 
 String _$simpleAudiobookPlayerHash() =>
-    r'd47d2b5ba409ee531aa3da7decfeca2865615a09';
+    r'7a0e8bf636c635364a20f4542fbc3c62fbe410b3';
 
 /// The one player of the app. Simple because it doesn't rebuild when the
 /// player state changes; it needs no account, so it never rebuilds.

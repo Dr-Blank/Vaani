@@ -54,6 +54,100 @@ final class VaaniDatabaseProvider
 
 String _$vaaniDatabaseHash() => r'4361481070f92025d086c6e59b365b614790bd9d';
 
+@ProviderFor(settingsRepository)
+final settingsRepositoryProvider = SettingsRepositoryProvider._();
+
+final class SettingsRepositoryProvider
+    extends
+        $FunctionalProvider<
+          SettingsRepository,
+          SettingsRepository,
+          SettingsRepository
+        >
+    with $Provider<SettingsRepository> {
+  SettingsRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'settingsRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$settingsRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<SettingsRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  SettingsRepository create(Ref ref) {
+    return settingsRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SettingsRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SettingsRepository>(value),
+    );
+  }
+}
+
+String _$settingsRepositoryHash() =>
+    r'e37efc3edff988cea149398852bff178869a1451';
+
+@ProviderFor(backupRepository)
+final backupRepositoryProvider = BackupRepositoryProvider._();
+
+final class BackupRepositoryProvider
+    extends
+        $FunctionalProvider<
+          BackupRepository,
+          BackupRepository,
+          BackupRepository
+        >
+    with $Provider<BackupRepository> {
+  BackupRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'backupRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$backupRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<BackupRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  BackupRepository create(Ref ref) {
+    return backupRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BackupRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BackupRepository>(value),
+    );
+  }
+}
+
+String _$backupRepositoryHash() => r'ce7937ac6a5b57e6d9f5aee0a2033ff6a2e82b23';
+
 @ProviderFor(backendRegistry)
 final backendRegistryProvider = BackendRegistryProvider._();
 

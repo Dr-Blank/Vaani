@@ -1,16 +1,11 @@
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
-import 'package:vaani/settings/models/app_settings.dart' as model;
-import 'package:vaani/settings/view/buttons.dart';
+import 'package:vaani/settings/view/backup.dart';
 import 'package:vaani/settings/view/simple_settings_page.dart';
 import 'package:vaani/settings/view/widgets/navigation_with_switch_tile.dart';
 
@@ -194,36 +189,18 @@ class AppSettingsPage extends HookConsumerWidget {
           ),
           tiles: [
             SettingsTile(
-              title: const Text('Copy to Clipboard'),
-              leading: const Icon(Icons.copy),
-              description: const Text('Copy the app settings to the clipboard'),
-              onPressed: (context) async {
-                // copy to clipboard
-                await Clipboard.setData(
-                  ClipboardData(text: jsonEncode(appSettings.toJson())),
-                );
-                if (!context.mounted) return;
-                // show toast
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Settings copied to clipboard')),
-                );
-              },
+              title: const Text('Export backup'),
+              leading: const Icon(Icons.upload_file),
+              description: const Text('Save settings and accounts to a file'),
+              onPressed: (context) => exportBackup(context, ref),
             ),
             SettingsTile(
-              title: const Text('Restore'),
+              title: const Text('Restore backup'),
               leading: const Icon(Icons.restore),
               description: const Text(
-                'Restore the app settings from the backup',
+                'Bring back settings and accounts from a file',
               ),
-              onPressed: (context) {
-                // show a dialog to get the backup
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return RestoreDialogue();
-                  },
-                );
-              },
+              onPressed: (context) => restoreBackup(context, ref),
             ),
 
             // a button to reset the app settings
@@ -268,77 +245,6 @@ class AppSettingsPage extends HookConsumerWidget {
               },
             ),
           ],
-        ),
-      ],
-    );
-  }
-}
-
-class RestoreDialogue extends HookConsumerWidget {
-  const RestoreDialogue({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final formKey = useMemoized(() => GlobalKey<FormState>());
-    final settings = useState<model.AppSettings?>(null);
-
-    final settingsInputController = useTextEditingController();
-    return AlertDialog(
-      title: const Text('Restore Backup'),
-      content: Form(
-        key: formKey,
-        child: TextFormField(
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: 'Backup',
-            hintText: 'Paste the backup here',
-            // clear button
-            suffixIcon: IconButton(
-              tooltip: 'Clear backup',
-              icon: Icon(Icons.clear),
-              onPressed: () {
-                settingsInputController.clear();
-              },
-            ),
-          ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Please paste the backup here';
-            }
-            try {
-              // try to decode the backup
-              settings.value = model.AppSettings.fromJson(jsonDecode(value));
-            } catch (e) {
-              return 'Invalid backup';
-            }
-            return null;
-          },
-        ),
-      ),
-      actions: [
-        CancelButton(),
-        TextButton(
-          onPressed: () {
-            if (formKey.currentState!.validate()) {
-              if (settings.value == null) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(const SnackBar(content: Text('Invalid backup')));
-                return;
-              }
-              ref.read(appSettingsProvider.notifier).update(settings.value!);
-              settingsInputController.clear();
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Settings restored')),
-              );
-            } else {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('Invalid backup')));
-            }
-          },
-          child: const Text('Restore'),
         ),
       ],
     );

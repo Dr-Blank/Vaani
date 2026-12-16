@@ -118,7 +118,7 @@ class _Settings extends AppSettings {
 
 class _BookSettings extends BookSettings {
   @override
-  model.BookSettings build(String bookId) => model.BookSettings(
+  Future<model.BookSettings> build(String bookId) async => model.BookSettings(
     bookId: bookId,
     playerSettings: const NullablePlayerSettings(),
   );

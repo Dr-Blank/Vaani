@@ -5,6 +5,7 @@ import 'package:vaani/app/backend_registry.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani/data/models/account.dart';
 import 'package:vaani/data/repositories/account_repository.dart';
+import 'package:vaani/data/repositories/settings_repository.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 import '../fakes.dart';
@@ -184,12 +185,15 @@ void main() {
 
   test('an account without credentials needs a new sign-in', () async {
     final account = await signIn();
-    await repo.importAccounts(
+    final other = memoryDatabase();
+    addTearDown(other.close);
+    final restored = newRepo(other);
+    await restored.importAccounts(
       AccountsBackup(accounts: [AccountBackup(account: account)]),
     );
 
     await expectLater(
-      repo.open(account.id),
+      restored.open(account.id),
       throwsA(
         isA<SignInRequiredException>().having(
           (e) => e.account.id,
@@ -273,6 +277,23 @@ void main() {
       expect(
         await restored.credentials(account.id),
         await repo.credentials(account.id),
+      );
+    });
+
+    test('restoring an account already here keeps its sign-in and its data '
+        'on this device', () async {
+      final account = await signIn();
+      final signedIn = await repo.credentials(account.id);
+      await SettingsRepository(db)
+          .saveItem(account.id, const ItemId('li1'), {'speed': 1.5});
+      final backup = await repo.exportAccounts(includeCredentials: false);
+
+      await repo.importAccounts(backup);
+
+      expect(await repo.credentials(account.id), signedIn);
+      expect(
+        await SettingsRepository(db).item(account.id, const ItemId('li1')),
+        {'speed': 1.5},
       );
     });
 

@@ -131,9 +131,9 @@ Future<bool> playOrPauseItem(
 }) async {
   appLogger.info('Pressed play/resume button');
   final player = container.read(audiobookPlayerProvider);
-  final bookPlayerSettings = container
-      .read(bookSettingsProvider(id.value))
-      .playerSettings;
+  final bookPlayerSettings = (await container.read(
+    bookSettingsProvider(id.value).future,
+  )).playerSettings;
   final appPlayerSettings = container.read(appSettingsProvider).playerSettings;
   final isCurrentBookSetInPlayer = player.current?.itemId == id;
 

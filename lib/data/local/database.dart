@@ -1,9 +1,12 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:logging/logging.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 part 'database.g.dart';
+
+final _logger = Logger('VaaniDatabase');
 
 /// The app's local store. Encrypted at rest, see `openVaaniDatabase`.
 @DriftDatabase(
@@ -16,19 +19,63 @@ part 'database.g.dart';
     LocalSessions,
     Downloads,
     DownloadedFiles,
+    StoredSettings,
+    ItemSettings,
   ],
 )
 class VaaniDatabase extends _$VaaniDatabase {
   VaaniDatabase(super.executor);
 
+  /// Stays at 1: there are no migrations. A stored schema that differs from
+  /// this code's is reset on open instead, see [_schemaMatches].
   @override
   int get schemaVersion => 1;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+    beforeOpen: (details) async {
+      if (!details.wasCreated && !await _schemaMatches()) {
+        _logger.warning('Stored schema differs from the app; starting fresh');
+        await _reset();
+      }
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
   );
+
+  /// Whether the stored tables and their column names are exactly this
+  /// code's. Column types and constraints are not compared.
+  Future<bool> _schemaMatches() async {
+    final stored = await _storedTables();
+    final expected = {for (final t in allTables) t.actualTableName};
+    if (!_sameNames(stored, expected)) return false;
+    for (final table in allTables) {
+      final columns = await customSelect(
+        'SELECT name FROM pragma_table_info(?)',
+        variables: [Variable.withString(table.actualTableName)],
+      ).map((row) => row.read<String>('name')).get();
+      final expectedColumns = {for (final c in table.$columns) c.name};
+      if (!_sameNames(columns.toSet(), expectedColumns)) return false;
+    }
+    return true;
+  }
+
+  Future<Set<String>> _storedTables() => customSelect(
+    "SELECT name FROM sqlite_master WHERE type = 'table' "
+    "AND name NOT LIKE 'sqlite_%'",
+  ).map((row) => row.read<String>('name')).get().then((names) => names.toSet());
+
+  /// Drops every table and creates this code's schema.
+  Future<void> _reset() async {
+    await customStatement('PRAGMA foreign_keys = OFF');
+    for (final name in await _storedTables()) {
+      await customStatement('DROP TABLE "${name.replaceAll('"', '""')}"');
+    }
+    await createMigrator().createAll();
+  }
 }
+
+bool _sameNames(Set<String> a, Set<String> b) =>
+    a.length == b.length && a.containsAll(b);
 
 @DataClassName('AccountRow')
 class Accounts extends Table {
@@ -184,6 +231,32 @@ class DownloadedFiles extends Table {
         'REFERENCES downloads (account_id, item_id, episode_id) '
         'ON DELETE CASCADE',
   ];
+}
+
+/// The app's settings as JSON, in a single row ([singleRow]). Apart from
+/// [AppState] so that a settings change does not wake up watchers of the
+/// active account.
+@DataClassName('SettingsRow')
+class StoredSettings extends Table {
+  static const singleRow = 0;
+
+  IntColumn get id => integer()();
+  TextColumn get json => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Settings the user chose for one item, as JSON.
+@DataClassName('ItemSettingsRow')
+class ItemSettings extends Table {
+  TextColumn get accountId =>
+      text().references(Accounts, #id, onDelete: KeyAction.cascade)();
+  TextColumn get itemId => text()();
+  TextColumn get json => text()();
+
+  @override
+  Set<Column> get primaryKey => {accountId, itemId};
 }
 
 class UriConverter extends TypeConverter<Uri, String> {

@@ -2877,6 +2877,454 @@ class DownloadedFilesCompanion extends UpdateCompanion<DownloadedFileRow> {
   }
 }
 
+class $StoredSettingsTable extends StoredSettings
+    with TableInfo<$StoredSettingsTable, SettingsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StoredSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, json];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stored_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SettingsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SettingsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingsRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+    );
+  }
+
+  @override
+  $StoredSettingsTable createAlias(String alias) {
+    return $StoredSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class SettingsRow extends DataClass implements Insertable<SettingsRow> {
+  final int id;
+  final String json;
+  const SettingsRow({required this.id, required this.json});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['json'] = Variable<String>(json);
+    return map;
+  }
+
+  StoredSettingsCompanion toCompanion(bool nullToAbsent) {
+    return StoredSettingsCompanion(id: Value(id), json: Value(json));
+  }
+
+  factory SettingsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingsRow(
+      id: serializer.fromJson<int>(json['id']),
+      json: serializer.fromJson<String>(json['json']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'json': serializer.toJson<String>(json),
+    };
+  }
+
+  SettingsRow copyWith({int? id, String? json}) =>
+      SettingsRow(id: id ?? this.id, json: json ?? this.json);
+  SettingsRow copyWithCompanion(StoredSettingsCompanion data) {
+    return SettingsRow(
+      id: data.id.present ? data.id.value : this.id,
+      json: data.json.present ? data.json.value : this.json,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsRow(')
+          ..write('id: $id, ')
+          ..write('json: $json')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, json);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingsRow && other.id == this.id && other.json == this.json);
+}
+
+class StoredSettingsCompanion extends UpdateCompanion<SettingsRow> {
+  final Value<int> id;
+  final Value<String> json;
+  const StoredSettingsCompanion({
+    this.id = const Value.absent(),
+    this.json = const Value.absent(),
+  });
+  StoredSettingsCompanion.insert({
+    this.id = const Value.absent(),
+    required String json,
+  }) : json = Value(json);
+  static Insertable<SettingsRow> custom({
+    Expression<int>? id,
+    Expression<String>? json,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (json != null) 'json': json,
+    });
+  }
+
+  StoredSettingsCompanion copyWith({Value<int>? id, Value<String>? json}) {
+    return StoredSettingsCompanion(id: id ?? this.id, json: json ?? this.json);
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoredSettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('json: $json')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ItemSettingsTable extends ItemSettings
+    with TableInfo<$ItemSettingsTable, ItemSettingsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ItemSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _accountIdMeta = const VerificationMeta(
+    'accountId',
+  );
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+    'account_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES accounts (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [accountId, itemId, json];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'item_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ItemSettingsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('account_id')) {
+      context.handle(
+        _accountIdMeta,
+        accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accountIdMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {accountId, itemId};
+  @override
+  ItemSettingsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ItemSettingsRow(
+      accountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_id'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+    );
+  }
+
+  @override
+  $ItemSettingsTable createAlias(String alias) {
+    return $ItemSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class ItemSettingsRow extends DataClass implements Insertable<ItemSettingsRow> {
+  final String accountId;
+  final String itemId;
+  final String json;
+  const ItemSettingsRow({
+    required this.accountId,
+    required this.itemId,
+    required this.json,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['account_id'] = Variable<String>(accountId);
+    map['item_id'] = Variable<String>(itemId);
+    map['json'] = Variable<String>(json);
+    return map;
+  }
+
+  ItemSettingsCompanion toCompanion(bool nullToAbsent) {
+    return ItemSettingsCompanion(
+      accountId: Value(accountId),
+      itemId: Value(itemId),
+      json: Value(json),
+    );
+  }
+
+  factory ItemSettingsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ItemSettingsRow(
+      accountId: serializer.fromJson<String>(json['accountId']),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      json: serializer.fromJson<String>(json['json']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'accountId': serializer.toJson<String>(accountId),
+      'itemId': serializer.toJson<String>(itemId),
+      'json': serializer.toJson<String>(json),
+    };
+  }
+
+  ItemSettingsRow copyWith({String? accountId, String? itemId, String? json}) =>
+      ItemSettingsRow(
+        accountId: accountId ?? this.accountId,
+        itemId: itemId ?? this.itemId,
+        json: json ?? this.json,
+      );
+  ItemSettingsRow copyWithCompanion(ItemSettingsCompanion data) {
+    return ItemSettingsRow(
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      json: data.json.present ? data.json.value : this.json,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemSettingsRow(')
+          ..write('accountId: $accountId, ')
+          ..write('itemId: $itemId, ')
+          ..write('json: $json')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(accountId, itemId, json);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ItemSettingsRow &&
+          other.accountId == this.accountId &&
+          other.itemId == this.itemId &&
+          other.json == this.json);
+}
+
+class ItemSettingsCompanion extends UpdateCompanion<ItemSettingsRow> {
+  final Value<String> accountId;
+  final Value<String> itemId;
+  final Value<String> json;
+  final Value<int> rowid;
+  const ItemSettingsCompanion({
+    this.accountId = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.json = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ItemSettingsCompanion.insert({
+    required String accountId,
+    required String itemId,
+    required String json,
+    this.rowid = const Value.absent(),
+  }) : accountId = Value(accountId),
+       itemId = Value(itemId),
+       json = Value(json);
+  static Insertable<ItemSettingsRow> custom({
+    Expression<String>? accountId,
+    Expression<String>? itemId,
+    Expression<String>? json,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (accountId != null) 'account_id': accountId,
+      if (itemId != null) 'item_id': itemId,
+      if (json != null) 'json': json,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ItemSettingsCompanion copyWith({
+    Value<String>? accountId,
+    Value<String>? itemId,
+    Value<String>? json,
+    Value<int>? rowid,
+  }) {
+    return ItemSettingsCompanion(
+      accountId: accountId ?? this.accountId,
+      itemId: itemId ?? this.itemId,
+      json: json ?? this.json,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemSettingsCompanion(')
+          ..write('accountId: $accountId, ')
+          ..write('itemId: $itemId, ')
+          ..write('json: $json, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$VaaniDatabase extends GeneratedDatabase {
   _$VaaniDatabase(QueryExecutor e) : super(e);
   $VaaniDatabaseManager get managers => $VaaniDatabaseManager(this);
@@ -2893,6 +3341,8 @@ abstract class _$VaaniDatabase extends GeneratedDatabase {
   late final $DownloadedFilesTable downloadedFiles = $DownloadedFilesTable(
     this,
   );
+  late final $StoredSettingsTable storedSettings = $StoredSettingsTable(this);
+  late final $ItemSettingsTable itemSettings = $ItemSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2906,6 +3356,8 @@ abstract class _$VaaniDatabase extends GeneratedDatabase {
     localSessions,
     downloads,
     downloadedFiles,
+    storedSettings,
+    itemSettings,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2950,6 +3402,13 @@ abstract class _$VaaniDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('downloads', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'accounts',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('item_settings', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -3087,6 +3546,24 @@ final class $$AccountsTableReferences
     ).filter((f) => f.accountId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_downloadsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ItemSettingsTable, List<ItemSettingsRow>>
+  _itemSettingsRefsTable(_$VaaniDatabase db) => MultiTypedResultKey.fromTable(
+    db.itemSettings,
+    aliasName: 'accounts__id__item_settings__account_id',
+  );
+
+  $$ItemSettingsTableProcessedTableManager get itemSettingsRefs {
+    final manager = $$ItemSettingsTableTableManager(
+      $_db,
+      $_db.itemSettings,
+    ).filter((f) => f.accountId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_itemSettingsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -3280,6 +3757,31 @@ class $$AccountsTableFilterComposer
           }) => $$DownloadsTableFilterComposer(
             $db: $db,
             $table: $db.downloads,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> itemSettingsRefs(
+    Expression<bool> Function($$ItemSettingsTableFilterComposer f) f,
+  ) {
+    final $$ItemSettingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.itemSettings,
+      getReferencedColumn: (t) => t.accountId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ItemSettingsTableFilterComposer(
+            $db: $db,
+            $table: $db.itemSettings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3519,6 +4021,31 @@ class $$AccountsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> itemSettingsRefs<T extends Object>(
+    Expression<T> Function($$ItemSettingsTableAnnotationComposer a) f,
+  ) {
+    final $$ItemSettingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.itemSettings,
+      getReferencedColumn: (t) => t.accountId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ItemSettingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.itemSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AccountsTableTableManager
@@ -3541,6 +4068,7 @@ class $$AccountsTableTableManager
             bool localProgressRefs,
             bool localSessionsRefs,
             bool downloadsRefs,
+            bool itemSettingsRefs,
           })
         > {
   $$AccountsTableTableManager(_$VaaniDatabase db, $AccountsTable table)
@@ -3610,6 +4138,7 @@ class $$AccountsTableTableManager
                 localProgressRefs = false,
                 localSessionsRefs = false,
                 downloadsRefs = false,
+                itemSettingsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -3620,6 +4149,7 @@ class $$AccountsTableTableManager
                     if (localProgressRefs) db.localProgress,
                     if (localSessionsRefs) db.localSessions,
                     if (downloadsRefs) db.downloads,
+                    if (itemSettingsRefs) db.itemSettings,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -3744,6 +4274,26 @@ class $$AccountsTableTableManager
                           referencedColumn: 'account_id',
                           typedResults: items,
                         ),
+                      if (itemSettingsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AccountRow,
+                          $AccountsTable,
+                          ItemSettingsRow,
+                          $ItemSettingsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AccountsTableReferences
+                              ._itemSettingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AccountsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).itemSettingsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'account_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3771,6 +4321,7 @@ typedef $$AccountsTableProcessedTableManager =
         bool localProgressRefs,
         bool localSessionsRefs,
         bool downloadsRefs,
+        bool itemSettingsRefs,
       })
     >;
 typedef $$AccountCredentialsTableCreateCompanionBuilder =
@@ -5836,6 +6387,418 @@ typedef $$DownloadedFilesTableProcessedTableManager =
       DownloadedFileRow,
       PrefetchHooks Function()
     >;
+typedef $$StoredSettingsTableCreateCompanionBuilder =
+    StoredSettingsCompanion Function({Value<int> id, required String json});
+typedef $$StoredSettingsTableUpdateCompanionBuilder =
+    StoredSettingsCompanion Function({Value<int> id, Value<String> json});
+
+class $$StoredSettingsTableFilterComposer
+    extends Composer<_$VaaniDatabase, $StoredSettingsTable> {
+  $$StoredSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StoredSettingsTableOrderingComposer
+    extends Composer<_$VaaniDatabase, $StoredSettingsTable> {
+  $$StoredSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StoredSettingsTableAnnotationComposer
+    extends Composer<_$VaaniDatabase, $StoredSettingsTable> {
+  $$StoredSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+}
+
+class $$StoredSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$VaaniDatabase,
+          $StoredSettingsTable,
+          SettingsRow,
+          $$StoredSettingsTableFilterComposer,
+          $$StoredSettingsTableOrderingComposer,
+          $$StoredSettingsTableAnnotationComposer,
+          $$StoredSettingsTableCreateCompanionBuilder,
+          $$StoredSettingsTableUpdateCompanionBuilder,
+          (
+            SettingsRow,
+            BaseReferences<_$VaaniDatabase, $StoredSettingsTable, SettingsRow>,
+          ),
+          SettingsRow,
+          PrefetchHooks Function()
+        > {
+  $$StoredSettingsTableTableManager(
+    _$VaaniDatabase db,
+    $StoredSettingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StoredSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StoredSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StoredSettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> json = const Value.absent(),
+          }) => StoredSettingsCompanion(id: id, json: json),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String json,
+          }) => StoredSettingsCompanion.insert(id: id, json: json),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StoredSettingsTable, SettingsRow>(table),
+                  BaseReferences<
+                    _$VaaniDatabase,
+                    $StoredSettingsTable,
+                    SettingsRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StoredSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$VaaniDatabase,
+      $StoredSettingsTable,
+      SettingsRow,
+      $$StoredSettingsTableFilterComposer,
+      $$StoredSettingsTableOrderingComposer,
+      $$StoredSettingsTableAnnotationComposer,
+      $$StoredSettingsTableCreateCompanionBuilder,
+      $$StoredSettingsTableUpdateCompanionBuilder,
+      (
+        SettingsRow,
+        BaseReferences<_$VaaniDatabase, $StoredSettingsTable, SettingsRow>,
+      ),
+      SettingsRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ItemSettingsTableCreateCompanionBuilder =
+    ItemSettingsCompanion Function({
+      required String accountId,
+      required String itemId,
+      required String json,
+      Value<int> rowid,
+    });
+typedef $$ItemSettingsTableUpdateCompanionBuilder =
+    ItemSettingsCompanion Function({
+      Value<String> accountId,
+      Value<String> itemId,
+      Value<String> json,
+      Value<int> rowid,
+    });
+
+final class $$ItemSettingsTableReferences
+    extends
+        BaseReferences<_$VaaniDatabase, $ItemSettingsTable, ItemSettingsRow> {
+  $$ItemSettingsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AccountsTable _accountIdTable(_$VaaniDatabase db) =>
+      db.accounts.createAlias('item_settings__account_id__accounts__id');
+
+  $$AccountsTableProcessedTableManager get accountId {
+    final $_column = $_itemColumn<String>('account_id')!;
+
+    final manager = $$AccountsTableTableManager(
+      $_db,
+      $_db.accounts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_accountIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ItemSettingsTableFilterComposer
+    extends Composer<_$VaaniDatabase, $ItemSettingsTable> {
+  $$ItemSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AccountsTableFilterComposer get accountId {
+    final $$AccountsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccountsTableFilterComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemSettingsTableOrderingComposer
+    extends Composer<_$VaaniDatabase, $ItemSettingsTable> {
+  $$ItemSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AccountsTableOrderingComposer get accountId {
+    final $$AccountsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccountsTableOrderingComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemSettingsTableAnnotationComposer
+    extends Composer<_$VaaniDatabase, $ItemSettingsTable> {
+  $$ItemSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+
+  $$AccountsTableAnnotationComposer get accountId {
+    final $$AccountsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.accountId,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AccountsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$VaaniDatabase,
+          $ItemSettingsTable,
+          ItemSettingsRow,
+          $$ItemSettingsTableFilterComposer,
+          $$ItemSettingsTableOrderingComposer,
+          $$ItemSettingsTableAnnotationComposer,
+          $$ItemSettingsTableCreateCompanionBuilder,
+          $$ItemSettingsTableUpdateCompanionBuilder,
+          (ItemSettingsRow, $$ItemSettingsTableReferences),
+          ItemSettingsRow,
+          PrefetchHooks Function({bool accountId})
+        > {
+  $$ItemSettingsTableTableManager(_$VaaniDatabase db, $ItemSettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ItemSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ItemSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ItemSettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> accountId = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ItemSettingsCompanion(
+                accountId: accountId,
+                itemId: itemId,
+                json: json,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String accountId,
+                required String itemId,
+                required String json,
+                Value<int> rowid = const Value.absent(),
+              }) => ItemSettingsCompanion.insert(
+                accountId: accountId,
+                itemId: itemId,
+                json: json,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ItemSettingsTable, ItemSettingsRow>(table),
+                  $$ItemSettingsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({accountId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (accountId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.accountId,
+                        referencedTable: $$ItemSettingsTableReferences
+                            ._accountIdTable(db),
+                        referencedColumn: $$ItemSettingsTableReferences
+                            ._accountIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ItemSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$VaaniDatabase,
+      $ItemSettingsTable,
+      ItemSettingsRow,
+      $$ItemSettingsTableFilterComposer,
+      $$ItemSettingsTableOrderingComposer,
+      $$ItemSettingsTableAnnotationComposer,
+      $$ItemSettingsTableCreateCompanionBuilder,
+      $$ItemSettingsTableUpdateCompanionBuilder,
+      (ItemSettingsRow, $$ItemSettingsTableReferences),
+      ItemSettingsRow,
+      PrefetchHooks Function({bool accountId})
+    >;
 
 class $VaaniDatabaseManager {
   final _$VaaniDatabase _db;
@@ -5856,4 +6819,8 @@ class $VaaniDatabaseManager {
       $$DownloadsTableTableManager(_db, _db.downloads);
   $$DownloadedFilesTableTableManager get downloadedFiles =>
       $$DownloadedFilesTableTableManager(_db, _db.downloadedFiles);
+  $$StoredSettingsTableTableManager get storedSettings =>
+      $$StoredSettingsTableTableManager(_db, _db.storedSettings);
+  $$ItemSettingsTableTableManager get itemSettings =>
+      $$ItemSettingsTableTableManager(_db, _db.itemSettings);
 }

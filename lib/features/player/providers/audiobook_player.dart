@@ -1,6 +1,7 @@
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/features/player/core/audiobook_player.dart' as core;
+import 'package:vaani/settings/app_settings_provider.dart';
 
 part 'audiobook_player.g.dart';
 
@@ -14,7 +15,10 @@ const playerId = 'audiobook_player';
 class SimpleAudiobookPlayer extends _$SimpleAudiobookPlayer {
   @override
   core.AudiobookPlayer build() {
-    final player = core.AudiobookPlayer();
+    final player = core.AudiobookPlayer(
+      notificationSettings: () =>
+          ref.read(appSettingsProvider).notificationSettings,
+    );
     ref.onDispose(player.dispose);
     _logger.finer('created simple player');
     return player;

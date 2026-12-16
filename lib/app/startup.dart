@@ -10,19 +10,28 @@ import 'package:vaani/app/providers.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani/data/local/database_key.dart';
 import 'package:vaani/data/local/open_database.dart';
+import 'package:vaani/data/repositories/settings_repository.dart';
 import 'package:vaani/features/logging/core/log_redactor.dart';
 import 'package:vaani/features/logging/core/logger.dart' show logRedactor;
 import 'package:vaani/features/logging/providers/log_redaction.dart'
     show seedLogRedactor;
+import 'package:vaani/settings/app_settings_provider.dart'
+    show loadAppSettings, storedAppSettingsProvider;
+import 'package:vaani/settings/models/app_settings.dart' show AppSettings;
 
 final _logger = Logger('startup');
 
 /// What has to be open before any provider that reads data.
-typedef AppStores = ({VaaniDatabase database, Directory downloads});
+typedef AppStores = ({
+  VaaniDatabase database,
+  Directory downloads,
+  AppSettings settings,
+});
 
 /// Opens the encrypted database and the downloads folder in the app support
-/// directory. Throws when the keyring holding the database key can't be
-/// read; the key may only be locked for now, so nothing is deleted.
+/// directory, and reads the settings. Throws when the keyring holding the
+/// database key can't be read; the key may only be locked for now, so
+/// nothing is deleted.
 Future<AppStores> openAppStores() async {
   final support = await getApplicationSupportDirectory();
   final file = File(p.join(support.path, databaseFileName));
@@ -31,9 +40,11 @@ Future<AppStores> openAppStores() async {
     fallback: File('${file.path}.key'),
     database: file,
   );
+  final database = await openVaaniDatabase(file, key);
   return (
-    database: await openVaaniDatabase(file, key),
+    database: database,
     downloads: Directory(p.join(support.path, 'downloads')),
+    settings: await loadAppSettings(SettingsRepository(database)),
   );
 }
 
@@ -74,6 +85,7 @@ class AppStartup extends HookWidget {
         overrides: [
           vaaniDatabaseProvider.overrideWithValue(stores.database),
           downloadsDirectoryProvider.overrideWithValue(stores.downloads),
+          storedAppSettingsProvider.overrideWithValue(stores.settings),
         ],
         child: child,
       );

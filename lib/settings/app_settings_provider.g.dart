@@ -8,6 +8,60 @@ part of 'app_settings_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The settings read at startup (see [loadAppSettings]), passed in as an
+/// override so that [AppSettings] can be read without waiting.
+
+@ProviderFor(storedAppSettings)
+final storedAppSettingsProvider = StoredAppSettingsProvider._();
+
+/// The settings read at startup (see [loadAppSettings]), passed in as an
+/// override so that [AppSettings] can be read without waiting.
+
+final class StoredAppSettingsProvider
+    extends
+        $FunctionalProvider<
+          model.AppSettings,
+          model.AppSettings,
+          model.AppSettings
+        >
+    with $Provider<model.AppSettings> {
+  /// The settings read at startup (see [loadAppSettings]), passed in as an
+  /// override so that [AppSettings] can be read without waiting.
+  StoredAppSettingsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'storedAppSettingsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$storedAppSettingsHash();
+
+  @$internal
+  @override
+  $ProviderElement<model.AppSettings> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  model.AppSettings create(Ref ref) {
+    return storedAppSettings(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(model.AppSettings value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<model.AppSettings>(value),
+    );
+  }
+}
+
+String _$storedAppSettingsHash() => r'ac367feba3448d72a05e31b05893bba63e17a284';
 
 @ProviderFor(AppSettings)
 final appSettingsProvider = AppSettingsProvider._();
@@ -41,7 +95,7 @@ final class AppSettingsProvider
   }
 }
 
-String _$appSettingsHash() => r'b8ff74fff139856d6517fdb2c872d50de28e2de0';
+String _$appSettingsHash() => r'76c62417c1d57f5d6b24024b45b7242e0d242f5c';
 
 abstract class _$AppSettings extends $Notifier<model.AppSettings> {
   model.AppSettings build();

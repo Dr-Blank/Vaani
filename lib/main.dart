@@ -6,7 +6,6 @@ import 'package:vaani/app/backend_gate.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/app/reconnect.dart';
 import 'package:vaani/app/startup.dart';
-import 'package:vaani/db/storage.dart';
 import 'package:vaani/features/logging/core/logger.dart';
 import 'package:vaani/features/logging/providers/log_redaction.dart';
 import 'package:vaani/features/playback_reporting/providers/playback_reporter_provider.dart';
@@ -28,14 +27,19 @@ void main() async {
   // Configure the root Logger
   await initLogging();
 
-  // initialize the storage
-  await initStorage();
+  runApp(
+    const AppStartup(
+      open: _openAndConfigurePlayer,
+      child: _EagerInitialization(child: MyApp()),
+    ),
+  );
+}
 
-  // initialize audio player
-  await configurePlayer(loadOrCreateAppSettings().notificationSettings);
-
-  // run the app
-  runApp(const AppStartup(child: _EagerInitialization(child: MyApp())));
+/// The player is set up once, before any provider creates it.
+Future<AppStores> _openAndConfigurePlayer() async {
+  final stores = await openAppStores();
+  await configurePlayer(stores.settings.notificationSettings);
+  return stores;
 }
 
 var routerConfig = const MyAppRouter().config;

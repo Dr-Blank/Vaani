@@ -15,7 +15,6 @@ class PlayerSpeedAdjustButton extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final player = ref.watch(audiobookPlayerProvider);
     final bookId = player.current?.itemId.value ?? '_';
-    final bookSettings = ref.watch(bookSettingsProvider(bookId));
     final appSettings = ref.watch(appSettingsProvider);
     final notifier = ref.watch(audiobookPlayerProvider.notifier);
     return TextButton(
@@ -32,8 +31,8 @@ class PlayerSpeedAdjustButton extends HookConsumerWidget {
                 if (appSettings.playerSettings.configurePlayerForEveryBook) {
                   ref
                       .read(bookSettingsProvider(bookId).notifier)
-                      .update(
-                        bookSettings.copyWith.playerSettings(
+                      .edit(
+                        (settings) => settings.copyWith.playerSettings(
                           preferredDefaultSpeed: speed,
                         ),
                       );

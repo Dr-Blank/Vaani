@@ -6,11 +6,6 @@ final imageCacheManager = _cacheManager(
   stalePeriod: const Duration(days: 365 * 10),
 );
 
-final apiResponseCacheManager = _cacheManager(
-  'api_response_cache',
-  stalePeriod: const Duration(days: 7),
-);
-
 CacheManager _cacheManager(String name, {required Duration stalePeriod}) {
   final key = '${AppMetadata.appNameLowerCase}_$name';
   return CacheManager(

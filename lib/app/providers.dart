@@ -14,6 +14,7 @@ import 'package:vaani/data/local/snapshot_store.dart';
 import 'package:vaani/data/models/account.dart';
 import 'package:vaani/data/repositories/account_repository.dart';
 import 'package:vaani/data/repositories/backend_source.dart';
+import 'package:vaani/data/repositories/backup_repository.dart';
 import 'package:vaani/data/repositories/cover_repository.dart';
 import 'package:vaani/db/cache_manager.dart' show imageCacheManager;
 import 'package:vaani/data/repositories/download_repository.dart';
@@ -23,6 +24,7 @@ import 'package:vaani/data/repositories/library_repository.dart';
 import 'package:vaani/data/repositories/people_repository.dart';
 import 'package:vaani/data/repositories/recent_searches_repository.dart';
 import 'package:vaani/data/repositories/search_repository.dart';
+import 'package:vaani/data/repositories/settings_repository.dart';
 import 'package:vaani/data/repositories/stats_repository.dart';
 import 'package:vaani/data/repositories/playback_repository.dart';
 import 'package:vaani/data/repositories/progress_repository.dart';
@@ -37,6 +39,17 @@ final _logger = Logger('providers');
 @Riverpod(keepAlive: true)
 VaaniDatabase vaaniDatabase(Ref ref) =>
     throw UnimplementedError('override vaaniDatabaseProvider at startup');
+
+@Riverpod(keepAlive: true)
+SettingsRepository settingsRepository(Ref ref) =>
+    SettingsRepository(ref.watch(vaaniDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+BackupRepository backupRepository(Ref ref) => BackupRepository(
+  ref.watch(vaaniDatabaseProvider),
+  ref.watch(accountRepositoryProvider),
+  ref.watch(settingsRepositoryProvider),
+);
 
 @Riverpod(keepAlive: true)
 BackendRegistry backendRegistry(Ref ref) =>

@@ -8,19 +8,28 @@ part of 'book_settings_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// What the user chose for one book of the active account; nothing chosen
+/// when signed out or nothing was saved. Kept alive: the play button reads
+/// it with no widget listening, which would dispose it mid-load.
 
 @ProviderFor(BookSettings)
 final bookSettingsProvider = BookSettingsFamily._();
 
+/// What the user chose for one book of the active account; nothing chosen
+/// when signed out or nothing was saved. Kept alive: the play button reads
+/// it with no widget listening, which would dispose it mid-load.
 final class BookSettingsProvider
-    extends $NotifierProvider<BookSettings, model.BookSettings> {
+    extends $AsyncNotifierProvider<BookSettings, model.BookSettings> {
+  /// What the user chose for one book of the active account; nothing chosen
+  /// when signed out or nothing was saved. Kept alive: the play button reads
+  /// it with no widget listening, which would dispose it mid-load.
   BookSettingsProvider._({
     required BookSettingsFamily super.from,
     required String super.argument,
   }) : super(
          retry: null,
          name: r'bookSettingsProvider',
-         isAutoDispose: true,
+         isAutoDispose: false,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -39,14 +48,6 @@ final class BookSettingsProvider
   @override
   BookSettings create() => BookSettings();
 
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(model.BookSettings value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<model.BookSettings>(value),
-    );
-  }
-
   @override
   bool operator ==(Object other) {
     return other is BookSettingsProvider && other.argument == argument;
@@ -58,15 +59,19 @@ final class BookSettingsProvider
   }
 }
 
-String _$bookSettingsHash() => r'b976df954edf98ec6ccb3eb41e9d07dd4a9193eb';
+String _$bookSettingsHash() => r'29091387d6ecef3b40b23bffaa15db708deee3f4';
+
+/// What the user chose for one book of the active account; nothing chosen
+/// when signed out or nothing was saved. Kept alive: the play button reads
+/// it with no widget listening, which would dispose it mid-load.
 
 final class BookSettingsFamily extends $Family
     with
         $ClassFamilyOverride<
           BookSettings,
+          AsyncValue<model.BookSettings>,
           model.BookSettings,
-          model.BookSettings,
-          model.BookSettings,
+          FutureOr<model.BookSettings>,
           String
         > {
   BookSettingsFamily._()
@@ -75,8 +80,12 @@ final class BookSettingsFamily extends $Family
         name: r'bookSettingsProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: true,
+        isAutoDispose: false,
       );
+
+  /// What the user chose for one book of the active account; nothing chosen
+  /// when signed out or nothing was saved. Kept alive: the play button reads
+  /// it with no widget listening, which would dispose it mid-load.
 
   BookSettingsProvider call(String bookId) =>
       BookSettingsProvider._(argument: bookId, from: this);
@@ -85,20 +94,25 @@ final class BookSettingsFamily extends $Family
   String toString() => r'bookSettingsProvider';
 }
 
-abstract class _$BookSettings extends $Notifier<model.BookSettings> {
+/// What the user chose for one book of the active account; nothing chosen
+/// when signed out or nothing was saved. Kept alive: the play button reads
+/// it with no widget listening, which would dispose it mid-load.
+
+abstract class _$BookSettings extends $AsyncNotifier<model.BookSettings> {
   late final _$args = ref.$arg as String;
   String get bookId => _$args;
 
-  model.BookSettings build(String bookId);
+  FutureOr<model.BookSettings> build(String bookId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<model.BookSettings, model.BookSettings>;
+    final ref =
+        this.ref as $Ref<AsyncValue<model.BookSettings>, model.BookSettings>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<model.BookSettings, model.BookSettings>,
-              model.BookSettings,
+              AnyNotifier<AsyncValue<model.BookSettings>, model.BookSettings>,
+              AsyncValue<model.BookSettings>,
               Object?,
               Object?
             >;

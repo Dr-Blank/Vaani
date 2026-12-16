@@ -285,18 +285,28 @@ class AccountRepository {
 
   /// Adds the accounts in [backup], replacing any with the same id or the
   /// same user on the same server, and makes its active account active.
+  /// An account with the same id is updated in place, so what this device
+  /// keeps for it (progress, downloads, settings) stays; one without
+  /// credentials in [backup] keeps the sign-in it has here.
   Future<void> importAccounts(AccountsBackup backup) =>
       _db.transaction(() async {
         for (final AccountBackup(:account, :credentials) in backup.accounts) {
+          final sameId = _db.accounts.id.equals(account.id.value);
           final replaced =
-              _db.accounts.id.equals(account.id.value) |
+              sameId |
               (_db.accounts.kind.equalsValue(account.kind) &
                   _db.accounts.serverUrl.equalsValue(account.serverUrl) &
                   _db.accounts.userId.equals(account.userId));
           final previous = await (_db.select(
             _db.accounts,
           )..where((_) => replaced)).get();
-          await (_db.delete(_db.accounts)..where((_) => replaced)).go();
+          Credentials? kept;
+          for (final row in previous) {
+            kept ??= await this.credentials(AccountId(row.id));
+          }
+          await (_db.delete(
+            _db.accounts,
+          )..where((_) => replaced & sameId.not())).go();
           // Beyond every generation a running backend may have opened with.
           final generation = [
             account.signInGeneration,
@@ -304,7 +314,7 @@ class AccountRepository {
           ].reduce(max);
           await _write(
             account.copyWith(signInGeneration: generation + 1),
-            credentials,
+            credentials ?? kept,
           );
         }
         if (backup.activeAccountId case final id?) await setActive(id);
