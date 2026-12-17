@@ -507,7 +507,10 @@ final class _Playback implements PlaybackApi {
         message: 'session has no tracks',
       );
     }
-    return mapPlaybackSession(_b._urls, session, authHeaders: _b._authHeaders);
+    final authHeaders = session.playMethod == abs.PlayMethod.transcode
+        ? await _b.auth.requestHeaders()
+        : const <String, String>{};
+    return mapPlaybackSession(_b._urls, session, authHeaders: authHeaders);
   }
 
   @override

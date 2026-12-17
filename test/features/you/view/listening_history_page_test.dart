@@ -92,7 +92,7 @@ void main() {
       tester,
       stats: () => Stream.value(weekStats(now, [45])),
       sessions: () async => SessionPages(
-        sessions: [
+        items: [
           _session('1', today, device: 'Pixel 8'),
           _session('2', today.subtract(const Duration(minutes: 1))),
           _session('3', DateTime(today.year, today.month, today.day - 1, 20)),
@@ -122,7 +122,7 @@ void main() {
           : StreamController<ListeningStats>().stream,
       sessions: () => sessionBuilds++ == 0
           ? Future.value(
-              SessionPages(sessions: [_session('1', today)], hasMore: false),
+              SessionPages(items: [_session('1', today)], hasMore: false),
             )
           : Completer<SessionPages>().future,
     );
@@ -148,7 +148,7 @@ void main() {
           stats: () => Stream.value(weekStats(now, [5])),
           sessionsNotifier: () => _CountingSessions(
             SessionPages(
-              sessions: [
+              items: [
                 for (var i = 0; i < 20; i++)
                   _session('$i', today.subtract(Duration(minutes: i))),
               ],

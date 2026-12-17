@@ -281,6 +281,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.7"
+  custom_refresh_indicator:
+    dependency: "direct main"
+    description:
+      name: custom_refresh_indicator
+      sha256: "15393720b5b13946921fadc9f3cdecdd204ff60985b1a037e8da4035d3560f7b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.1.0"
   dart_style:
     dependency: transitive
     description:

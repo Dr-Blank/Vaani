@@ -15,6 +15,15 @@ Map<String, dynamic> _json(String name) =>
     jsonDecode(fixture(_version, name).readAsStringSync())
         as Map<String, dynamic>;
 
+/// The recorded play session as ABS sends it for a transcode: an HLS stream.
+Map<String, dynamic> _transcode() {
+  final json = _json('play__book')..['playMethod'] = 2;
+  for (final track in json['audioTracks'] as List) {
+    (track as Map<String, dynamic>)['contentUrl'] = '/hls/s1/output.m3u8';
+  }
+  return json;
+}
+
 /// An unsigned JWT that expires [expiresIn] from now, tagged with [id].
 String _jwt(String id, Duration expiresIn) {
   String part(Object value) =>
@@ -79,6 +88,7 @@ class _Server {
     return switch (path) {
       '/api/me' => http.Response(jsonEncode(_json('me')), 200),
       '/api/libraries' => http.Response(jsonEncode(_json('libraries')), 200),
+      '/api/items/li1/play' => http.Response(jsonEncode(_transcode()), 200),
       _ => http.Response('not found', 404),
     };
   });
@@ -237,6 +247,31 @@ void main() {
         throwsA(isA<UnauthorizedException>()),
       );
       expect(server.count('/auth/refresh'), 1);
+    });
+  });
+
+  test('a transcode started with a token about to expire streams with the '
+      'renewed one', () async {
+    final server = _Server();
+    server.valid = server.issue('a0', const Duration(seconds: 20));
+    final backend = await AbsBackend.open(
+      _base,
+      Credentials.tokens(accessToken: server.valid, refreshToken: 'r0'),
+      client: server.client,
+    );
+
+    final session = await backend.playback.start(
+      const ItemId('li1'),
+      client: const PlaybackClient(
+        clientName: 'test',
+        clientVersion: '1',
+        deviceId: 'd1',
+      ),
+    );
+
+    expect(server.count('/auth/refresh'), 1);
+    expect(session.tracks.first.headers, {
+      'Authorization': 'Bearer ${server.valid}',
     });
   });
 

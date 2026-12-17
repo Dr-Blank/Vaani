@@ -9,6 +9,7 @@ import 'package:vaani/features/home/providers/home_shelves_provider.dart';
 import 'package:vaani/pages/home_page.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/settings/models/app_settings.dart' as model;
+import 'package:vaani/shared/widgets/cloud_refresh_indicator.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 /// Shelves on the first build; every rebuild fails, as when the account is
@@ -29,6 +30,15 @@ class _FailsOnRefresh extends HomeShelves {
             ),
         ])
       : Stream.error(const NetworkException('offline'));
+
+  @override
+  void refresh() => ref.invalidateSelf();
+
+  @override
+  Future<void> refreshFromServer() async {
+    refresh();
+    throw const NetworkException('offline');
+  }
 }
 
 class _NoCover extends CoverImage {
@@ -59,6 +69,7 @@ void main() {
 
     await tester.fling(find.text('Authors 0'), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
+    await tester.pump(refreshOutcomeDuration);
 
     expect(find.text("Can't reach your server"), findsOneWidget);
   });

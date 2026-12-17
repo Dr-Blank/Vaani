@@ -28,7 +28,7 @@ final class DownloadsProvider
     : super(
         from: null,
         argument: null,
-        retry: null,
+        retry: noRetry,
         name: r'downloadsProvider',
         isAutoDispose: true,
         dependencies: null,
@@ -50,7 +50,7 @@ final class DownloadsProvider
   }
 }
 
-String _$downloadsHash() => r'c63b1da8d43f0f567983c9208aa2446caa91ceff';
+String _$downloadsHash() => r'a99730bdbd8c5ed90cb7d0a2201ee5e2d751f988';
 
 /// The download of [id], if it was ever started and not removed.
 

@@ -5,6 +5,7 @@ import 'package:archive/archive_io.dart';
 import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vaani/app/providers.dart' show noRetry;
 import 'package:vaani/features/logging/core/logger.dart';
 import 'package:vaani/features/logging/providers/log_redaction.dart';
 part 'logs_provider.g.dart';
@@ -16,7 +17,7 @@ Future<String> logFilePath(Ref ref) => getLoggingFilePath();
 
 /// The log file's lines, each run through the current redactor again: a line
 /// may have been written before the secret in it was known.
-@riverpod
+@Riverpod(retry: noRetry)
 class Logs extends _$Logs {
   @override
   Future<List<LogRecord>> build() async {

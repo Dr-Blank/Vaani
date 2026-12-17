@@ -8,6 +8,7 @@ import 'package:vaani/router/router.dart';
 import 'package:vaani/settings/app_settings_provider.dart'
     show appSettingsProvider;
 import 'package:vaani/shared/quips.dart';
+import 'package:vaani/shared/widgets/cloud_refresh_indicator.dart';
 import 'package:vaani/shared/widgets/load_error.dart';
 
 import '../shared/widgets/shelves/home_shelf.dart';
@@ -82,14 +83,10 @@ class HomePage extends HookConsumerWidget {
                 showPlayButton: showPlayButton,
               );
             }).toList();
-            return RefreshIndicator(
-              onRefresh: () async {
-                refresh();
-                // A failure shows as the page's error state.
-                await ref
-                    .read(homeShelvesProvider.future)
-                    .then((_) {}, onError: (Object _) {});
-              },
+            return CloudRefreshIndicator(
+              onRefresh: ref
+                  .read(homeShelvesProvider.notifier)
+                  .refreshFromServer,
               child: ListView.separated(
                 itemBuilder: (context, index) => shelvesToDisplay[index],
                 separatorBuilder: (context, index) => Divider(

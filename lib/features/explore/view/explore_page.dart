@@ -22,6 +22,7 @@ import 'package:vaani/shared/text/line_height.dart';
 import 'package:vaani/shared/widgets/load_error.dart';
 import 'package:vaani/shared/widgets/section_header.dart';
 import 'package:vaani/shared/widgets/skeleton.dart';
+import 'package:vaani/shared/widgets/cloud_refresh_indicator.dart';
 import 'package:vaani/shared/widgets/state_message.dart';
 import 'package:vaani_domain/vaani_domain.dart' show LibraryFilterValues;
 
@@ -66,13 +67,12 @@ class ExplorePage extends HookConsumerWidget {
             double.infinity,
           );
           final padding = EdgeInsets.symmetric(horizontal: side);
-          return RefreshIndicator(
-            onRefresh: () async {
+          return CloudRefreshIndicator(
+            onRefresh: () {
               shuffles.value++;
-              ref.read(activeFilterValuesProvider.notifier).refresh();
-              await ref
-                  .read(activeFilterValuesProvider.future)
-                  .catchError((_) => null);
+              return ref
+                  .read(activeFilterValuesProvider.notifier)
+                  .refreshFromServer();
             },
             child: CustomScrollView(
               slivers: [

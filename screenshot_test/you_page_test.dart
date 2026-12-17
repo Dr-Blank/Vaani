@@ -172,7 +172,7 @@ void main() {
       listeningSessionsProvider.overrideWith(
         () => _Sessions(
           sessions ??
-              () async => SessionPages(sessions: _sessions, hasMore: false),
+              () async => SessionPages(items: _sessions, hasMore: false),
         ),
       ),
       coverImageProvider.overrideWith2((_) => _Covers(covers)),
@@ -241,7 +241,7 @@ void main() {
         tester,
         stats: () =>
             Stream.value(const ListeningStats(totalTime: Duration.zero)),
-        sessions: () async => const SessionPages(sessions: [], hasMore: false),
+        sessions: () async => const SessionPages(items: [], hasMore: false),
       ),
     );
   });

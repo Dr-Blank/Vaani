@@ -76,7 +76,6 @@ class ShakeDetector extends _$ShakeDetector {
     final detector = core.ShakeDetector(shakeDetectionSettings, () {
       final wasActionComplete = doShakeAction(
         shakeDetectionSettings.shakeAction,
-        ref: ref,
       );
       if (wasActionComplete) {
         shakeDetectionSettings.feedback.forEach(postShakeFeedback);
@@ -87,7 +86,7 @@ class ShakeDetector extends _$ShakeDetector {
   }
 
   /// Perform the shake action and return whether the action was successful
-  bool doShakeAction(ShakeAction shakeAction, {required Ref ref}) {
+  bool doShakeAction(ShakeAction shakeAction) {
     final player = ref.read(simpleAudiobookPlayerProvider);
     if (player.current == null && shakeAction.isPlaybackManagementEnabled) {
       _logger.warning('No book is loaded');
@@ -109,11 +108,11 @@ class ShakeDetector extends _$ShakeDetector {
         return true;
       case ShakeAction.fastForward:
         _logger.fine('Fast forwarding');
-        player.seek(player.position + const Duration(seconds: 30));
+        player.seek(player.positionInBook + const Duration(seconds: 30));
         return true;
       case ShakeAction.rewind:
         _logger.fine('Rewinding');
-        player.seek(player.position - const Duration(seconds: 30));
+        player.seek(player.positionInBook - const Duration(seconds: 30));
         return true;
       case ShakeAction.playPause:
         _logger.fine('Toggling play/pause');

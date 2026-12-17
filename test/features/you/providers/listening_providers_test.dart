@@ -60,14 +60,14 @@ void main() {
     await start(pageSize() + 5);
 
     final first = await container.read(listeningSessionsProvider.future);
-    expect(first.sessions, hasLength(pageSize()));
+    expect(first.items, hasLength(pageSize()));
     expect(first.hasMore, isTrue);
 
     await container.read(listeningSessionsProvider.notifier).loadMore();
     final all = container.read(listeningSessionsProvider).requireValue;
 
-    expect(all.sessions, hasLength(pageSize() + 5));
-    expect(all.sessions.map((s) => s.id).toSet(), hasLength(pageSize() + 5));
+    expect(all.items, hasLength(pageSize() + 5));
+    expect(all.items.map((s) => s.id).toSet(), hasLength(pageSize() + 5));
     expect(all.hasMore, isFalse);
   });
 
@@ -79,17 +79,17 @@ void main() {
     backend.offline = true;
     await notifier.loadMore();
     var state = container.read(listeningSessionsProvider).requireValue;
-    expect(state.sessions, hasLength(pageSize()));
+    expect(state.items, hasLength(pageSize()));
     expect(state.moreError, isNotNull);
 
     backend.offline = false;
     await notifier.loadMore();
     state = container.read(listeningSessionsProvider).requireValue;
-    expect(state.sessions, hasLength(pageSize()), reason: 'scrolling waits');
+    expect(state.items, hasLength(pageSize()), reason: 'scrolling waits');
 
     await notifier.loadMore(retry: true);
     state = container.read(listeningSessionsProvider).requireValue;
-    expect(state.sessions, hasLength(pageSize() + 5));
+    expect(state.items, hasLength(pageSize() + 5));
     expect(state.moreError, isNull);
   });
 
@@ -108,11 +108,11 @@ void main() {
     await late;
 
     final fresh = container.read(listeningSessionsProvider).requireValue;
-    expect(fresh.sessions, hasLength(pageSize()), reason: 'stale page added');
+    expect(fresh.items, hasLength(pageSize()), reason: 'stale page added');
     await container.read(listeningSessionsProvider.notifier).loadMore();
     final next = container.read(listeningSessionsProvider).requireValue;
     expect(
-      next.sessions.map((s) => s.id).toList(),
+      next.items.map((s) => s.id).toList(),
       (await repository.sessions(
         page: 0,
         limit: pageSize() * 2,
@@ -137,13 +137,13 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     final state = container.read(listeningSessionsProvider).requireValue;
-    expect(state.sessions, hasLength(pageSize()));
+    expect(state.items, hasLength(pageSize()));
     expect(state.loadingMore, isFalse);
 
     await notifier.loadMore();
     final next = container.read(listeningSessionsProvider).requireValue;
     expect(
-      next.sessions.map((s) => s.id).toList(),
+      next.items.map((s) => s.id).toList(),
       (await repository.sessions(
         page: 0,
         limit: pageSize() * 2,

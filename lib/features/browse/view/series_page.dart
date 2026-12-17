@@ -21,6 +21,7 @@ import 'package:vaani/shared/widgets/item_list_tile.dart';
 import 'package:vaani/shared/widgets/load_error.dart';
 import 'package:vaani/shared/widgets/section_header.dart';
 import 'package:vaani/shared/widgets/skeleton.dart';
+import 'package:vaani/shared/widgets/cloud_refresh_indicator.dart';
 import 'package:vaani/shared/widgets/state_message.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -299,14 +300,10 @@ class SeriesPage extends HookConsumerWidget {
     };
 
     return Scaffold(
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.read(seriesDetailsProvider(id).notifier).refresh();
-          // A failure shows as the page's error state.
-          await ref
-              .read(seriesDetailsProvider(id).future)
-              .then((_) {}, onError: (Object _) {});
-        },
+      body: CloudRefreshIndicator(
+        onRefresh: ref
+            .read(seriesDetailsProvider(id).notifier)
+            .refreshFromServer,
         child: CustomScrollView(
           slivers: [
             ...header,

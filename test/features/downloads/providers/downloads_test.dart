@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -21,6 +22,15 @@ class _Repository implements DownloadRepository {
   @override
   Stream<int> watchInFlight(ItemId item, {EpisodeId? episode}) =>
       Stream.value(0);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Unreadable implements DownloadRepository {
+  @override
+  Stream<List<Download>> watchAll() =>
+      Stream.error(const FileSystemException('locked'));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -66,5 +76,21 @@ void main() {
 
     expect(seen.last, 0.5);
     expect(seen, containsAllInOrder([0.0, 0.5]));
+  });
+
+  test('downloads that fail to load show the error, not a spinner, so the '
+      'page offers Try again', () async {
+    final container = ProviderContainer(
+      overrides: [
+        downloadRepositoryProvider.overrideWith((ref) async => _Unreadable()),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(downloadsProvider, (_, _) {});
+    await pumpEventQueue();
+
+    final state = container.read(downloadsProvider);
+    expect(state.error, isA<FileSystemException>());
+    expect(state.isLoading, isFalse);
   });
 }

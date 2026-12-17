@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:backend_memory/backend_memory.dart';
@@ -20,16 +21,21 @@ void main() {
   late ProviderContainer container;
   Object? fail;
 
+  /// Holds back every server request made while it is set.
+  Future<void>? gate;
+
   setUp(() async {
     db = memoryDatabase();
     addTearDown(db.close);
     store = SnapshotStore(db, await addAccount(db));
     backend = MemoryBackend(librarySeed());
     fail = null;
+    gate = null;
     container = ProviderContainer.test(
       overrides: [
         libraryRepositoryProvider.overrideWith(
           (ref) async => LibraryRepository(store, () async {
+            if (gate case final held?) await held;
             if (fail case final error?) throw error;
             return backend;
           }),
@@ -197,6 +203,64 @@ void main() {
 
     await container.read(browsedItemsProvider(firstPage).notifier).loadMore();
 
+    expect(titles(), ['Alpha']);
+  });
+
+  test('a page that lands after a refresh is dropped', () async {
+    await loaded();
+    final notifier = container.read(browsedItemsProvider(firstPage).notifier);
+    final held = Completer<void>();
+    gate = held.future;
+
+    final late = notifier.loadMore();
+    await pumpEventQueue();
+    gate = null;
+    notifier.refresh();
+    await container.read(browsedItemsProvider(firstPage).future);
+    await pumpEventQueue();
+    held.complete();
+    await late;
+    await pumpEventQueue();
+
+    expect(titles(), ['Alpha'], reason: 'stale page added');
+    final fresh = container.read(browsedItemsProvider(firstPage)).value!;
+    expect(fresh.hasMore, isTrue);
+    expect(fresh.loadingMore, isFalse);
+  });
+
+  test('pull to refresh finishes when the server answers, not when the '
+      'cached list shows', () async {
+    await loaded();
+    final held = Completer<void>();
+    gate = held.future;
+    var done = false;
+
+    final refreshing = container
+        .read(browsedItemsProvider(firstPage).notifier)
+        .refreshFromServer()
+        .whenComplete(() => done = true);
+    await pumpEventQueue();
+    expect(titles(), ['Alpha'], reason: 'cached list shows');
+    expect(done, isFalse);
+
+    gate = null;
+    held.complete();
+    await refreshing;
+    expect(done, isTrue);
+  });
+
+  test('pull to refresh fails when the server cannot be reached, while the '
+      'cached list stays', () async {
+    await loaded();
+    fail = const NetworkException('offline');
+
+    await expectLater(
+      container
+          .read(browsedItemsProvider(firstPage).notifier)
+          .refreshFromServer(),
+      throwsA(isA<NetworkException>()),
+    );
+    await pumpEventQueue();
     expect(titles(), ['Alpha']);
   });
 }

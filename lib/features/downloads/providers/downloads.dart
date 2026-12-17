@@ -7,7 +7,7 @@ import 'package:vaani_domain/vaani_domain.dart';
 part 'downloads.g.dart';
 
 /// Every download of the active account, oldest first.
-@riverpod
+@Riverpod(retry: noRetry)
 Stream<List<Download>> downloads(Ref ref) async* {
   final repository = await ref.watch(downloadRepositoryProvider.future);
   yield* repository.watchAll();

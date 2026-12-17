@@ -33,8 +33,7 @@ List<Override> listeningOverrides({
   listeningSessionsProvider.overrideWith(
     sessionsNotifier ??
         () => FakeSessions(
-          sessions ??
-              () async => const SessionPages(sessions: [], hasMore: false),
+          sessions ?? () async => const SessionPages(items: [], hasMore: false),
         ),
   ),
   coverImageProvider.overrideWith2((_) => _NoCovers()),

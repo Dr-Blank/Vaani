@@ -1,7 +1,11 @@
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/providers.dart'
-    show activeLibraryProvider, homeRepositoryProvider, noRetry;
+    show
+        activeLibraryProvider,
+        homeRepositoryProvider,
+        libraryRepositoryProvider,
+        noRetry;
 import 'package:vaani/app/reconnect.dart' show reopenIfGaveUp;
 import 'package:vaani/data/repositories/library_repository.dart'
     show NoLibrariesException;
@@ -43,5 +47,18 @@ class HomeShelves extends _$HomeShelves {
     reopenIfGaveUp(ref);
     ref.invalidate(librariesProvider);
     ref.invalidateSelf();
+  }
+
+  /// [refresh], finishing once the server has answered; throws when it
+  /// could not.
+  Future<void> refreshFromServer() async {
+    final library = ref.read(activeLibraryProvider);
+    final libraries = ref.read(libraryRepositoryProvider.future);
+    final home = ref.read(homeRepositoryProvider.future);
+    refresh();
+    await Future.wait([
+      (await libraries).refreshAll(),
+      if (library != null) (await home).refresh(library),
+    ]);
   }
 }

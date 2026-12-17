@@ -57,7 +57,7 @@ final class LogsProvider extends $AsyncNotifierProvider<Logs, List<LogRecord>> {
     : super(
         from: null,
         argument: null,
-        retry: null,
+        retry: noRetry,
         name: r'logsProvider',
         isAutoDispose: true,
         dependencies: null,
@@ -72,7 +72,7 @@ final class LogsProvider extends $AsyncNotifierProvider<Logs, List<LogRecord>> {
   Logs create() => Logs();
 }
 
-String _$logsHash() => r'e48ab9c0dc2215f6850232ccd91239ef8cdadaf1';
+String _$logsHash() => r'f3dc4a32261a98ea9c3c06e703470ea64c50ff46';
 
 /// The log file's lines, each run through the current redactor again: a line
 /// may have been written before the secret in it was known.

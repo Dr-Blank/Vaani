@@ -5,6 +5,7 @@ import 'package:vaani/features/browse/providers/browse_providers.dart';
 import 'package:vaani/features/browse/view/browsed_books.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/settings/models/app_settings.dart' as model;
+import 'package:vaani/shared/widgets/cloud_refresh_indicator.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 const _query = ItemQuery(libraryId: LibraryId('lib'));
@@ -26,6 +27,12 @@ class _FailsOnRefresh extends BrowsedItems {
 
   @override
   void refresh() => ref.invalidateSelf();
+
+  @override
+  Future<void> refreshFromServer() async {
+    refresh();
+    throw const NetworkException('offline');
+  }
 }
 
 void main() {
@@ -51,6 +58,7 @@ void main() {
 
     await tester.fling(find.text('EMPTY'), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
+    await tester.pump(refreshOutcomeDuration);
 
     expect(tester.takeException(), isNull);
   });

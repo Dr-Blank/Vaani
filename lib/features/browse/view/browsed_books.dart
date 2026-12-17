@@ -9,6 +9,7 @@ import 'package:vaani/shared/widgets/item_grid_tile.dart';
 import 'package:vaani/shared/widgets/item_list_tile.dart';
 import 'package:vaani/shared/widgets/load_error.dart';
 import 'package:vaani/shared/widgets/page_footer.dart';
+import 'package:vaani/shared/widgets/cloud_refresh_indicator.dart';
 import 'package:vaani/shared/widgets/skeleton.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -219,14 +220,8 @@ class BrowsedBooksView extends HookConsumerWidget {
         if (n.metrics.extentAfter < 600) notifier.loadMore();
         return false;
       },
-      child: RefreshIndicator(
-        onRefresh: () async {
-          notifier.refresh();
-          // A failure shows as the list's error state.
-          await ref
-              .read(browsedItemsProvider(query).future)
-              .then((_) {}, onError: (Object _) {});
-        },
+      child: CloudRefreshIndicator(
+        onRefresh: notifier.refreshFromServer,
         child: CustomScrollView(
           slivers: [
             ...header,

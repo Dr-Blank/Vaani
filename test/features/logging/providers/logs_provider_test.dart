@@ -62,4 +62,21 @@ void main() {
       expect(log, contains('opened with <token>'));
     });
   });
+
+  test('a log that fails to load shows the error, not a spinner, so the '
+      'page offers Retry', () async {
+    final dir = Directory.systemTemp.createTempSync('vaani-logs-');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/vaani.log')..writeAsStringSync('line\n');
+    Process.runSync('chmod', ['000', file.path]);
+    final container = ProviderContainer.test(
+      overrides: [logFilePathProvider.overrideWith((ref) => file.path)],
+    );
+    container.listen(logsProvider, (_, _) {});
+    await pumpEventQueue();
+
+    final state = container.read(logsProvider);
+    expect(state.error, isA<FileSystemException>());
+    expect(state.isLoading, isFalse);
+  });
 }

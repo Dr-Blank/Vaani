@@ -12,6 +12,7 @@ import 'package:vaani/shared/widgets/load_error.dart';
 import 'package:vaani/shared/widgets/page_footer.dart';
 import 'package:vaani/shared/widgets/section_header.dart';
 import 'package:vaani/shared/widgets/skeleton.dart';
+import 'package:vaani/shared/widgets/cloud_refresh_indicator.dart';
 import 'package:vaani/shared/widgets/state_message.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -60,7 +61,7 @@ class ListeningHistoryPage extends ConsumerWidget {
     };
 
     final sessionSlivers = switch (sessions) {
-      AsyncData(:final value) when value.sessions.isEmpty => const [
+      AsyncData(:final value) when value.items.isEmpty => const [
         SliverToBoxAdapter(
           child: StateMessage(
             icon: Icons.history,
@@ -69,7 +70,7 @@ class ListeningHistoryPage extends ConsumerWidget {
         ),
       ],
       AsyncData(:final value) => [
-        SliverList.list(children: _sessionRows(context, value.sessions)),
+        SliverList.list(children: _sessionRows(context, value.items)),
         SliverToBoxAdapter(
           child: PageFooter(
             hasMore: value.hasMore,
@@ -98,14 +99,17 @@ class ListeningHistoryPage extends ConsumerWidget {
           if (n.metrics.extentAfter < 600) sessionsNotifier.loadMore();
           return false;
         },
-        child: RefreshIndicator(
-          onRefresh: () async {
-            ref.read(listeningStatsViewProvider.notifier).refresh();
+        child: CloudRefreshIndicator(
+          onRefresh: () {
+            final stats = ref
+                .read(listeningStatsViewProvider.notifier)
+                .refreshFromServer();
             sessionsNotifier.refresh();
-            // A failure shows as the list's error state.
-            await ref
-                .read(listeningSessionsProvider.future)
-                .then((_) {}, onError: (Object _) {});
+            // Sessions are not cached: the provider settles on the server's.
+            return Future.wait([
+              stats,
+              ref.read(listeningSessionsProvider.future),
+            ]);
           },
           child: CustomScrollView(
             slivers: [
