@@ -1,0 +1,71 @@
+name: ABS contract
+
+# shelfsdk against real Audiobookshelf servers (official Docker image, seeded
+# by packages/shelfsdk/tool/abs_test_server.sh), in strict mode: any field
+# with an unexpected shape, and any field the views read that the server no
+# longer sends, fails. The daily run catches a new release through `latest`;
+# `edge` (ABS master) and `v3` (3.0 beta) warn ahead of releases.
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &contract-paths
+      - "packages/shelfsdk/**"
+      - "packages/backend_abs/**"
+      - ".github/workflows/abs-contract.yaml"
+  push:
+    branches: [main]
+    paths: *contract-paths
+  schedule:
+    - cron: "17 5 * * *" # daily
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: ABS ${{ matrix.tag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # 2.26.0 is the oldest supported server; latest is the newest release.
+        tag: ["2.26.0", latest, edge, v3]
+    # edge and v3 report only: unreleased code may break and get fixed.
+    continue-on-error: ${{ matrix.tag == 'edge' || matrix.tag == 'v3' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Flutter SDK and pub cache come from the action's cache; no Java.
+      - name: Setup Flutter Environment
+        uses: ./.github/actions/flutter-setup
+        with:
+          java-version: ""
+
+      - name: Contract test
+        working-directory: packages/shelfsdk
+        env:
+          ABS_RESPONSES_DIR: ${{ runner.temp }}/abs-responses
+        run: tool/contract_test.sh "${{ matrix.tag }}"
+
+      - name: Server version
+        if: always()
+        run: |
+          status=$(ls "$RUNNER_TEMP"/abs-responses/*GET_status.json 2>/dev/null | head -1)
+          version=$([ -n "$status" ] && jq -r .serverVersion "$status" || echo unknown)
+          echo "ABS \`${{ matrix.tag }}\` is $version" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload server replies
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: abs-responses-${{ matrix.tag }}
+          path: ${{ runner.temp }}/abs-responses
+          retention-days: 14

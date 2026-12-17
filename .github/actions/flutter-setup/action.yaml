@@ -9,7 +9,7 @@ inputs:
     required: false
     default: "stable"
   java-version:
-    description: "Java version to set up"
+    description: "Java version to set up; empty skips Java (Dart-only jobs)"
     required: false
     default: "17"
   java-cache:
@@ -21,6 +21,7 @@ runs:
   using: "composite" # Specify this is a composite action
   steps:
     - name: Set up Java
+      if: inputs.java-version != ''
       uses: actions/setup-java@v6
       with:
         distribution: "temurin"

@@ -1,4 +1,6 @@
 tags:
+  # Runs against a live server: tool/contract_test.sh. Skipped without ABS_URL.
+  contract:
   has_dependencies:
   depends_on_Library:
   depends_on_LibraryFilterData:
