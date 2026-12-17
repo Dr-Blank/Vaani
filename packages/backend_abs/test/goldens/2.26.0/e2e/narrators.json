@@ -1,0 +1,17 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "api/libraries/550ba8c0-fa4f-4fe0-90d2-d46627fed9fe/narrators",
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": [
+    {
+      "name": "Nora Reader",
+      "numBooks": 2
+    }
+  ]
+}

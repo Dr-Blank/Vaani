@@ -1,0 +1,19 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "api/me/progress/099f763f-112f-4120-9020-eb1c40288022",
+      "headers": {
+        "authorization": "Bearer"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "api/me/progress/cea97d6c-71fe-4324-b185-f8eae7132191/remove-from-continue-listening",
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": "done"
+}

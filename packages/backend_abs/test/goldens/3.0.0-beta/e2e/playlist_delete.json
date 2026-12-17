@@ -1,0 +1,12 @@
+{
+  "requests": [
+    {
+      "method": "DELETE",
+      "path": "api/playlists/e7f3c9ba-09cb-42d2-ba48-f4e5cfad8a8f",
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": "done"
+}

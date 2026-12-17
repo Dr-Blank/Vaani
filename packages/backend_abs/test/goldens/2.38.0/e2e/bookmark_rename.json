@@ -1,0 +1,21 @@
+{
+  "requests": [
+    {
+      "method": "PATCH",
+      "path": "api/me/item/item-1/bookmark",
+      "body": {
+        "time": 42,
+        "title": "Renamed"
+      },
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": {
+    "itemId": "item-1",
+    "time": 42000000,
+    "title": "Renamed",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+}

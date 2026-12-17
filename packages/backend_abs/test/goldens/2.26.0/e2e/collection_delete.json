@@ -1,0 +1,12 @@
+{
+  "requests": [
+    {
+      "method": "DELETE",
+      "path": "api/collections/677e3366-8ced-4e00-9b4e-9838106c361e",
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": "done"
+}

@@ -1,0 +1,41 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "api/items/799b7e8c-003c-456a-9804-259520a750df",
+      "query": {
+        "expanded": "1",
+        "include": "progress,authors"
+      },
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": [
+    {
+      "uri": "http://server/abs/api/items/799b7e8c-003c-456a-9804-259520a750df/file/1088559/download",
+      "headers": {
+        "Authorization": "Bearer access"
+      },
+      "relativePath": "Part 01.mp3",
+      "size": 40534
+    },
+    {
+      "uri": "http://server/abs/api/items/799b7e8c-003c-456a-9804-259520a750df/file/1088560/download",
+      "headers": {
+        "Authorization": "Bearer access"
+      },
+      "relativePath": "Part 02.mp3",
+      "size": 40534
+    },
+    {
+      "uri": "http://server/abs/api/items/799b7e8c-003c-456a-9804-259520a750df/file/1088561/download",
+      "headers": {
+        "Authorization": "Bearer access"
+      },
+      "relativePath": "Part 03.mp3",
+      "size": 40534
+    }
+  ]
+}

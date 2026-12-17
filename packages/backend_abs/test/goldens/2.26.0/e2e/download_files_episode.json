@@ -1,0 +1,25 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "api/items/8818fdf8-c8ab-4ec5-ab40-060508736961",
+      "query": {
+        "expanded": "1",
+        "include": "progress,authors"
+      },
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": [
+    {
+      "uri": "http://server/abs/api/items/8818fdf8-c8ab-4ec5-ab40-060508736961/file/1075351/download",
+      "headers": {
+        "Authorization": "Bearer access"
+      },
+      "relativePath": "Episode 1.mp3",
+      "size": 60596
+    }
+  ]
+}

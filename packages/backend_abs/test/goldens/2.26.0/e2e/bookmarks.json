@@ -1,0 +1,19 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "api/me",
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": [
+    {
+      "itemId": "c83471e9-e0cd-4d97-8549-7cae00465087",
+      "time": 12000000,
+      "title": "Good bit",
+      "createdAt": "2026-12-04T14:31:09.795Z"
+    }
+  ]
+}

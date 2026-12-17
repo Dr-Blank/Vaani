@@ -1,0 +1,12 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "api/podcasts/8818fdf8-c8ab-4ec5-ab40-060508736961/checknew",
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": []
+}

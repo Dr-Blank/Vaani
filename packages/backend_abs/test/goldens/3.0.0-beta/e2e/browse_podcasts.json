@@ -1,0 +1,45 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "api/libraries/4b97692d-5063-46fd-b324-6ddae66748bc/items",
+      "query": {
+        "collapseseries": "0",
+        "desc": "0",
+        "limit": "50",
+        "page": "0",
+        "sort": "media.metadata.title"
+      },
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": {
+    "items": [
+      {
+        "id": "2f37bce1-08fc-4fd1-83e3-cdc6edeb90ec",
+        "libraryId": "4b97692d-5063-46fd-b324-6ddae66748bc",
+        "title": "Quiet Cast",
+        "sortTitle": "Quiet Cast",
+        "authors": [
+          {
+            "id": null,
+            "name": "Quiet Host"
+          }
+        ],
+        "cover": null,
+        "addedAt": "2026-12-04T14:34:23.465Z",
+        "updatedAt": "2026-12-04T14:34:23.465Z",
+        "genres": [],
+        "tags": [],
+        "explicit": false,
+        "numEpisodes": 3,
+        "kind": "podcast"
+      }
+    ],
+    "page": 0,
+    "limit": 10,
+    "total": 1
+  }
+}

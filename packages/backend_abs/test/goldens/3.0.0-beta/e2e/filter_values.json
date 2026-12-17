@@ -1,0 +1,34 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "api/libraries/80f5a654-b534-4969-8c52-35c0ab17a699/filterdata",
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": {
+    "authors": [
+      "Bo Coauthor",
+      "Ada Writer"
+    ],
+    "series": [
+      "The Test Series"
+    ],
+    "narrators": [
+      "Nora Reader"
+    ],
+    "genres": [
+      "Mystery",
+      "Fantasy"
+    ],
+    "tags": [
+      "fixture"
+    ],
+    "languages": [
+      "en"
+    ],
+    "publishers": []
+  }
+}

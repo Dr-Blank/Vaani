@@ -1,0 +1,12 @@
+{
+  "requests": [
+    {
+      "method": "POST",
+      "path": "api/libraries/80f5a654-b534-4969-8c52-35c0ab17a699/scan",
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": "done"
+}

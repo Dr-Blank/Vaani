@@ -1,0 +1,56 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "status"
+    },
+    {
+      "method": "POST",
+      "path": "login",
+      "body": {
+        "username": "listener",
+        "password": "listener"
+      },
+      "headers": {
+        "x-return-tokens": "true"
+      }
+    }
+  ],
+  "result": {
+    "server": {
+      "backendKind": "audiobookshelf",
+      "url": "http://server/abs",
+      "version": "3.0.0-beta",
+      "name": null,
+      "authMethods": [
+        "password",
+        "apiKey"
+      ],
+      "oidcButtonText": null,
+      "capabilities": [
+        "apiKeyLogin",
+        "refreshTokens",
+        "collapseSeries",
+        "batchProgressUpdate",
+        "offlineSessionSync",
+        "hideFromContinueListening",
+        "ebookProgress"
+      ]
+    },
+    "user": {
+      "id": "75b5a2a3-6f29-433d-b2ae-c1733c9158dc",
+      "username": "listener",
+      "type": "user",
+      "permissions": {
+        "download": true,
+        "update": false,
+        "delete": false,
+        "upload": false,
+        "accessExplicitContent": true,
+        "accessAllLibraries": true,
+        "accessAllTags": true
+      },
+      "libraryIds": []
+    }
+  }
+}

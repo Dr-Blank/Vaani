@@ -1,0 +1,21 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "api/libraries/550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": {
+    "id": "550ba8c0-fa4f-4fe0-90d2-d46627fed9fe",
+    "name": "Books",
+    "mediaKind": "book",
+    "icon": "database",
+    "displayOrder": 1,
+    "settings": {
+      "hideSingleBookSeries": false
+    }
+  }
+}

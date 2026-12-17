@@ -1,0 +1,19 @@
+{
+  "requests": [
+    {
+      "method": "PATCH",
+      "path": "api/me/progress/c83471e9-e0cd-4d97-8549-7cae00465087",
+      "body": {
+        "duration": 1800.0,
+        "progress": 0.1,
+        "currentTime": 180.25,
+        "isFinished": false,
+        "hideFromContinueListening": false
+      },
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": "done"
+}

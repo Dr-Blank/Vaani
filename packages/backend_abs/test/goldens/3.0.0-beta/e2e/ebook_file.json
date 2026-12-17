@@ -1,0 +1,16 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "api/items/099f763f-112f-4120-9020-eb1c40288022",
+      "query": {
+        "expanded": "1",
+        "include": "progress,authors"
+      },
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "error": "NotFoundException"
+}

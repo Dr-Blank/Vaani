@@ -1,0 +1,16 @@
+{
+  "requests": [
+    {
+      "method": "POST",
+      "path": "api/session/session-1/close",
+      "body": {
+        "currentTime": 120.0,
+        "timeListened": 3.0
+      },
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": "done"
+}

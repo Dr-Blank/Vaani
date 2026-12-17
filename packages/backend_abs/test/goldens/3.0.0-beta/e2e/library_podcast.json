@@ -1,0 +1,21 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "api/libraries/4b97692d-5063-46fd-b324-6ddae66748bc",
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": {
+    "id": "4b97692d-5063-46fd-b324-6ddae66748bc",
+    "name": "Podcasts",
+    "mediaKind": "podcast",
+    "icon": "podcast",
+    "displayOrder": 2,
+    "settings": {
+      "hideSingleBookSeries": false
+    }
+  }
+}

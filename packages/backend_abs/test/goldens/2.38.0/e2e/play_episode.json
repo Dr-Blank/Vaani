@@ -1,0 +1,41 @@
+{
+  "requests": [
+    {
+      "method": "POST",
+      "path": "api/items/f8b27728-5673-4b20-8496-f57905e54cbd/play/96f6c12b-e544-4a65-9965-abb40a459033",
+      "body": {
+        "deviceInfo": {
+          "deviceId": "device-1",
+          "clientName": "Vaani",
+          "deviceName": "Test phone",
+          "clientVersion": "1.0.0",
+          "manufacturer": "Acme",
+          "model": "One",
+          "sdkVersion": "34"
+        },
+        "mediaPlayer": "Vaani"
+      },
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": {
+    "id": "d87250a5-3d4b-45e8-b463-9175e4dc2add",
+    "itemId": "f8b27728-5673-4b20-8496-f57905e54cbd",
+    "episodeId": "96f6c12b-e544-4a65-9965-abb40a459033",
+    "tracks": [
+      {
+        "index": 1,
+        "uri": "http://server/abs/public/session/d87250a5-3d4b-45e8-b463-9175e4dc2add/track/1",
+        "headers": {},
+        "startOffset": 0,
+        "duration": 15000000,
+        "mimeType": "audio/mpeg"
+      }
+    ],
+    "chapters": [],
+    "startPosition": 5000000,
+    "playMethod": "directPlay"
+  }
+}

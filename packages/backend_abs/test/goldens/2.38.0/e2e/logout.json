@@ -1,0 +1,13 @@
+{
+  "requests": [
+    {
+      "method": "POST",
+      "path": "logout",
+      "headers": {
+        "authorization": "Bearer",
+        "x-refresh-token": true
+      }
+    }
+  ],
+  "result": "done"
+}

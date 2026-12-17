@@ -1,0 +1,16 @@
+{
+  "requests": [
+    {
+      "method": "POST",
+      "path": "api/session/session-1/sync",
+      "body": {
+        "currentTime": 60.5,
+        "timeListened": 15.0
+      },
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": "done"
+}

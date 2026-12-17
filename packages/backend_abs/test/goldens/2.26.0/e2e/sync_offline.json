@@ -1,0 +1,31 @@
+{
+  "requests": [
+    {
+      "method": "POST",
+      "path": "api/session/local-all",
+      "body": {
+        "sessions": [
+          {
+            "id": "session-1",
+            "libraryItemId": "c83471e9-e0cd-4d97-8549-7cae00465087",
+            "episodeId": null,
+            "displayTitle": "First Book",
+            "displayAuthor": "Ada Writer",
+            "duration": 1800.0,
+            "startTime": 60.0,
+            "currentTime": 300.0,
+            "timeListening": 240.0,
+            "startedAt": 1767322800000,
+            "updatedAt": 1767323040000,
+            "playMethod": 3,
+            "mediaPlayer": "vaani"
+          }
+        ]
+      },
+      "headers": {
+        "authorization": "Bearer"
+      }
+    }
+  ],
+  "result": "done"
+}

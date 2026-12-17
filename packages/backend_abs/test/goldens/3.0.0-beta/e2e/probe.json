@@ -1,0 +1,28 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "status"
+    }
+  ],
+  "result": {
+    "backendKind": "audiobookshelf",
+    "url": "http://server/abs",
+    "version": "3.0.0-beta",
+    "name": null,
+    "authMethods": [
+      "password",
+      "apiKey"
+    ],
+    "oidcButtonText": null,
+    "capabilities": [
+      "apiKeyLogin",
+      "refreshTokens",
+      "collapseSeries",
+      "batchProgressUpdate",
+      "offlineSessionSync",
+      "hideFromContinueListening",
+      "ebookProgress"
+    ]
+  }
+}
