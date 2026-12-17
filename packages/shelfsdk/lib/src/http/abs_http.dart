@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
@@ -145,6 +146,8 @@ final class AbsHttp {
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       if (status == 401 || status == 403) {
+        // Dead tokens: later 401s fail at once instead of retrying them.
+        if (_refreshToken == current) setTokens(null, null);
         throw const AbsAuthException('refresh refused');
       }
       throw _map(e);
@@ -168,11 +171,12 @@ final class AbsHttp {
 }
 
 /// Normalizes a server address to its root with a trailing `/`, dropping
-/// query, fragment and user info.
+/// query and fragment. User info stays: dart:io sends it as basic auth.
 Uri serverRoot(Uri url) {
   final path = url.path.endsWith('/') ? url.path : '${url.path}/';
   return Uri(
     scheme: url.scheme,
+    userInfo: url.userInfo.isEmpty ? null : url.userInfo,
     host: url.host,
     port: url.hasPort ? url.port : null,
     path: path,
@@ -210,9 +214,7 @@ AbsException _map(DioException e) {
 String? _bodyText(Object? data) => switch (data) {
   null => null,
   final String s => s,
-  final List<int> bytes => String.fromCharCodes(
-    bytes.take(AbsHttpException.maxBody),
-  ),
+  final List<int> bytes => utf8.decode(bytes, allowMalformed: true),
   final other => other.toString(),
 };
 
@@ -247,7 +249,9 @@ final class _AuthInterceptor extends Interceptor {
     try {
       // Another request may have refreshed while this one was in flight.
       final sent = options.headers['Authorization'];
-      if (sent == 'Bearer ${_http.accessToken}') await _http._refresh();
+      if (sent == null || sent == 'Bearer ${_http.accessToken}') {
+        await _http._refresh();
+      }
       options.extra[_extraRetried] = true;
       options.headers['Authorization'] = 'Bearer ${_http.accessToken}';
       // Logout names the refresh token, which was just renewed.

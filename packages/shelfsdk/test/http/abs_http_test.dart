@@ -90,10 +90,10 @@ void main() {
     },
   );
 
-  test('serverRoot drops user info and query, adds the trailing slash', () {
+  test('serverRoot keeps user info, drops query, adds the trailing slash', () {
     expect(
       serverRoot(Uri.parse('https://u:p@host:8443/abs?x=1#f')).toString(),
-      'https://host:8443/abs/',
+      'https://u:p@host:8443/abs/',
     );
     expect(serverRoot(Uri.parse('http://host')).toString(), 'http://host/');
   });
@@ -147,6 +147,75 @@ void main() {
     final http = client(server);
     await http.send('POST', 'logout', headers: {'x-refresh-token': 'r1'});
     expect(server.requests.last.headers['x-refresh-token'], 'r2');
+  });
+
+  test('with no access token but a refresh token, a 401 refreshes', () async {
+    final server = FakeServer(rotatingServer());
+    final http = client(server, access: null);
+    expect((await http.send('GET', 'api/me')).data, {'ok': true});
+    expect(server.requests.last.headers['Authorization'], 'Bearer a2');
+  });
+
+  test('after a refused refresh, later 401s do not refresh again', () async {
+    final server = FakeServer(rotatingServer());
+    final http = client(server, refresh: 'stale');
+    await expectLater(
+      http.send('GET', 'api/me'),
+      throwsA(isA<AbsAuthException>()),
+    );
+    server.requests.clear();
+    await expectLater(
+      http.send('GET', 'api/me'),
+      throwsA(isA<AbsAuthException>()),
+    );
+    expect(server.paths, ['/abs/api/me']);
+  });
+
+  test('an error body read as bytes is decoded as UTF-8', () async {
+    final server = FakeServer(
+      (_) => ResponseBody.fromBytes(utf8.encode('Fehler: Hörbuch'), 500),
+    );
+    final http = client(server);
+    await expectLater(
+      http.send('GET', 'api/x', responseType: ResponseType.bytes),
+      throwsA(
+        isA<AbsHttpException>().having(
+          (e) => e.body,
+          'body',
+          'Fehler: Hörbuch',
+        ),
+      ),
+    );
+  });
+
+  test('cutting an error body never splits a character', () {
+    final e = AbsHttpException(
+      method: 'GET',
+      path: 'p',
+      statusCode: 500,
+      body: '${'x' * (AbsHttpException.maxBody - 1)}😀tail',
+    );
+    expect(e.body, 'x' * (AbsHttpException.maxBody - 1));
+  });
+
+  test('a GET cancelled while waiting to retry stops at once', () async {
+    final cancel = CancelToken();
+    final server = FakeServer((r) {
+      Timer(const Duration(milliseconds: 50), cancel.cancel);
+      throw offline(r);
+    });
+    final http = AbsHttp(
+      baseUrl: Uri.parse('https://host'),
+      adapter: server,
+      retryDelay: const Duration(seconds: 5),
+    );
+    final watch = Stopwatch()..start();
+    await expectLater(
+      http.send('GET', 'api/me', cancelToken: cancel),
+      throwsA(isA<AbsException>()),
+    );
+    expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    expect(server.requests, hasLength(1));
   });
 
   test('a refused refresh means signed out', () async {

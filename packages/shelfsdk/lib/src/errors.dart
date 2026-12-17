@@ -39,9 +39,13 @@ final class AbsHttpException extends AbsException {
 
   static const maxBody = 2048;
 
-  static String? _cut(String? body) => body == null || body.length <= maxBody
-      ? body
-      : body.substring(0, maxBody);
+  static String? _cut(String? body) {
+    if (body == null || body.length <= maxBody) return body;
+    // Don't end on the first half of a surrogate pair (emoji etc.).
+    final last = body.codeUnitAt(maxBody - 1);
+    final end = last >= 0xD800 && last <= 0xDBFF ? maxBody - 1 : maxBody;
+    return body.substring(0, end);
+  }
 }
 
 /// The session is over: the server refused the token and a refresh, or there

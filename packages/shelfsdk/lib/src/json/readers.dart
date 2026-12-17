@@ -1,9 +1,13 @@
 import '../errors.dart';
+import 'dates.dart';
 import 'drift.dart';
 
 typedef JsonMap = Map<String, Object?>;
 
 final _paths = Expando<String>('json path');
+
+/// The largest distance from the epoch a [DateTime] can hold.
+const _maxEpochMs = 8640000000000000;
 
 /// Tolerant field readers for server replies.
 ///
@@ -41,26 +45,24 @@ extension JsonReaders on JsonMap {
     _ => _drift(key, 'String'),
   };
 
+  /// A finite number, given as a number or a numeric string. NaN and
+  /// infinities count as wrong: converting them throws.
+  num? _number(String key, String expected) {
+    final n = switch (this[key]) {
+      null => null,
+      final num v => v,
+      final String v => num.tryParse(v.trim()),
+      _ => null,
+    };
+    if (n != null && n.isFinite) return n;
+    return this[key] == null ? null : _drift(key, expected);
+  }
+
   /// Accepts whole or fractional numbers (truncated) and numeric strings.
-  int? int_(String key) => switch (this[key]) {
-    null => null,
-    final int v => v,
-    final double v when v.isFinite => v.toInt(),
-    final String v when num.tryParse(v.trim()) != null => num.parse(
-      v.trim(),
-    ).toInt(),
-    _ => _drift(key, 'int'),
-  };
+  int? int_(String key) => _number(key, 'int')?.toInt();
 
   /// Accepts numbers and numeric strings.
-  double? double_(String key) => switch (this[key]) {
-    null => null,
-    final num v => v.toDouble(),
-    final String v when double.tryParse(v.trim()) != null => double.parse(
-      v.trim(),
-    ),
-    _ => _drift(key, 'double'),
-  };
+  double? double_(String key) => _number(key, 'double')?.toDouble();
 
   /// Accepts `true`/`false`, `1`/`0`, and those as strings.
   bool? bool_(String key) => switch (this[key]) {
@@ -74,7 +76,19 @@ extension JsonReaders on JsonMap {
   /// Epoch milliseconds, as a number or numeric string, to local time.
   DateTime? dateMs(String key) => switch (int_(key)) {
     null => null,
-    final ms => DateTime.fromMillisecondsSinceEpoch(ms),
+    final ms when ms.abs() <= _maxEpochMs =>
+      DateTime.fromMillisecondsSinceEpoch(ms),
+    _ => _drift(key, 'epoch ms'),
+  };
+
+  /// A date given as epoch ms or as free text ([parseLooseDate]: RSS, ISO,
+  /// a bare year). Blank text is silent; unreadable text is reported.
+  DateTime? dateLoose(String key) => switch (this[key]) {
+    null => null,
+    num _ => dateMs(key),
+    final String v when v.trim().isEmpty => null,
+    final String v => parseLooseDate(v) ?? _drift(key, 'date'),
+    _ => _drift(key, 'date'),
   };
 
   /// Seconds, possibly fractional, to a [Duration] with microsecond detail.
@@ -174,11 +188,14 @@ extension JsonReaders on JsonMap {
     return _drift(key, T.toString()) ?? fallback;
   }
 
-  /// An identity field. Throws [AbsParseException] when it is missing, empty
-  /// or not a string or number.
+  /// An identity field. Throws [AbsParseException] when it is missing, blank
+  /// or not a string or number. A whole double reads like the int (`12`).
   String id(String key) => switch (this[key]) {
-    final String v when v.isNotEmpty => v,
-    final num v => v.toString(),
+    final String v when v.trim().isNotEmpty => v,
+    final int v => '$v',
+    final double v when v.isFinite && v == v.truncateToDouble() =>
+      '${v.toInt()}',
+    final double v when v.isFinite => '$v',
     _ => throw AbsParseException(
       'missing id `$key`',
       location: _childPath(key),

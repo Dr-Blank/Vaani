@@ -93,6 +93,33 @@ void main() {
     expect(events, hasLength(1));
   });
 
+  group('dateLoose', () {
+    test('epoch ms, ISO, RSS and a bare year', () {
+      expect(
+        j({'a': 1700000000000}).dateLoose('a'),
+        DateTime.fromMillisecondsSinceEpoch(1700000000000),
+      );
+      expect(
+        j({'a': '2024-01-02T03:04:05Z'}).dateLoose('a'),
+        DateTime.utc(2024, 1, 2, 3, 4, 5),
+      );
+      expect(
+        j({'a': 'Tue, 2 Jan 2024 10:00:00 +0100'}).dateLoose('a'),
+        DateTime.utc(2024, 1, 2, 9),
+      );
+      expect(j({'a': '2019'}).dateLoose('a'), DateTime(2019));
+      expect(events, isEmpty);
+    });
+    test('missing and blank are silent, unreadable text reports', () {
+      expect(j({}).dateLoose('a'), isNull);
+      expect(j({'a': '  '}).dateLoose('a'), isNull);
+      expect(events, isEmpty);
+      expect(j({'a': 'someday'}).dateLoose('a'), isNull);
+      expect(j({'a': true}).dateLoose('a'), isNull);
+      expect(events, hasLength(2));
+    });
+  });
+
   test('durationSec keeps fractions to the microsecond', () {
     expect(
       j({'a': 1.5}).durationSec('a'),
@@ -238,6 +265,30 @@ void main() {
         );
       }
     });
+  });
+
+  group('values that would throw are reported, not thrown', () {
+    test('non-finite or overflowing numbers', () {
+      expect(j({'a': 'Infinity'}).int_('a'), isNull);
+      expect(j({'a': '1e400'}).int_('a'), isNull);
+      expect(j({'a': double.nan}).int_('a'), isNull);
+      expect(j({'a': 'NaN'}).double_('a'), isNull);
+      expect(j({'a': '-Infinity'}).double_('a'), isNull);
+      expect(j({'a': 'NaN'}).durationSec('a'), isNull);
+      expect(events, hasLength(6));
+    });
+    test('a date outside the representable range', () {
+      expect(j({'a': 9000000000000000}).dateMs('a'), isNull);
+      expect(events, hasLength(1));
+    });
+  });
+
+  test('id gives a whole double the same id as the int', () {
+    expect(j({'id': 12.0}).id('id'), '12');
+  });
+
+  test('a blank id throws', () {
+    expect(() => j({'id': '  '}).id('id'), throwsA(isA<AbsParseException>()));
   });
 
   test('a throwing reporter makes drift fail loudly', () {
