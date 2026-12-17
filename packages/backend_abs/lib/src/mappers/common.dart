@@ -2,24 +2,16 @@ import 'package:vaani_domain/vaani_domain.dart';
 
 /// Builds URLs on one ABS server. Holds no credentials.
 class AbsUrls {
-  AbsUrls(Uri server)
-    : base = Uri(
-        scheme: server.scheme,
-        userInfo: server.userInfo.isEmpty ? null : server.userInfo,
-        host: server.host,
-        port: server.hasPort ? server.port : null,
-        path: server.path.endsWith('/')
-            ? server.path.substring(0, server.path.length - 1)
-            : server.path,
-      );
+  AbsUrls(Uri server) : _root = serverRoot(server);
+
+  final Uri _root;
 
   /// The server root, without a trailing slash or query.
-  final Uri base;
+  Uri get base =>
+      _root.replace(path: _root.path.substring(0, _root.path.length - 1));
 
-  Uri resolve(String path, [Map<String, String>? query]) => base.replace(
-    path: '${base.path}$path',
-    queryParameters: query == null || query.isEmpty ? null : query,
-  );
+  Uri resolve(String path, [Map<String, String>? query]) =>
+      resolveOnServer(_root, path, query);
 
   ImageRef itemCover(String itemId) => ImageRef(
     path: 'api/items/$itemId/cover',

@@ -20,3 +20,4 @@ export 'src/models/progress.dart';
 export 'src/models/query.dart';
 export 'src/models/shelf.dart';
 export 'src/models/user.dart';
+export 'src/urls.dart';

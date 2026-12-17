@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../ids.dart';
+import '../urls.dart';
 
 part 'media.freezed.dart';
 part 'media.g.dart';
@@ -33,21 +34,11 @@ abstract class ImageRef with _$ImageRef {
 
   /// The image's URL on [server], which may sit under a reverse-proxy
   /// subpath. The server's own query and fragment are dropped.
-  Uri resolve(Uri server, {int? width, ImageFormat? format}) {
-    final root = server.path.endsWith('/') ? server.path : '${server.path}/';
-    final query = {
-      if (width != null && widthParam != null) widthParam!: '$width',
-      if (format != null && formatParam != null) formatParam!: format.name,
-    };
-    return Uri(
-      scheme: server.scheme,
-      userInfo: server.userInfo.isEmpty ? null : server.userInfo,
-      host: server.host,
-      port: server.hasPort ? server.port : null,
-      path: '$root$path',
-      queryParameters: query.isEmpty ? null : query,
-    );
-  }
+  Uri resolve(Uri server, {int? width, ImageFormat? format}) =>
+      resolveOnServer(server, path, {
+        if (width != null && widthParam != null) widthParam!: '$width',
+        if (format != null && formatParam != null) formatParam!: format.name,
+      });
 }
 
 /// Some servers (Plex) give names only, so [id] is optional.
