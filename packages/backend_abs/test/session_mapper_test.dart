@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:backend_abs/src/mappers/common.dart';
 import 'package:backend_abs/src/mappers/sessions.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:test/test.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -25,7 +25,7 @@ PlaybackSession _session(int playMethod, {String? contentUrl}) {
   }
   return mapPlaybackSession(
     _urls,
-    abs.PlaybackSession.fromJson(json) as abs.PlaybackSessionExpanded,
+    abs.PlaybackSession(json),
     authHeaders: _auth,
   );
 }
@@ -62,7 +62,7 @@ void main() {
         sdkVersion: '34',
         supportedMimeTypes: ['audio/mpeg'],
       ),
-    ).toJson()!;
+    ).toJson();
     expect(request['forceDirectPlay'], isNot(true));
     expect(request['supportedMimeTypes'], ['audio/mpeg']);
     expect(request['deviceInfo'], {

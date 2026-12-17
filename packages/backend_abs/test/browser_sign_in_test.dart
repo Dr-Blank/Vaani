@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:backend_abs/backend_abs.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:test/test.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 import 'fixtures.dart';
+import 'mock_adapter.dart';
 
 const _version = '2.38.0';
 final _base = Uri.parse('https://abs.test');
@@ -32,7 +32,7 @@ class _Server {
   http.Request last(String path) =>
       requests.lastWhere((r) => r.url.path == path);
 
-  late final client = MockClient((request) async {
+  late final adapter = MockAdapter((request) async {
     requests.add(request);
     final query = request.url.queryParameters;
     switch (request.url.path) {
@@ -77,33 +77,11 @@ class _Server {
     _base,
     redirectUri: _redirect,
     clientId: 'Vaani',
-    client: client,
+    adapter: adapter,
   );
 
-  /// Starts as the app does, with a client the sign-in owns; [closed] tells
-  /// whether the sign-in closed it.
-  Future<BrowserSignIn> startOwning() => http.runWithClient(
-    () =>
-        startAbsBrowserSignIn(_base, redirectUri: _redirect, clientId: 'Vaani'),
-    () => owned,
-  );
-
-  late final owned = _ClosingClient(client);
-  bool get closed => owned.closed;
-}
-
-class _ClosingClient extends http.BaseClient {
-  _ClosingClient(this._inner);
-
-  final http.Client _inner;
-  bool closed = false;
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) =>
-      _inner.send(request);
-
-  @override
-  void close() => closed = true;
+  /// Whether the sign-in let go of its connection.
+  bool get closed => adapter.closed;
 }
 
 void main() {
@@ -128,10 +106,9 @@ void main() {
     // PKCE: the verifier sent at the end matches the challenge sent first.
     expect(
       openid['code_challenge'],
-      abs.base64URLEncode(
-        abs.toSha256(callback.url.queryParameters['code_verifier']!),
-      ),
+      abs.pkceChallenge(callback.url.queryParameters['code_verifier']!),
     );
+    expect(server.closed, isFalse, reason: 'the backend keeps using it');
   });
 
   test('a redirect URI the server refuses is named in the error', () async {
@@ -142,7 +119,7 @@ void main() {
         _base,
         redirectUri: Uri.parse('other://callback'),
         clientId: 'Vaani',
-        client: server.client,
+        adapter: server.adapter,
       ),
       throwsA(
         isA<RedirectUriNotAllowedException>().having(
@@ -177,7 +154,7 @@ void main() {
   group('the client is closed', () {
     test('after a redirect carrying an error', () async {
       final server = _Server();
-      final signIn = await server.startOwning();
+      final signIn = await server.start();
 
       await expectLater(
         signIn.complete(
@@ -190,7 +167,7 @@ void main() {
 
     test('after a redirect with another state', () async {
       final server = _Server();
-      final signIn = await server.startOwning();
+      final signIn = await server.start();
 
       await expectLater(
         signIn.complete(
@@ -203,7 +180,7 @@ void main() {
 
     test('when cancelled', () async {
       final server = _Server();
-      final signIn = await server.startOwning();
+      final signIn = await server.start();
 
       signIn.cancel();
 
@@ -219,7 +196,7 @@ void main() {
     test('a sign-in page that is no web address ($page) is refused', () async {
       final server = _Server(signInPage: Uri.parse(page));
 
-      await expectLater(server.startOwning(), throwsA(isA<ServerException>()));
+      await expectLater(server.start(), throwsA(isA<ServerException>()));
       expect(server.closed, true);
     });
   }

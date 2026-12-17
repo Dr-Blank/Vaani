@@ -10,13 +10,6 @@ extension type const User(JsonMap _j) {
   bool get isActive => _j.bool_('isActive') ?? true;
   bool get isLocked => _j.bool_('isLocked') ?? false;
 
-  /// Only in login replies with `x-return-tokens`.
-  String? get accessToken => _j.str('accessToken');
-  String? get refreshToken => _j.str('refreshToken');
-
-  /// The old non-expiring token; still sent by 2.x servers.
-  String? get legacyToken => _j.str('token');
-
   /// Missing on minified users.
   UserPermissions? get permissions => switch (_j.objOrNull('permissions')) {
     final p? => UserPermissions(p),

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../errors.dart';
 import '../http/abs_http.dart';
 import '../json/readers.dart';
+import '../socket/abs_socket.dart';
 import 'auth.dart';
 import 'items.dart';
 import 'libraries.dart';
@@ -12,9 +13,14 @@ import 'me.dart';
 /// An Audiobookshelf server, by area: `client.libraries.items(...)`.
 /// Calls return views over the reply or throw an [AbsException].
 final class AbsClient {
-  AbsClient(this.http);
+  /// [socketConnector] replaces the socket.io connection, for tests.
+  AbsClient(this.http, {SocketConnector? socketConnector})
+    : socket = AbsSocket(http, connector: socketConnector);
 
   final AbsHttp http;
+
+  /// Live events; connects on first listen.
+  final AbsSocket socket;
 
   late final auth = AuthArea(this);
   late final me = MeArea(this);
@@ -29,7 +35,10 @@ final class AbsClient {
 
   Uri get baseUrl => http.baseUrl;
 
-  void close() => http.close();
+  void close() {
+    socket.close();
+    http.close();
+  }
 
   /// A request whose reply is one JSON object; [label] names it in drift
   /// reports (`item`, `library items`).
@@ -52,7 +61,7 @@ final class AbsClient {
       auth: auth,
       cancelToken: cancelToken,
     );
-    if (response.data case final Map<String, Object?> json) {
+    if (jsonBody(response.data) case final Map<String, Object?> json) {
       return json.at(label);
     }
     throw AbsParseException(
@@ -69,7 +78,14 @@ final class AbsClient {
     required T Function(JsonMap json) read,
   }) async {
     final response = await http.send('GET', path);
-    return <String, Object?>{label: response.data}.list(label, read);
+    final data = jsonBody(response.data);
+    if (data is! List) {
+      throw AbsParseException(
+        'GET $path: expected a JSON list',
+        location: label,
+      );
+    }
+    return <String, Object?>{label: data}.list(label, read);
   }
 
   /// A request whose reply body does not matter (`OK`, or ignored).

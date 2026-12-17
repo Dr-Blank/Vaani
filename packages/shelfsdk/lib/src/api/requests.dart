@@ -118,8 +118,8 @@ final class PlayRequest {
     'deviceInfo': {
       'deviceId': deviceId,
       'clientName': clientName,
-      'clientVersion': clientVersion,
       'deviceName': ?deviceName,
+      'clientVersion': clientVersion,
       'manufacturer': ?manufacturer,
       'model': ?model,
       'sdkVersion': ?sdkVersion,

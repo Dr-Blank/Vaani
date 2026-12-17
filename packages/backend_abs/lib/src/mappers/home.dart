@@ -1,77 +1,95 @@
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:logging/logging.dart';
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:vaani_domain/vaani_domain.dart';
 
 import 'common.dart';
 import 'item.dart';
 import 'people.dart';
 
-Shelf mapShelf(
-  AbsUrls urls,
-  abs.Shelf shelf,
-  LibraryId library,
-) => switch (shelf) {
-  abs.LibraryItemShelf(:final entities)
-      when shelf.type == abs.ShelfType.episode =>
-    EpisodeShelf(
+final _logger = Logger('AbsBackend');
+
+/// Null for a shelf of a type this app does not know, or one without a
+/// list of entries.
+Shelf? mapShelf(AbsUrls urls, abs.Shelf shelf, LibraryId library) {
+  if (shelf.raw['entities'] is! List) {
+    _logger.warning('Skipping shelf ${shelf.id}: no entities');
+    return null;
+  }
+  return switch (shelf.type) {
+    abs.ShelfType.episode => EpisodeShelf(
       id: shelf.id,
       label: shelf.label,
-      entries: [
-        for (final item in entities)
-          if (_recentEpisode(item) case final episode?)
-            if (mapItemSummary(urls, item) case final PodcastSummary podcast)
-              EpisodeEntry(podcast: podcast, episode: mapEpisode(episode)),
-      ],
+      entries: mapEach(
+        shelf.entities(abs.LibraryItem.new),
+        (item) => switch ((item.recentEpisode, mapItemSummary(urls, item))) {
+          (final episode?, final PodcastSummary podcast) => EpisodeEntry(
+            podcast: podcast,
+            episode: mapEpisode(episode),
+          ),
+          _ => null,
+        },
+      ),
     ),
-  abs.LibraryItemShelf(:final entities) => ItemShelf(
-    id: shelf.id,
-    label: shelf.label,
-    entries: [for (final item in entities) mapItemSummary(urls, item)],
-  ),
-  abs.SeriesShelf(:final entities) => SeriesShelf(
-    id: shelf.id,
-    label: shelf.label,
-    entries: [
-      for (final series in entities)
-        mapSeriesDetail(urls, series, library: library),
-    ],
-  ),
-  abs.AuthorShelf(:final entities) => AuthorShelf(
-    id: shelf.id,
-    label: shelf.label,
-    entries: [
-      for (final author in entities) mapAuthor(urls, author, library: library),
-    ],
-  ),
-  _ => ItemShelf(id: shelf.id, label: shelf.label),
-};
+    abs.ShelfType.book || abs.ShelfType.podcast => ItemShelf(
+      id: shelf.id,
+      label: shelf.label,
+      entries: mapItemSummaries(urls, shelf.entities(abs.LibraryItem.new)),
+    ),
+    abs.ShelfType.series => SeriesShelf(
+      id: shelf.id,
+      label: shelf.label,
+      entries: mapEach(
+        shelf.entities(abs.Series.new),
+        (series) => mapSeriesDetail(urls, series, library: library),
+      ),
+    ),
+    abs.ShelfType.authors => AuthorShelf(
+      id: shelf.id,
+      label: shelf.label,
+      entries: mapEach(
+        shelf.entities(abs.Author.new),
+        (author) => mapAuthor(urls, author, library: library),
+      ),
+    ),
+    abs.ShelfType.unknown => null,
+  };
+}
 
+/// A book library's reply fills `book`, a podcast library's `podcast`.
 SearchResults mapSearch(
   AbsUrls urls,
-  abs.LibrarySearchResponse response,
+  abs.SearchResponse response,
   LibraryId library,
-) => switch (response) {
-  abs.BookLibrarySearchResponse r => SearchResults(
-    books: [for (final hit in r.book) mapItemSummary(urls, hit.libraryItem)]
-        .whereType<BookSummary>()
-        .toList(),
-    authors: [
-      for (final author in r.authors) mapAuthor(urls, author, library: library),
-    ],
-    series: [
-      for (final series in r.series)
-        mapSeriesDetail(urls, series, library: library),
-    ],
-    narrators: [for (final narrator in r.narrators) mapNarrator(narrator)],
-    tags: [for (final tag in r.tags) tag.name],
-  ),
-  abs.PodcastLibrarySearchResponse r => SearchResults(
-    podcasts: [
-      for (final hit in r.podcast) mapItemSummary(urls, hit.libraryItem),
-    ].whereType<PodcastSummary>().toList(),
-    tags: [for (final tag in r.tags) tag.name],
-  ),
-  _ => const SearchResults(),
-};
-
-abs.PodcastEpisode? _recentEpisode(abs.LibraryItem item) =>
-    item.mapOrNull(null, minified: (item) => item.recentEpisode);
+) => response.raw.containsKey('book')
+    ? SearchResults(
+        books: mapItemSummaries(
+          urls,
+          response.book,
+        ).whereType<BookSummary>().toList(),
+        authors: [
+          for (final author in response.authors)
+            mapAuthor(urls, author, library: library),
+        ],
+        series: [
+          for (final hit in response.series)
+            mapSeriesDetail(
+              urls,
+              hit.series,
+              library: library,
+              books: hit.books,
+            ),
+        ],
+        narrators: [
+          for (final narrator in response.narrators) mapNarrator(narrator),
+        ],
+        tags: response.tags,
+      )
+    : response.raw.containsKey('podcast')
+    ? SearchResults(
+        podcasts: mapItemSummaries(
+          urls,
+          response.podcast,
+        ).whereType<PodcastSummary>().toList(),
+        tags: response.tags,
+      )
+    : const SearchResults();

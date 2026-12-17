@@ -3,21 +3,21 @@ import 'dart:io';
 
 import 'package:backend_abs/backend_abs.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:test/test.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 import 'fixtures.dart';
+import 'mock_adapter.dart';
 
 const _version = '2.38.0';
 
 typedef _Routes = Map<String, http.Response Function(http.Request)>;
 
 /// A server that answers `/status` and `/api/me` from the fixtures, and
-/// [routes] for anything else.
-abs.AudiobookshelfApi _api([_Routes routes = const {}]) {
-  final client = MockClient((request) async {
+/// [routes] for anything else. [socket] stands in for the live connection.
+abs.AbsClient _api([_Routes routes = const {}, abs.SocketConnector? socket]) {
+  final adapter = MockAdapter((request) async {
     final path = request.url.path;
     if (routes[path] case final route?) return route(request);
     final name = switch (path) {
@@ -28,11 +28,42 @@ abs.AudiobookshelfApi _api([_Routes routes = const {}]) {
     if (name == null) return http.Response('not found', 404);
     return http.Response(fixture(_version, name).readAsStringSync(), 200);
   });
-  return abs.AudiobookshelfApi(
-    baseUrl: Uri.parse('https://abs.test'),
-    token: 'token',
-    client: client,
+  return abs.AbsClient(
+    abs.AbsHttp(
+      baseUrl: Uri.parse('https://abs.test'),
+      accessToken: 'token',
+      adapter: adapter,
+    ),
+    socketConnector: socket,
   );
+}
+
+/// A socket the test sends events on.
+final class _Socket implements abs.SocketTransport {
+  final _handlers = <String, List<void Function(Object?)>>{};
+
+  void send(String event, Object? data) {
+    for (final handler in [...?_handlers[event]]) {
+      handler(data);
+    }
+  }
+
+  @override
+  void on(String event, void Function(Object? data) handler) =>
+      (_handlers[event] ??= []).add(handler);
+
+  @override
+  void off(String event, void Function(Object? data) handler) =>
+      _handlers[event]?.remove(handler);
+
+  @override
+  void emit(String event, Object? data) {}
+
+  @override
+  void connect() {}
+
+  @override
+  void dispose() {}
 }
 
 Future<AbsBackend> _backend([_Routes routes = const {}]) =>
@@ -119,7 +150,7 @@ void main() {
     Future<ServerInfo?> probe(http.Response Function() status) =>
         AbsBackend.probe(
           Uri.parse('https://abs.test'),
-          client: MockClient((request) async {
+          adapter: MockAdapter((request) async {
             expect(request.url.path, '/status');
             return status();
           }),
@@ -176,7 +207,7 @@ void main() {
   test('one unreadable library does not hide the others', () async {
     final body = _json('libraries');
     final libraries = body['libraries'] as List;
-    final broken = {...libraries.first as Map, 'lastUpdate': 'not a time'};
+    final broken = {...libraries.first as Map}..remove('id');
     final backend = await _backend({
       '/api/libraries': (_) => _ok({
         ...body,
@@ -188,6 +219,22 @@ void main() {
 
     expect(ids, hasLength(libraries.length - 1));
     expect(ids, isNot(contains((libraries.first as Map)['id'])));
+  });
+
+  test('a library of an unknown media type is left out', () async {
+    final body = _json('libraries');
+    final libraries = body['libraries'] as List;
+    final backend = await _backend({
+      '/api/libraries': (_) => _ok({
+        ...body,
+        'libraries': [
+          {...libraries.first as Map, 'mediaType': 'comics'},
+          ...libraries.skip(1),
+        ],
+      }),
+    });
+
+    expect(await backend.libraries.list(), hasLength(libraries.length - 1));
   });
 
   test('a broken shelf or book does not blank the home page', () async {
@@ -256,6 +303,50 @@ void main() {
       expect(await backend.progress.get(const ItemId('new')), isNull);
     });
 
+    test('a reply without the id it needs is ServerException', () async {
+      final backend = await _backend({
+        '/api/items/x': (_) =>
+            _ok({..._json('item__book_chapters')}..remove('id')),
+      });
+
+      expect(
+        backend.items.get(const ItemId('x')),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test('a listed item without an id is left out', () async {
+      final page = _json('library_items__book');
+      final items = page['results'] as List;
+      final backend = await _backend({
+        '/api/libraries/lib/items': (_) => _ok({
+          ...page,
+          'results': [
+            {...items.first as Map}..remove('id'),
+            ...items.skip(1),
+          ],
+        }),
+      });
+
+      final browsed = await backend.libraries.browse(
+        const ItemQuery(libraryId: LibraryId('lib')),
+      );
+
+      expect(browsed.items, hasLength(items.length - 1));
+    });
+
+    test('an item of an unknown media type is ServerException', () async {
+      final backend = await _backend({
+        '/api/items/x': (_) =>
+            _ok({..._json('item__book_chapters'), 'mediaType': 'comics'}),
+      });
+
+      expect(
+        backend.items.get(const ItemId('x')),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
     test('a dropped connection is NetworkException', () async {
       final backend = await _backend({
         '/api/libraries': (_) => throw http.ClientException('reset'),
@@ -270,8 +361,9 @@ void main() {
 
     test('a refused connection says so', () async {
       final backend = await _backend({
-        '/api/libraries': (_) => throw _SocketClientException(
-          const OSError('Connection refused', 111),
+        '/api/libraries': (_) => throw const SocketException(
+          'Connection refused',
+          osError: OSError('Connection refused', 111),
         ),
       });
 
@@ -429,15 +521,15 @@ void main() {
     test(
       'keep arriving after a listener re-subscribes during cancel',
       () async {
-        final api = _api();
-        final backend = await AbsBackend.connect(api);
+        final socket = _Socket();
+        final backend = await AbsBackend.connect(_api(const {}, (_) => socket));
         final events = backend.events.events;
 
         final cancelling = events.listen((_) {}).cancel();
         final received = <BackendEvent>[];
         final second = events.listen(received.add);
         await cancelling;
-        api.socket.socket.emitReserved(
+        socket.send(
           'library_added',
           (_json('libraries')['libraries'] as List).first,
         );
@@ -458,20 +550,4 @@ void main() {
       await subscription.cancel();
     });
   });
-}
-
-/// A socket error as package:http reports it: a ClientException that is
-/// also a SocketException.
-class _SocketClientException extends http.ClientException
-    implements SocketException {
-  _SocketClientException(this.osError) : super(osError.message);
-
-  @override
-  final OSError osError;
-
-  @override
-  InternetAddress? get address => null;
-
-  @override
-  int? get port => null;
 }

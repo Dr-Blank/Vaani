@@ -120,6 +120,8 @@ void main() {
       final r = await me.auth.login('listener', 'listener');
       readLogin(r);
       expect(r.user.username, 'listener');
+      expect(me.http.accessToken, isNotNull);
+      expect(me.http.refreshToken, isNotNull);
     });
     _call('authorize', () async => readLogin(await me.auth.authorize()));
   });

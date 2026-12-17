@@ -7,8 +7,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  http: ^1.6.0
-  json_annotation: ^4.12.0
+  dio: ^5.11.1
   logging: ^1.2.0
   shelfsdk:
     path: ../shelfsdk
@@ -16,5 +15,6 @@ dependencies:
     path: ../vaani_domain
 
 dev_dependencies:
+  http: ^1.6.0
   lints: ^6.0.0
   test: ^1.32.0

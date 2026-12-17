@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:backend_abs/src/mappers/common.dart';
 import 'package:backend_abs/src/mappers/item.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:test/test.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -18,7 +18,7 @@ ItemDetail _bookPublishedOn(String publishedDate) {
   ((json['media'] as Map<String, dynamic>)['metadata']
           as Map<String, dynamic>)['publishedDate'] =
       publishedDate;
-  return mapItemDetail(_urls, abs.LibraryItem.fromJson(json));
+  return mapItemDetail(_urls, abs.LibraryItem(json));
 }
 
 void main() {

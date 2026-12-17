@@ -260,9 +260,6 @@ void readUser(User u) {
     ..type
     ..isActive
     ..isLocked
-    ..accessToken
-    ..refreshToken
-    ..legacyToken
     ..librariesAccessible;
   if (u.permissions case final p?) {
     p

@@ -303,6 +303,44 @@ void main() {
     );
   });
 
+  test('a refresh reply without a JSON content type still renews', () async {
+    final server = FakeServer((r) {
+      if (r.uri.path.endsWith('auth/refresh')) {
+        return ResponseBody.fromString(
+          jsonEncode({
+            'user': {'accessToken': 'a2', 'refreshToken': 'r2'},
+          }),
+          200,
+        );
+      }
+      return r.headers['Authorization'] == 'Bearer a2'
+          ? json({'ok': true})
+          : status(401);
+    });
+    final http = client(server);
+
+    await http.send('GET', 'api/me');
+
+    expect((http.accessToken, http.refreshToken), ('a2', 'r2'));
+  });
+
+  test('a reply labelled JSON that is not JSON is unreadable, not a network '
+      'error', () async {
+    final server = FakeServer(
+      (_) => ResponseBody.fromString(
+        '<html>proxy error</html>',
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      ),
+    );
+    await expectLater(
+      client(server).send('GET', 'api/libraries'),
+      throwsA(isA<AbsParseException>()),
+    );
+  });
+
   test('a cancelled request says so', () async {
     final server = FakeServer(
       (r) => throw DioException.requestCancelled(

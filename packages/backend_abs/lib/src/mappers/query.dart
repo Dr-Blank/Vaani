@@ -1,19 +1,18 @@
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:vaani_domain/vaani_domain.dart';
 
 /// Throws [UnsupportedException] for filters ABS can't apply by name alone.
-abs.GetLibrarysItemsReqParams itemsRequest(ItemQuery query) =>
-    abs.GetLibrarysItemsReqParams(
-      limit: query.limit,
-      page: query.page,
-      sort: _sortKeys[query.sort.field],
-      desc: query.sort.descending,
-      filter: switch (query.filter) {
-        null => null,
-        final filter => _filter(filter),
-      },
-      collapseSeries: query.collapseSeries,
-    );
+abs.ItemsQuery itemsRequest(ItemQuery query) => abs.ItemsQuery(
+  limit: query.limit,
+  page: query.page,
+  sort: _sortKeys[query.sort.field],
+  descending: query.sort.descending,
+  filter: switch (query.filter) {
+    null => null,
+    final filter => _filter(filter),
+  },
+  collapseSeries: query.collapseSeries,
+);
 
 const _sortKeys = {
   SortField.title: 'media.metadata.title',
@@ -28,25 +27,32 @@ const _sortKeys = {
   SortField.random: 'random',
 };
 
-abs.Filter _filter(ItemFilter filter) => switch (filter) {
-  AuthorFilter(:final author) => abs.AuthorFilter(
+/// A filter by series id, as a series page lists its books.
+String seriesFilter(SeriesId id) => abs.ItemsQuery.filterBy('series', id.value);
+
+String _filter(ItemFilter filter) => switch (filter) {
+  AuthorFilter(:final author) => abs.ItemsQuery.filterBy(
+    'authors',
     (author.id ?? _unsupported('author filter needs an author id')).value,
   ),
-  SeriesFilter(:final series) => abs.SeriesFilter(
-    (series.id ?? _unsupported('series filter needs a series id')).value,
+  SeriesFilter(:final series) => seriesFilter(
+    series.id ?? _unsupported('series filter needs a series id'),
   ),
-  NarratorFilter(:final name) => abs.NarratorFilter(name),
-  GenreFilter(:final name) => abs.GenreFilter(name),
-  TagFilter(:final name) => abs.TagFilter(name),
-  LanguageFilter(:final name) => abs.LanguageFilter(name),
+  NarratorFilter(:final name) => abs.ItemsQuery.filterBy('narrators', name),
+  GenreFilter(:final name) => abs.ItemsQuery.filterBy('genres', name),
+  TagFilter(:final name) => abs.ItemsQuery.filterBy('tags', name),
+  LanguageFilter(:final name) => abs.ItemsQuery.filterBy('languages', name),
   PublisherFilter() => _unsupported('publisher filter'),
-  ProgressFilter(:final state) => abs.ProgressFilter(switch (state) {
-    ProgressState.notStarted => abs.ProgressFilterValue.notStarted,
-    ProgressState.inProgress => abs.ProgressFilterValue.inProgress,
-    ProgressState.finished => abs.ProgressFilterValue.finished,
-    ProgressState.notFinished => abs.ProgressFilterValue.notFinished,
-  }),
-  IssuesFilter() => const abs.IssuesFilter(),
+  ProgressFilter(:final state) => abs.ItemsQuery.filterBy(
+    'progress',
+    switch (state) {
+      ProgressState.notStarted => 'not-started',
+      ProgressState.inProgress => 'in-progress',
+      ProgressState.finished => 'finished',
+      ProgressState.notFinished => 'not-finished',
+    },
+  ),
+  IssuesFilter() => 'issues',
 };
 
 Never _unsupported(String what) =>

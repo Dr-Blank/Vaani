@@ -19,10 +19,10 @@ include: package:lints/recommended.yaml
 #   rules:
 #     - camel_case_types
 
-# freezed reads json annotations placed on factory constructor parameters.
+# playground/ holds local throwaway scripts and is not checked in.
 analyzer:
-  errors:
-    invalid_annotation_target: ignore
+  exclude:
+    - playground/**
 
 # For more information about the core and recommended set of lints, see
 # https://dart.dev/go/core-lints

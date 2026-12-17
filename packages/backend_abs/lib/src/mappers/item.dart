@@ -1,146 +1,124 @@
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:logging/logging.dart';
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:vaani_domain/vaani_domain.dart';
 
 import 'common.dart';
 import 'progress.dart';
 
-ItemSummary mapItemSummary(
+final _logger = Logger('AbsBackend');
+
+/// Null for an item of a media type this app does not know; lists drop it.
+ItemSummary? mapItemSummary(
   AbsUrls urls,
   abs.LibraryItem item, {
   abs.MediaProgress? progress,
 }) {
   final media = item.media;
   final cover = media.coverPath == null ? null : urls.itemCover(item.id);
-  final progressJson = progress ?? _embeddedProgress(item);
-  final common = (
-    id: ItemId(item.id),
-    libraryId: LibraryId(item.libraryId),
-    addedAt: utc(item.addedAt),
-    updatedAt: utc(item.updatedAt),
-  );
+  final progressJson = progress ?? item.userMediaProgress;
+  final id = ItemId(item.id);
+  final libraryId = LibraryId(item.libraryId);
+  final addedAt = utc(item.addedAt);
+  final updatedAt = utc(item.updatedAt);
 
-  if (item.mediaType == abs.MediaType.podcast) {
-    final meta = _podcastMeta(media.metadata);
-    return PodcastSummary(
-      id: common.id,
-      libraryId: common.libraryId,
-      title: meta.title,
-      sortTitle: meta.sortTitle,
-      authors: [if (meta.author case final name?) AuthorRef(name: name)],
-      cover: cover,
-      addedAt: common.addedAt,
-      updatedAt: common.updatedAt,
-      genres: media.metadata.genres,
-      tags: media.tags,
-      explicit: media.metadata.explicit,
-      numEpisodes: switch (media) {
-        abs.PodcastMinified(:final numEpisodes) => numEpisodes,
-        abs.Podcast(:final episodes) ||
-        abs.PodcastExpanded(:final episodes) => episodes.length,
-        _ => 0,
-      },
-    );
+  switch (item.mediaType) {
+    case abs.MediaType.unknown:
+      _logger.warning('Skipping item ${item.id}: unknown media type');
+      return null;
+    case abs.MediaType.podcast:
+      final meta = media.metadata;
+      return PodcastSummary(
+        id: id,
+        libraryId: libraryId,
+        title: meta.title ?? '',
+        sortTitle: nonEmpty(meta.titleIgnorePrefix),
+        authors: [
+          if (nonEmpty(meta.author) case final name?) AuthorRef(name: name),
+        ],
+        cover: cover,
+        addedAt: addedAt,
+        updatedAt: updatedAt,
+        genres: meta.genres,
+        tags: media.tags,
+        explicit: meta.explicit,
+        // Minified podcasts count their episodes; others list them.
+        numEpisodes: media.numEpisodes ?? media.episodes.length,
+      );
+    case abs.MediaType.book:
+      final meta = mapBookMeta(media.metadata);
+      return BookSummary(
+        id: id,
+        libraryId: libraryId,
+        title: meta.title,
+        subtitle: meta.subtitle,
+        sortTitle: meta.sortTitle,
+        authors: meta.authors,
+        narrators: meta.narrators,
+        series: meta.series,
+        cover: cover,
+        // Full books carry no total; their audio files add up to it.
+        duration:
+            media.duration ??
+            _playable(
+              media.audioFiles,
+            ).fold<Duration>(Duration.zero, (sum, file) => sum + file.duration),
+        addedAt: addedAt,
+        updatedAt: updatedAt,
+        genres: meta.genres,
+        tags: media.tags,
+        explicit: meta.explicit,
+        hasEbook: media.ebookFormat != null || media.ebookFile != null,
+        collapsedSeries: switch (item.collapsedSeries) {
+          final series? => CollapsedSeries(
+            id: SeriesId(series.id),
+            name: series.name,
+            numBooks: series.numBooks,
+          ),
+          null => null,
+        },
+        progress: progressJson == null ? null : mapProgress(progressJson),
+      );
   }
-
-  final meta = mapBookMeta(media.metadata);
-  return BookSummary(
-    id: common.id,
-    libraryId: common.libraryId,
-    title: meta.title,
-    subtitle: meta.subtitle,
-    sortTitle: meta.sortTitle,
-    authors: meta.authors,
-    narrators: meta.narrators,
-    series: meta.series,
-    cover: cover,
-    duration: switch (media) {
-      abs.BookMinified(:final duration) ||
-      abs.BookExpanded(:final duration) => duration,
-      abs.Book(:final audioFiles) =>
-        audioFiles
-            .where((file) => !file.exclude)
-            .fold<Duration>(Duration.zero, (sum, file) => sum + file.duration),
-      _ => null,
-    },
-    addedAt: common.addedAt,
-    updatedAt: common.updatedAt,
-    genres: meta.genres,
-    tags: media.tags,
-    explicit: meta.explicit,
-    hasEbook: switch (media) {
-      abs.BookMinified(:final ebookFormat) => ebookFormat != null,
-      abs.Book(:final ebookFile) ||
-      abs.BookExpanded(:final ebookFile) => ebookFile != null,
-      _ => false,
-    },
-    collapsedSeries: _collapsedSeries(item),
-    progress: progressJson == null ? null : mapProgress(progressJson),
-  );
 }
+
+/// Items of known media types and with ids, in order.
+List<ItemSummary> mapItemSummaries(
+  AbsUrls urls,
+  Iterable<abs.LibraryItem> items,
+) => mapEach(items, (item) => mapItemSummary(urls, item));
 
 ItemDetail mapItemDetail(AbsUrls urls, abs.LibraryItem item) {
   final summary = mapItemSummary(urls, item);
   final files = [
-    for (final file
-        in item.mapOrNull(
-              (item) => item.libraryFiles,
-              expanded: (item) => item.libraryFiles,
-            ) ??
-            const <abs.LibraryFile>[])
+    for (final file in item.libraryFiles)
       LibraryFile(
         fileName: file.metadata.filename,
-        fileType: file.fileType.name,
+        fileType: file.fileType,
         size: file.metadata.size,
       ),
   ];
   final media = item.media;
 
   switch (summary) {
+    case null:
+      throw ServerException(
+        status: 200,
+        message: 'item ${item.id} has an unknown media type',
+      );
     case PodcastSummary():
       final meta = media.metadata;
       return PodcastDetail(
         podcast: summary,
         description: nonEmpty(meta.description),
         language: nonEmpty(meta.language),
-        feedUrl: switch (meta) {
-          abs.PodcastMetadata(:final feedUrl) ||
-          abs.PodcastMetadataExpanded(:final feedUrl) => feedUrl,
-          _ => null,
-        },
-        autoDownload: switch (media) {
-          abs.Podcast(:final autoDownloadEpisodes) ||
-          abs.PodcastExpanded(:final autoDownloadEpisodes) ||
-          abs.PodcastMinified(
-            :final autoDownloadEpisodes,
-          ) => autoDownloadEpisodes,
-          _ => false,
-        },
-        episodes: switch (media) {
-          abs.Podcast(:final episodes) ||
-          abs.PodcastExpanded(
-            :final episodes,
-          ) => [for (final episode in episodes) mapEpisode(episode)],
-          _ => const [],
-        },
+        feedUrl: _uri(meta.feedUrl),
+        autoDownload: media.autoDownloadEpisodes,
+        episodes: [for (final episode in media.episodes) mapEpisode(episode)],
         files: files,
       );
     case BookSummary():
       final meta = mapBookMeta(media.metadata);
-      final (chapters, tracks, ebook) = switch (media) {
-        abs.BookExpanded(
-          :final chapters,
-          :final tracks,
-          :final audioFiles,
-          :final ebookFile,
-        ) =>
-          (chapters, _expandedTracks(tracks, audioFiles), ebookFile),
-        abs.Book(:final chapters, :final audioFiles, :final ebookFile) => (
-          chapters,
-          _tracksFromFiles(audioFiles),
-          ebookFile,
-        ),
-        _ => (const <abs.BookChapter>[], const <TrackInfo>[], null),
-      };
+      final ebook = media.ebookFile;
       return BookDetail(
         book: summary,
         description: nonEmpty(meta.description),
@@ -151,8 +129,11 @@ ItemDetail mapItemDetail(AbsUrls urls, abs.LibraryItem item) {
         isbn: nonEmpty(meta.isbn),
         asin: nonEmpty(meta.asin),
         abridged: meta.abridged,
-        chapters: [for (final chapter in chapters) mapChapter(chapter)],
-        tracks: tracks,
+        chapters: [for (final chapter in media.chapters) mapChapter(chapter)],
+        // Expanded books list their tracks; full books only audio files.
+        tracks: media.raw['tracks'] is List
+            ? _expandedTracks(media.tracks, media.audioFiles)
+            : _tracksFromFiles(media.audioFiles),
         ebook: ebook == null
             ? null
             : EbookFile(
@@ -165,12 +146,18 @@ ItemDetail mapItemDetail(AbsUrls urls, abs.LibraryItem item) {
   }
 }
 
+Uri? _uri(String? text) => switch (nonEmpty(text)) {
+  final text? => Uri.tryParse(text),
+  null => null,
+};
+
 Episode mapEpisode(abs.PodcastEpisode episode) {
   final file = episode.audioFile;
-  final duration = switch (episode) {
-    abs.PodcastEpisodeExpanded(:final duration) => duration,
-    _ => file.duration,
-  };
+  // Expanded episodes (with a track) carry their duration; others only
+  // through their audio file.
+  final duration = episode.audioTrack != null
+      ? episode.duration
+      : file?.duration;
   return Episode(
     id: EpisodeId(episode.id),
     itemId: ItemId(episode.libraryItemId),
@@ -182,37 +169,38 @@ Episode mapEpisode(abs.PodcastEpisode episode) {
     publishedAt: utcOrNull(episode.publishedAt),
     duration: duration,
     description: nonEmpty(episode.description),
-    track: TrackInfo(
-      index: 1,
-      startOffset: Duration.zero,
-      duration: duration,
-      mimeType: file.mimeType,
-      codec: nonEmpty(file.codec),
-      size: file.metadata.size,
-      fileName: file.metadata.filename,
-    ),
+    track: file == null
+        ? null
+        : TrackInfo(
+            index: 1,
+            startOffset: Duration.zero,
+            duration: duration ?? file.duration,
+            mimeType: file.mimeType,
+            codec: nonEmpty(file.codec),
+            size: file.metadata.size,
+            fileName: file.metadata.filename,
+          ),
   );
 }
 
 /// An episode in the feed but not on the server. It has no server id yet, so
 /// its enclosure URL stands in.
-Episode mapFeedEpisode(ItemId podcast, abs.PodcastFeedEpisode episode) =>
-    Episode(
-      id: feedEpisodeId(episode),
-      itemId: podcast,
-      title: episode.title,
-      subtitle: nonEmpty(episode.subtitle),
-      season: nonEmpty(episode.season),
-      episode: nonEmpty(episode.episode),
-      type: EpisodeType.values.asNameMap()[episode.episodeType],
-      publishedAt: utc(episode.publishedAt),
-      description: nonEmpty(episode.description),
-    );
+Episode mapFeedEpisode(ItemId podcast, abs.PodcastEpisode episode) => Episode(
+  id: feedEpisodeId(episode),
+  itemId: podcast,
+  title: episode.title,
+  subtitle: nonEmpty(episode.subtitle),
+  season: nonEmpty(episode.season),
+  episode: nonEmpty(episode.episode),
+  type: EpisodeType.values.asNameMap()[episode.episodeType],
+  publishedAt: utcOrNull(episode.publishedAt),
+  description: nonEmpty(episode.description),
+);
 
-EpisodeId feedEpisodeId(abs.PodcastFeedEpisode episode) =>
-    EpisodeId('${episode.enclosure.url}');
+EpisodeId feedEpisodeId(abs.PodcastEpisode episode) =>
+    EpisodeId(episode.enclosure?.url ?? '');
 
-Chapter mapChapter(abs.BookChapter chapter) => Chapter(
+Chapter mapChapter(abs.Chapter chapter) => Chapter(
   index: chapter.id,
   start: chapter.start,
   end: chapter.end,
@@ -230,6 +218,9 @@ TrackInfo mapAudioTrack(abs.AudioTrack track, {String? codec}) => TrackInfo(
   fileName: track.metadata?.filename,
 );
 
+Iterable<abs.AudioFile> _playable(List<abs.AudioFile> files) =>
+    files.where((file) => !file.exclude);
+
 /// A track and its audio file share the index.
 List<TrackInfo> _expandedTracks(
   List<abs.AudioTrack> tracks,
@@ -243,7 +234,7 @@ List<TrackInfo> _expandedTracks(
 }
 
 List<TrackInfo> _tracksFromFiles(List<abs.AudioFile> files) {
-  final playable = files.where((file) => !file.exclude).toList()
+  final playable = _playable(files).toList()
     ..sort((a, b) => a.index.compareTo(b.index));
   final tracks = <TrackInfo>[];
   var offset = Duration.zero;
@@ -264,23 +255,7 @@ List<TrackInfo> _tracksFromFiles(List<abs.AudioFile> files) {
   return tracks;
 }
 
-abs.MediaProgress? _embeddedProgress(abs.LibraryItem item) =>
-    item.mapOrNull(null, expanded: (item) => item.userMediaProgress);
-
-CollapsedSeries? _collapsedSeries(abs.LibraryItem item) {
-  final series = item.mapOrNull(
-    (item) => item.collapsedSeries,
-    minified: (item) => item.collapsedSeries,
-  );
-  if (series is! abs.SeriesNumBooks) return null;
-  return CollapsedSeries(
-    id: SeriesId(series.id),
-    name: series.name,
-    numBooks: series.numBooks,
-  );
-}
-
-/// Book metadata in one shape, whichever payload variant it came from.
+/// Book metadata in one shape, whichever payload it came from.
 typedef BookMeta = ({
   String title,
   String? subtitle,
@@ -300,138 +275,48 @@ typedef BookMeta = ({
   bool abridged,
 });
 
-BookMeta mapBookMeta(abs.MediaMetadata meta) {
-  // Minified payloads join names into one string and drop ids.
-  List<AuthorRef> joinedAuthors(String? names) => [
-    for (final name in splitNames(names)) AuthorRef(name: name),
-  ];
-  List<AuthorRef> authorRefs(List<abs.Author> authors) => [
-    for (final author in authors)
-      AuthorRef(id: AuthorId(author.id), name: author.name),
-  ];
-
-  final (
-    String? subtitle,
-    String? sortTitle,
-    List<AuthorRef> authors,
-    List<String> narrators,
-    List<SeriesRef> series,
-    String? publisher,
-    String? publishedYear,
-    String? publishedDate,
-    String? isbn,
-    String? asin,
-    bool abridged,
-  ) = switch (meta) {
-    abs.BookMetadata m => (
-      m.subtitle,
-      null,
-      authorRefs(m.authors),
-      m.narrators,
-      [for (final s in m.series) mapSeriesRef(s)],
-      m.publisher,
-      m.publishedYear,
-      m.publishedDate,
-      m.isbn,
-      m.asin,
-      m.abridged ?? false,
-    ),
-    abs.BookMetadataExpanded m => (
-      m.subtitle,
-      m.titleIgnorePrefix,
-      authorRefs(m.authors),
-      m.narrators,
-      [for (final s in m.series) mapSeriesRef(s)],
-      m.publisher,
-      m.publishedYear,
-      m.publishedDate,
-      m.isbn,
-      m.asin,
-      m.abridged ?? false,
-    ),
-    abs.BookMetadataSeriesFilter m => (
-      m.subtitle,
-      null,
-      authorRefs(m.authors),
-      m.narrators,
-      [mapSeriesRef(m.seriesSequence)],
-      m.publisher,
-      m.publishedYear,
-      m.publishedDate,
-      m.isbn,
-      m.asin,
-      false,
-    ),
-    abs.BookMetadataMinified m => (
-      m.subtitle,
-      m.titleIgnorePrefix,
-      joinedAuthors(m.authorName),
-      splitNames(m.narratorName),
-      m.seriesSequence == null
-          ? _joinedSeries(m.seriesName)
-          : [mapSeriesRef(m.seriesSequence!)],
-      m.publisher,
-      m.publishedYear,
-      m.publishedDate,
-      m.isbn,
-      m.asin,
-      false,
-    ),
-    abs.BookMetadataMinifiedSeriesFilter m => (
-      m.subtitle,
-      m.titleIgnorePrefix,
-      joinedAuthors(m.authorName),
-      splitNames(m.narratorName),
-      [mapSeriesRef(m.seriesSequence)],
-      m.publisher,
-      m.publishedYear,
-      m.publishedDate,
-      m.isbn,
-      m.asin,
-      false,
-    ),
-    _ => (
-      null,
-      null,
-      const <AuthorRef>[],
-      const <String>[],
-      const <SeriesRef>[],
-      null,
-      null,
-      null,
-      null,
-      null,
-      false,
-    ),
-  };
-
+BookMeta mapBookMeta(abs.Metadata meta) {
+  // Minified payloads have no author list: they join names into one string
+  // and drop ids.
+  final minified = !meta.raw.containsKey('authors');
+  final series = meta.seriesIsFilter
+      ? [for (final s in meta.series) mapSeriesRef(s)]
+      : minified
+      ? _joinedSeries(meta.seriesName)
+      : [for (final s in meta.series) mapSeriesRef(s)];
   return (
     title: meta.title ?? '',
-    subtitle: nonEmpty(subtitle),
-    sortTitle: nonEmpty(sortTitle),
-    authors: authors,
-    narrators: narrators,
+    subtitle: nonEmpty(meta.subtitle),
+    sortTitle: nonEmpty(meta.titleIgnorePrefix),
+    authors: minified
+        ? [
+            for (final name in splitNames(meta.authorName))
+              AuthorRef(name: name),
+          ]
+        : [
+            for (final author in meta.authors)
+              AuthorRef(id: AuthorId(author.id), name: author.name),
+          ],
+    narrators: minified ? splitNames(meta.narratorName) : meta.narrators,
     series: series,
     genres: meta.genres,
     explicit: meta.explicit,
     description: meta.description,
-    publisher: publisher,
-    publishedYear: publishedYear,
-    publishedDate: publishedDate,
+    publisher: meta.publisher,
+    publishedYear: meta.publishedYear,
+    publishedDate: meta.publishedDate,
     language: meta.language,
-    isbn: isbn,
-    asin: asin,
-    abridged: abridged,
+    isbn: meta.isbn,
+    asin: meta.asin,
+    // Only full and expanded books say whether they are abridged.
+    abridged: !minified && !meta.seriesIsFilter && (meta.abridged ?? false),
   );
 }
 
-SeriesRef mapSeriesRef(abs.Series series) => SeriesRef(
+SeriesRef mapSeriesRef(abs.ItemSeries series) => SeriesRef(
   id: SeriesId(series.id),
   name: series.name,
-  sequence: switch (series) {
-    abs.SeriesSequence(:final sequence) => nonEmpty(sequence),
-    _ => null,
-  },
+  sequence: nonEmpty(series.sequence),
 );
 
 /// `"Name #1, Other"` as ABS joins series in minified payloads.
@@ -445,19 +330,3 @@ List<SeriesRef> _joinedSeries(String? joined) => [
       ),
     },
 ];
-
-({String title, String? sortTitle, String? author}) _podcastMeta(
-  abs.MediaMetadata meta,
-) => switch (meta) {
-  abs.PodcastMetadata m => (
-    title: m.title ?? '',
-    sortTitle: null,
-    author: nonEmpty(m.author),
-  ),
-  abs.PodcastMetadataExpanded m => (
-    title: m.title ?? '',
-    sortTitle: nonEmpty(m.titleIgnorePrefix),
-    author: nonEmpty(m.author),
-  ),
-  _ => (title: meta.title ?? '', sortTitle: null, author: null),
-};

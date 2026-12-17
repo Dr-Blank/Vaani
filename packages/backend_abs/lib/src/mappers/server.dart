@@ -1,10 +1,10 @@
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:vaani_domain/vaani_domain.dart';
 
 import '../capabilities.dart';
 import 'common.dart';
 
-ServerInfo mapServerInfo(AbsUrls urls, abs.ServerStatusResponse status) {
+ServerInfo mapServerInfo(AbsUrls urls, abs.ServerStatus status) {
   final version = checkAbsVersion(status.serverVersion);
   final capabilities = absCapabilities(version);
   return ServerInfo(
@@ -12,14 +12,12 @@ ServerInfo mapServerInfo(AbsUrls urls, abs.ServerStatusResponse status) {
     url: urls.base,
     version: '$version',
     authMethods: {
-      for (final method in status.authMethods ?? [abs.AuthMethod.local])
-        switch (method) {
-          abs.AuthMethod.local => AuthMethod.password,
-          abs.AuthMethod.openid => AuthMethod.oidc,
-        },
+      // Servers that predate the list only had local sign-in.
+      for (final method in status.authMethods ?? const ['local'])
+        ?_authMethods[method],
       if (capabilities.contains(Capability.apiKeyLogin)) AuthMethod.apiKey,
     },
-    oidcButtonText: switch (status.authFormData?.authOpenIDButtonText) {
+    oidcButtonText: switch (status.openIdButtonText) {
       final text? when text.trim().isNotEmpty => text.trim(),
       _ => null,
     },
@@ -27,9 +25,10 @@ ServerInfo mapServerInfo(AbsUrls urls, abs.ServerStatusResponse status) {
   );
 }
 
+const _authMethods = {'local': AuthMethod.password, 'openid': AuthMethod.oidc};
+
 User mapUser(abs.User user) {
-  final full = user.mapOrNull((full) => full);
-  final permissions = full?.permissions;
+  final permissions = user.permissions;
   return User(
     id: user.id,
     username: user.username,
@@ -37,7 +36,8 @@ User mapUser(abs.User user) {
       abs.UserType.root => UserType.root,
       abs.UserType.admin => UserType.admin,
       abs.UserType.user => UserType.user,
-      abs.UserType.guest => UserType.guest,
+      // An unknown kind of user gets the least a server grants.
+      abs.UserType.guest || abs.UserType.unknown => UserType.guest,
     },
     permissions: permissions == null
         ? const UserPermissions()
@@ -50,32 +50,34 @@ User mapUser(abs.User user) {
             accessAllLibraries: permissions.accessAllLibraries,
             accessAllTags: permissions.accessAllTags,
           ),
-    libraryIds: [
-      for (final id in full?.librariesAccessible ?? const <String>[])
-        LibraryId(id),
-    ],
+    libraryIds: [for (final id in user.librariesAccessible) LibraryId(id)],
   );
 }
 
-Library mapLibrary(abs.Library library) => Library(
-  id: LibraryId(library.id),
-  name: library.name,
-  mediaKind: mapMediaKind(library.mediaType),
-  icon: nonEmpty(library.icon),
-  displayOrder: library.displayOrder,
-);
+/// Null for a library of a media type this app does not know.
+Library? mapLibrary(abs.Library library) =>
+    switch (mapMediaKind(library.mediaType)) {
+      final kind? => Library(
+        id: LibraryId(library.id),
+        name: library.name,
+        mediaKind: kind,
+        icon: nonEmpty(library.icon),
+        displayOrder: library.displayOrder,
+      ),
+      null => null,
+    };
 
-MediaKind mapMediaKind(abs.MediaType type) => switch (type) {
+MediaKind? mapMediaKind(abs.MediaType type) => switch (type) {
   abs.MediaType.book => MediaKind.book,
   abs.MediaType.podcast => MediaKind.podcast,
+  abs.MediaType.unknown => null,
 };
 
-LibraryFilterValues mapFilterValues(abs.LibraryFilterData data) =>
-    LibraryFilterValues(
-      authors: [for (final author in data.authors) author.name],
-      series: [for (final series in data.series) series.name],
-      narrators: data.narrators,
-      genres: data.genres,
-      tags: data.tags,
-      languages: data.languages,
-    );
+LibraryFilterValues mapFilterValues(abs.FilterData data) => LibraryFilterValues(
+  authors: [for (final author in data.authors) author.name],
+  series: [for (final series in data.series) series.name],
+  narrators: data.narrators,
+  genres: data.genres,
+  tags: data.tags,
+  languages: data.languages,
+);

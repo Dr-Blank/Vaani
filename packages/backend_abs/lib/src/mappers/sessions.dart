@@ -1,4 +1,4 @@
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:vaani_domain/vaani_domain.dart';
 
 import 'common.dart';
@@ -9,7 +9,7 @@ import 'item.dart';
 /// request, segments included.
 PlaybackSession mapPlaybackSession(
   AbsUrls urls,
-  abs.PlaybackSessionExpanded session, {
+  abs.PlaybackSession session, {
   Map<String, String> authHeaders = const {},
 }) => PlaybackSession(
   id: SessionId(session.id),
@@ -54,58 +54,61 @@ ListeningSession mapListeningSession(abs.PlaybackSession session) =>
       startedAt: utc(session.startedAt),
       updatedAt: utc(session.updatedAt),
       playMethod: mapPlayMethod(session.playMethod),
-      deviceName: nonEmpty(session.deviceInfo.deviceName),
+      deviceName: nonEmpty(session.deviceInfo?.deviceName),
     );
 
-ListeningStats mapListeningStats(abs.GetUserStatsResponse stats) =>
-    ListeningStats(
-      totalTime: stats.totalTime,
-      days: {
-        for (final MapEntry(key: day, value: time) in stats.days.entries)
-          _date(day): time,
-      },
-      dayOfWeek: {
-        for (final MapEntry(key: day, value: time) in stats.dayOfWeek.entries)
-          // ABS counts from Sunday = 0; DateTime.weekday has Sunday = 7.
-          day.value == 0 ? DateTime.sunday : day.value: time,
-      },
-      items: [
-        for (final item in stats.items.values)
-          ItemListening(
-            itemId: ItemId(item.libraryItemId),
-            title: item.mediaMetadata.title ?? '',
-            timeListening: item.timeListening,
-          ),
-      ],
-      recentSessions: [
-        for (final session in stats.recentSessions)
-          mapListeningSession(session),
-      ],
-    );
+ListeningStats mapListeningStats(abs.ListeningStats stats) => ListeningStats(
+  totalTime: stats.totalTime,
+  days: stats.days,
+  dayOfWeek: {
+    for (final MapEntry(key: day, value: time) in stats.dayOfWeek.entries)
+      ?_weekdays[day]: time,
+  },
+  items: [
+    for (final item in stats.items)
+      ItemListening(
+        itemId: ItemId(item.id),
+        title: item.mediaMetadata.title ?? '',
+        timeListening: item.timeListening,
+      ),
+  ],
+  recentSessions: [
+    for (final session in stats.recentSessions) mapListeningSession(session),
+  ],
+);
 
+/// ABS names weekdays in English; [DateTime.weekday] numbers them.
+const _weekdays = {
+  'Monday': DateTime.monday,
+  'Tuesday': DateTime.tuesday,
+  'Wednesday': DateTime.wednesday,
+  'Thursday': DateTime.thursday,
+  'Friday': DateTime.friday,
+  'Saturday': DateTime.saturday,
+  'Sunday': DateTime.sunday,
+};
+
+/// An unknown method plays like a direct play: through the session route.
 PlayMethod mapPlayMethod(abs.PlayMethod method) => switch (method) {
-  abs.PlayMethod.directPlay => PlayMethod.directPlay,
+  abs.PlayMethod.directPlay || abs.PlayMethod.unknown => PlayMethod.directPlay,
   abs.PlayMethod.directStream => PlayMethod.directStream,
   abs.PlayMethod.transcode => PlayMethod.transcode,
   abs.PlayMethod.local => PlayMethod.local,
 };
 
-abs.PlayItemReqParams playRequest(PlaybackClient client) =>
-    abs.PlayItemReqParams(
-      deviceInfo: abs.DeviceInfoReqParams(
-        deviceId: client.deviceId,
-        clientName: client.clientName,
-        clientVersion: client.clientVersion,
-        deviceName: client.deviceName,
-        manufacturer: client.manufacturer,
-        model: client.model,
-        sdkVersion: client.sdkVersion,
-      ),
-      supportedMimeTypes: client.supportedMimeTypes.isEmpty
-          ? null
-          : client.supportedMimeTypes,
-      mediaPlayer: client.clientName,
-    );
+abs.PlayRequest playRequest(PlaybackClient client) => abs.PlayRequest(
+  deviceId: client.deviceId,
+  clientName: client.clientName,
+  clientVersion: client.clientVersion,
+  deviceName: client.deviceName,
+  manufacturer: client.manufacturer,
+  model: client.model,
+  sdkVersion: client.sdkVersion,
+  supportedMimeTypes: client.supportedMimeTypes.isEmpty
+      ? null
+      : client.supportedMimeTypes,
+  mediaPlayer: client.clientName,
+);
 
 /// Body entry for `POST /api/session/local-all`.
 Map<String, Object?> localSessionJson(ListeningSession session) => {
@@ -130,8 +133,3 @@ EpisodeId? _episodeId(String? id) => switch (nonEmpty(id)) {
   final id? => EpisodeId(id),
   null => null,
 };
-
-String _date(DateTime day) =>
-    '${day.year.toString().padLeft(4, '0')}-'
-    '${day.month.toString().padLeft(2, '0')}-'
-    '${day.day.toString().padLeft(2, '0')}';

@@ -13,6 +13,7 @@ export 'src/http/abs_http.dart' show AbsHttp, TokensChanged, serverRoot;
 export 'src/json/dates.dart';
 export 'src/json/drift.dart';
 export 'src/json/readers.dart';
+export 'src/socket/abs_socket.dart';
 export 'src/views/item.dart';
 export 'src/views/library.dart';
 export 'src/views/lists.dart';

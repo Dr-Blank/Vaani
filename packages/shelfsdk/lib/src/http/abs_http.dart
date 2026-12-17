@@ -15,7 +15,12 @@ final _logger = Logger('shelfsdk.http');
 typedef TokensChanged = void Function(String access, String refresh);
 
 /// Paths that must never carry the bearer token or trigger a refresh.
-const _noAuthPaths = {'login', 'auth/refresh', 'auth/openid/callback'};
+const _noAuthPaths = {
+  'login',
+  'auth/refresh',
+  'auth/openid',
+  'auth/openid/callback',
+};
 
 const _extraAuth = 'abs.auth';
 const _extraStart = 'abs.start';
@@ -28,7 +33,7 @@ const _extraAttempt = 'abs.attempt';
 final class AbsHttp {
   AbsHttp({
     required Uri baseUrl,
-    Map<String, String> extraHeaders = const {},
+    this.extraHeaders = const {},
     this._accessToken,
     this._refreshToken,
     this.onTokensChanged,
@@ -61,7 +66,10 @@ final class AbsHttp {
   /// Server address ending in `/`, so request paths (no leading `/`) resolve
   /// under a reverse-proxy subpath such as `https://host/abs/`.
   final Uri baseUrl;
-  final TokensChanged? onTokensChanged;
+
+  /// Sent on every request and on the socket, e.g. for an auth proxy.
+  final Map<String, String> extraHeaders;
+  TokensChanged? onTokensChanged;
   final int getRetries;
   final Duration retryDelay;
 
@@ -128,6 +136,10 @@ final class AbsHttp {
     _refreshDio.close(force: true);
   }
 
+  /// Renews the token pair now, e.g. before handing the access token to a
+  /// player. Throws [AbsAuthException] when the server refuses.
+  Future<void> refresh() => _refresh();
+
   /// One refresh at a time: callers arriving while one runs wait for it.
   Future<void> _refresh() =>
       _refreshing ??= _doRefresh().whenComplete(() => _refreshing = null);
@@ -154,7 +166,7 @@ final class AbsHttp {
     }
     // A sign-in while this ran set a newer pair; keep it.
     if (_refreshToken != current) return;
-    final data = response.data;
+    final data = jsonBody(response.data);
     final user = data is JsonMap ? data.objOrNull('user') : null;
     final access = user?.str('accessToken');
     final refresh = user?.str('refreshToken');
@@ -167,6 +179,17 @@ final class AbsHttp {
     }
     setTokens(access, refresh);
     onTokensChanged?.call(access, refresh);
+  }
+}
+
+/// A reply body as JSON: dio decodes only replies labelled JSON, and some
+/// proxies relabel them. Text that is not JSON passes through as text.
+Object? jsonBody(Object? data) {
+  if (data is! String) return data;
+  try {
+    return jsonDecode(data);
+  } on FormatException {
+    return data;
   }
 }
 
@@ -187,6 +210,12 @@ AbsException _map(DioException e) {
   if (e.error case final AbsException abs) return abs;
   final o = e.requestOptions;
   final path = o.uri.path;
+  if (e.error is FormatException) {
+    return AbsParseException(
+      '${o.method} $path: reply is not JSON',
+      location: path,
+    );
+  }
   return switch (e.type) {
     DioExceptionType.badResponse =>
       e.response?.statusCode == 401

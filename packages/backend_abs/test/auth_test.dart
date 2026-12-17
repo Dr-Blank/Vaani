@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:backend_abs/backend_abs.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:test/test.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 import 'fixtures.dart';
+import 'mock_adapter.dart';
 
 const _version = '2.38.0';
 final _base = Uri.parse('https://abs.test');
@@ -48,7 +48,7 @@ class _Server {
 
   int count(String path) => paths.where((p) => p == path).length;
 
-  late final client = MockClient((request) async {
+  late final adapter = MockAdapter((request) async {
     final path = request.url.path;
     paths.add(path);
     switch (path) {
@@ -103,7 +103,7 @@ void main() {
         _base,
         username: 'u',
         password: 'pw',
-        client: server.client,
+        adapter: server.adapter,
       );
 
       expect(
@@ -120,7 +120,7 @@ void main() {
           _base,
           username: 'u',
           password: 'pw',
-          client: server.client,
+          adapter: server.adapter,
         ),
         throwsA(isA<TooOldException>()),
       );
@@ -135,7 +135,7 @@ void main() {
           _base,
           username: 'u',
           password: 'wrong',
-          client: server.client,
+          adapter: server.adapter,
         ),
         throwsA(isA<UnauthorizedException>()),
       );
@@ -152,7 +152,7 @@ void main() {
         _base,
         Credentials.tokens(accessToken: server.valid, refreshToken: 'r0'),
         onCredentialsChanged: reported.add,
-        client: server.client,
+        adapter: server.adapter,
       );
       server.valid = server.issue('revoked');
 
@@ -179,7 +179,7 @@ void main() {
         _base,
         stored,
         onCredentialsChanged: reported.add,
-        client: server.client,
+        adapter: server.adapter,
       );
 
       final renewed = Credentials.tokens(
@@ -196,7 +196,7 @@ void main() {
       final backend = await AbsBackend.open(
         _base,
         Credentials.tokens(accessToken: server.valid, refreshToken: 'r0'),
-        client: server.client,
+        adapter: server.adapter,
       );
       server.refresh = 'r-other';
       server.valid = server.issue('revoked');
@@ -215,7 +215,7 @@ void main() {
       final backend = await AbsBackend.open(
         _base,
         Credentials.tokens(accessToken: server.valid, refreshToken: 'r0'),
-        client: server.client,
+        adapter: server.adapter,
       );
       return (backend, server);
     }
@@ -257,7 +257,7 @@ void main() {
     final backend = await AbsBackend.open(
       _base,
       Credentials.tokens(accessToken: server.valid, refreshToken: 'r0'),
-      client: server.client,
+      adapter: server.adapter,
     );
 
     final session = await backend.playback.start(
@@ -281,7 +281,7 @@ void main() {
       final backend = await AbsBackend.open(
         _base,
         Credentials.apiKey(server.valid),
-        client: server.client,
+        adapter: server.adapter,
       );
       server.valid = 'revoked';
 

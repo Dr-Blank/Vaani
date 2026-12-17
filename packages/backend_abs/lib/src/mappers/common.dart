@@ -1,4 +1,23 @@
+import 'package:logging/logging.dart';
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:vaani_domain/vaani_domain.dart';
+
+final _logger = Logger('AbsBackend');
+
+/// Maps each entry of a list reply. One the server sent without an id it
+/// needs, or that [map] turns down with null, is left out, so one bad entry
+/// does not hide the others.
+List<R> mapEach<T, R>(Iterable<T> entries, R? Function(T entry) map) {
+  final result = <R>[];
+  for (final entry in entries) {
+    try {
+      if (map(entry) case final mapped?) result.add(mapped);
+    } on abs.AbsParseException catch (e) {
+      _logger.warning('Skipping an entry: ${e.message} at ${e.location}');
+    }
+  }
+  return result;
+}
 
 /// Builds URLs on one ABS server. Holds no credentials.
 class AbsUrls {
@@ -48,7 +67,9 @@ String itemRelativePath(String path) {
   return path;
 }
 
-DateTime utc(DateTime time) => time.toUtc();
+/// A time the domain requires; a reply without one reads as the epoch.
+DateTime utc(DateTime? time) =>
+    (time ?? DateTime.fromMillisecondsSinceEpoch(0)).toUtc();
 
 DateTime? utcOrNull(DateTime? time) => time?.toUtc();
 

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart' show HttpClientAdapter;
 import 'package:logging/logging.dart';
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:vaani_domain/vaani_domain.dart';
 
 import 'call.dart';
@@ -19,6 +19,9 @@ import 'mappers/sessions.dart';
 
 final _logger = Logger('AbsBackend');
 
+// Every call maps its reply inside `absCall`: a view throws only when a
+// required id is missing, and that must reach the app as a ServerException.
+
 /// [MediaBackend] for Audiobookshelf, on top of shelfsdk. Implements every
 /// optional API: ABS is the reference backend.
 final class AbsBackend implements MediaBackend {
@@ -30,7 +33,7 @@ final class AbsBackend implements MediaBackend {
     this._onCredentialsChanged,
   ) : _urls = AbsUrls(_api.baseUrl),
       _user = user {
-    _api.onTokensChanged = (access, refresh) {
+    _api.http.onTokensChanged = (access, refresh) {
       _credentials = Credentials.tokens(
         accessToken: access,
         refreshToken: refresh,
@@ -43,12 +46,13 @@ final class AbsBackend implements MediaBackend {
   /// [TooOldException] for servers below 2.26.0, [NetworkException] when
   /// nothing answers and [ServerException] for a 5xx, which says nothing
   /// about what runs behind it.
-  static Future<ServerInfo?> probe(Uri baseUrl, {http.Client? client}) async {
-    final api = abs.AudiobookshelfApi(baseUrl: baseUrl, client: client);
+  static Future<ServerInfo?> probe(
+    Uri baseUrl, {
+    HttpClientAdapter? adapter,
+  }) async {
+    final api = absClient(baseUrl, adapter: adapter);
     try {
-      final status = await absCall(
-        (onResponse) => api.server.status(responseErrorHandler: onResponse),
-      );
+      final status = await absCall(api.auth.status);
       if (status.app != 'audiobookshelf') return null;
       return mapServerInfo(AbsUrls(api.baseUrl), status);
     } on NotFoundException {
@@ -57,7 +61,7 @@ final class AbsBackend implements MediaBackend {
       if (e.status >= 500) rethrow;
       return null;
     } finally {
-      if (client == null) api.dispose();
+      api.close();
     }
   }
 
@@ -69,39 +73,32 @@ final class AbsBackend implements MediaBackend {
     required String username,
     required String password,
     CredentialsChanged? onCredentialsChanged,
-    http.Client? client,
+    HttpClientAdapter? adapter,
   }) async {
-    final api = abs.AudiobookshelfApi(baseUrl: baseUrl, client: client);
-    return _disposeOnError(api, client, () async {
+    final api = absClient(baseUrl, adapter: adapter);
+    return _closeOnError(api, () async {
       final server = await _serverInfo(api);
-      final login = await absCall(
-        (onResponse) => api.server.login(
-          username: username,
-          password: password,
-          returnTokens: true,
-          responseErrorHandler: onResponse,
-        ),
+      final user = await absCall(
+        () async => mapUser((await api.auth.login(username, password)).user),
       );
       return AbsBackend._(
         api,
         server,
-        mapUser(login.user),
+        user,
         _credentialsOf(api),
         onCredentialsChanged,
       );
     });
   }
 
-  /// Frees [api] if [build] fails, unless the caller owns its [client].
-  static Future<AbsBackend> _disposeOnError(
-    abs.AudiobookshelfApi api,
-    http.Client? client,
+  static Future<AbsBackend> _closeOnError(
+    abs.AbsClient api,
     Future<AbsBackend> Function() build,
   ) async {
     try {
       return await build();
     } catch (_) {
-      if (client == null) api.dispose();
+      api.close();
       rethrow;
     }
   }
@@ -112,11 +109,11 @@ final class AbsBackend implements MediaBackend {
     Uri baseUrl,
     Credentials credentials, {
     CredentialsChanged? onCredentialsChanged,
-    http.Client? client,
+    HttpClientAdapter? adapter,
   }) {
-    final api = abs.AudiobookshelfApi(
-      baseUrl: baseUrl,
-      token: switch (credentials) {
+    final api = absClient(
+      baseUrl,
+      accessToken: switch (credentials) {
         TokenCredentials(:final accessToken) => accessToken,
         ApiKeyCredentials(:final key) => key,
       },
@@ -124,11 +121,10 @@ final class AbsBackend implements MediaBackend {
         TokenCredentials(:final refreshToken) => refreshToken,
         _ => null,
       },
-      client: client,
+      adapter: adapter,
     );
-    return _disposeOnError(
+    return _closeOnError(
       api,
-      client,
       () => connect(
         api,
         credentials: credentials,
@@ -141,40 +137,27 @@ final class AbsBackend implements MediaBackend {
   /// OIDC callback. [credentials] defaults to what [api] holds. Throws
   /// [TooOldException] for servers below 2.26.0.
   static Future<AbsBackend> connect(
-    abs.AudiobookshelfApi api, {
+    abs.AbsClient api, {
     Credentials? credentials,
     CredentialsChanged? onCredentialsChanged,
   }) async {
     // The first request may already renew a stored, expired access token.
     var current = credentials ?? _credentialsOf(api);
-    api.onTokensChanged = (access, refresh) {
+    api.http.onTokensChanged = (access, refresh) {
       current = Credentials.tokens(accessToken: access, refreshToken: refresh);
       onCredentialsChanged?.call(current);
     };
     final server = await _serverInfo(api);
-    final user = await absCall(
-      (onResponse) => api.me.getUser(responseErrorHandler: onResponse),
-    );
-    return AbsBackend._(
-      api,
-      server,
-      mapUser(user),
-      current,
-      onCredentialsChanged,
-    );
+    final user = await absCall(() async => mapUser(await api.me.get()));
+    return AbsBackend._(api, server, user, current, onCredentialsChanged);
   }
 
-  static Future<ServerInfo> _serverInfo(abs.AudiobookshelfApi api) async =>
-      mapServerInfo(
-        AbsUrls(api.baseUrl),
-        await absCall(
-          (onResponse) => api.server.status(responseErrorHandler: onResponse),
-        ),
-      );
+  static Future<ServerInfo> _serverInfo(abs.AbsClient api) async =>
+      mapServerInfo(AbsUrls(api.baseUrl), await absCall(api.auth.status));
 
   /// A token without a refresh token is an API key.
-  static Credentials _credentialsOf(abs.AudiobookshelfApi api) =>
-      switch ((api.token, api.refreshToken)) {
+  static Credentials _credentialsOf(abs.AbsClient api) =>
+      switch ((api.http.accessToken, api.http.refreshToken)) {
         (final access?, final refresh?) => Credentials.tokens(
           accessToken: access,
           refreshToken: refresh,
@@ -183,7 +166,7 @@ final class AbsBackend implements MediaBackend {
         (null, _) => throw const UnauthorizedException('no token'),
       };
 
-  final abs.AudiobookshelfApi _api;
+  final abs.AbsClient _api;
   final AbsUrls _urls;
   User _user;
   Credentials _credentials;
@@ -193,8 +176,8 @@ final class AbsBackend implements MediaBackend {
   Credentials get credentials => _credentials;
 
   /// Feed episodes from the last [PodcastApi.checkNewEpisodes], by podcast and
-  /// the id given to them there; downloading needs their enclosures.
-  final _feedEpisodes = <(ItemId, EpisodeId), abs.PodcastFeedEpisode>{};
+  /// the id given to them there; downloading sends them back as they came.
+  final _feedEpisodes = <(ItemId, EpisodeId), abs.PodcastEpisode>{};
 
   StreamController<BackendEvent>? _events;
 
@@ -208,7 +191,7 @@ final class AbsBackend implements MediaBackend {
   Set<Capability> get capabilities => server.capabilities;
 
   Map<String, String> get _authHeaders => {
-    'Authorization': 'Bearer ${_api.token}',
+    'Authorization': 'Bearer ${_api.http.accessToken}',
   };
 
   @override
@@ -250,39 +233,16 @@ final class AbsBackend implements MediaBackend {
 
   @override
   Future<void> close() async {
-    _api.socket.dispose();
-    _api.client.close();
+    _api.close();
     // Completes only once every listener takes the done event; a paused one
     // never does.
     unawaited(_events?.close());
   }
 
-  Future<abs.User> _me() => absCall(
-    (onResponse) => _api.me.getUser(responseErrorHandler: onResponse),
-  );
-
-  Future<abs.LibraryItem> _item(ItemId id) => absCall(
-    (onResponse) => _api.items.get(
-      libraryItemId: id.value,
-      parameters: const abs.GetItemReqParams(
-        expanded: true,
-        include: [
-          abs.GetItemIncludeOption.progress,
-          abs.GetItemIncludeOption.authors,
-        ],
-      ),
-      responseErrorHandler: onResponse,
-    ),
-  );
-
-  /// For endpoints shelfsdk has no method for.
-  Future<void> _post(String path, Object body) => absCallOrNull(
-    (onResponse) => _api.post(
-      path: path,
-      jsonObject: body,
-      requiresAuth: true,
-      responseErrorHandler: onResponse,
-    ),
+  Future<abs.LibraryItem> _item(ItemId id) => _api.items.get(
+    id.value,
+    expanded: true,
+    include: ['progress', 'authors'],
   );
 }
 
@@ -294,32 +254,28 @@ final class _Auth implements AuthApi {
   User get currentUser => _b._user;
 
   @override
-  Future<User> refreshUser() async => _b._user = mapUser(await _b._me());
+  Future<User> refreshUser() =>
+      absCall(() async => _b._user = mapUser(await _b._api.me.get()));
 
   /// Renews an access token this close to expiry before handing it out.
   static const _renewWithin = Duration(minutes: 1);
 
   @override
   Future<Map<String, String>> requestHeaders() async {
-    final api = _b._api;
-    final token = api.token;
+    final http = _b._api.http;
+    final token = http.accessToken;
     if (token == null) throw const UnauthorizedException('signed out');
     final expiry = jwtExpiry(token);
-    if (api.refreshToken != null &&
+    if (http.refreshToken != null &&
         expiry != null &&
         expiry.difference(DateTime.now().toUtc()) < _renewWithin) {
-      final renewed = await absCallOrNull<bool>((_) => api.refresh());
-      if (renewed != true) {
-        throw const UnauthorizedException('refresh token refused');
-      }
+      await absCall(http.refresh);
     }
     return _b._authHeaders;
   }
 
   @override
-  Future<void> logout() => absCallOrNull(
-    (onResponse) => _b._api.server.logout(responseErrorHandler: onResponse),
-  );
+  Future<void> logout() => absCall(_b._api.auth.logout);
 }
 
 final class _Libraries implements LibraryApi {
@@ -327,60 +283,40 @@ final class _Libraries implements LibraryApi {
   final AbsBackend _b;
 
   @override
-  Future<List<Library>> list() async {
-    final libraries = await absCall(
-      (onResponse) => _b._api.libraries.getAll(
-        responseErrorHandler: onResponse,
-        onLibraryError: (json, error) => _logger.warning(
-          'Skipping library ${json['id']}: failed to parse',
-          error,
-        ),
-      ),
-    );
-    return [for (final library in libraries) mapLibrary(library)]
-      ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
-  }
+  Future<List<Library>> list() => absCall(
+    () async =>
+        mapEach(await _b._api.libraries.all(), mapLibrary)
+          ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder)),
+  );
 
   @override
-  Future<Library> get(LibraryId id) async {
-    final response = await absCall(
-      (onResponse) => _b._api.libraries.get(
-        libraryId: id.value,
-        responseErrorHandler: onResponse,
-      ),
-    );
-    return mapLibrary(response.library);
-  }
+  Future<Library> get(LibraryId id) => absCall(
+    () async =>
+        mapLibrary((await _b._api.libraries.get(id.value)).library) ??
+        (throw ServerException(
+          status: 200,
+          message: 'library ${id.value} has an unknown media type',
+        )),
+  );
 
   @override
-  Future<Paged<ItemSummary>> browse(ItemQuery query) async {
-    final response = await absCall(
-      (onResponse) => _b._api.libraries.getItems(
-        libraryId: query.libraryId.value,
-        parameters: itemsRequest(query),
-        responseErrorHandler: onResponse,
-      ),
+  Future<Paged<ItemSummary>> browse(ItemQuery query) => absCall(() async {
+    final page = await _b._api.libraries.items(
+      query.libraryId.value,
+      itemsRequest(query),
     );
     return Paged(
-      items: [
-        for (final item in response.results) mapItemSummary(_b._urls, item),
-      ],
-      page: response.page,
-      limit: response.limit,
-      total: response.total,
+      items: mapItemSummaries(_b._urls, page.results(abs.LibraryItem.new)),
+      page: page.page,
+      limit: page.limit,
+      total: page.total,
     );
-  }
+  });
 
   @override
-  Future<LibraryFilterValues> filterValues(LibraryId id) async =>
-      mapFilterValues(
-        await absCall(
-          (onResponse) => _b._api.libraries.getFilterData(
-            libraryId: id.value,
-            responseErrorHandler: onResponse,
-          ),
-        ),
-      );
+  Future<LibraryFilterValues> filterValues(LibraryId id) => absCall(
+    () async => mapFilterValues(await _b._api.libraries.filterData(id.value)),
+  );
 }
 
 final class _Items implements ItemApi {
@@ -388,8 +324,8 @@ final class _Items implements ItemApi {
   final AbsBackend _b;
 
   @override
-  Future<ItemDetail> get(ItemId id) async =>
-      mapItemDetail(_b._urls, await _b._item(id));
+  Future<ItemDetail> get(ItemId id) =>
+      absCall(() async => mapItemDetail(_b._urls, await _b._item(id)));
 
   @override
   ImageRef cover(ItemId id) => _b._urls.itemCover(id.value);
@@ -399,22 +335,25 @@ final class _Search implements SearchApi {
   _Search(this._b);
   final AbsBackend _b;
 
+  /// What ABS uses when the request names no limit.
+  static const _serverDefault = 12;
+
   @override
   Future<SearchResults> search(
     LibraryId library,
     String query, {
     int limit = 12,
-  }) async {
-    final response = await absCall(
-      (onResponse) => _b._api.libraries.search(
-        libraryId: library.value,
-        query: query,
-        limit: limit,
-        responseErrorHandler: onResponse,
+  }) => absCall(
+    () async => mapSearch(
+      _b._urls,
+      await _b._api.libraries.search(
+        library.value,
+        query,
+        limit: limit == _serverDefault ? null : limit,
       ),
-    );
-    return mapSearch(_b._urls, response, library);
-  }
+      library,
+    ),
+  );
 }
 
 final class _Progress implements ProgressApi {
@@ -422,49 +361,34 @@ final class _Progress implements ProgressApi {
   final AbsBackend _b;
 
   @override
-  Future<List<Progress>> all() async => [
-    for (final progress in (await _b._me()).mediaProgress ?? const [])
-      mapProgress(progress),
-  ];
+  Future<List<Progress>> all() => absCall(
+    () async => [
+      for (final progress in (await _b._api.me.get()).mediaProgress)
+        mapProgress(progress),
+    ],
+  );
 
   @override
-  Future<Progress?> get(ItemId item, {EpisodeId? episode}) async {
-    final progress = await _raw(item, episode);
-    return progress == null ? null : mapProgress(progress);
-  }
+  Future<Progress?> get(ItemId item, {EpisodeId? episode}) =>
+      absCallOrNotFound(() async => mapProgress(await _raw(item, episode)));
 
-  Future<abs.MediaProgress?> _raw(ItemId item, EpisodeId? episode) =>
-      absCallOrNotFound(
-        (onResponse) => _b._api.me.getMediaProgress(
-          libraryItemId: item.value,
-          episodeId: episode?.value,
-          responseErrorHandler: onResponse,
-        ),
-      );
+  Future<abs.MediaProgress> _raw(ItemId item, EpisodeId? episode) =>
+      _b._api.me.progress(item.value, episodeId: episode?.value);
 
   @override
-  Future<void> update(Progress progress) => absCallOrNull(
-    (onResponse) => _b._api.me.createUpdateMediaProgress(
-      libraryItemId: progress.itemId.value,
+  Future<void> update(Progress progress) => absCall(
+    () => _b._api.me.updateProgress(
+      progress.itemId.value,
+      progressRequest(progress),
       episodeId: progress.episodeId?.value,
-      parameters: progressRequest(progress),
-      responseErrorHandler: onResponse,
     ),
   );
 
   @override
-  Future<void> updateAll(List<Progress> progress) => absCallOrNull(
-    (onResponse) => _b._api.me.batchCreateUpdateMediaProgress(
-      parameters: [
-        for (final p in progress)
-          abs.BatchCreateUpdateProgressReqParams(
-            libraryItemId: p.itemId.value,
-            episodeId: p.episodeId?.value,
-            parameters: progressRequest(p),
-          ),
-      ],
-      responseErrorHandler: onResponse,
-    ),
+  Future<void> updateAll(List<Progress> progress) => absCall(
+    () => _b._api.me.updateProgressBatch([
+      for (final p in progress) progressRequest(p, item: true),
+    ]),
   );
 
   @override
@@ -472,14 +396,9 @@ final class _Progress implements ProgressApi {
     ItemId item, {
     EpisodeId? episode,
   }) async {
-    final progress = await _raw(item, episode);
+    final progress = await absCallOrNotFound(() => _raw(item, episode));
     if (progress == null) return;
-    await absCallOrNull(
-      (onResponse) => _b._api.me.removeFromContinueListening(
-        mediaProgressId: progress.id,
-        responseErrorHandler: onResponse,
-      ),
-    );
+    await absCall(() => _b._api.me.removeFromContinueListening(progress.id));
   }
 }
 
@@ -494,14 +413,13 @@ final class _Playback implements PlaybackApi {
     required PlaybackClient client,
   }) async {
     final session = await absCall(
-      (onResponse) => _b._api.items.play(
-        libraryItemId: item.value,
+      () => _b._api.items.play(
+        item.value,
+        playRequest(client),
         episodeId: episode?.value,
-        parameters: playRequest(client),
-        responseErrorHandler: onResponse,
       ),
     );
-    if (session is! abs.PlaybackSessionExpanded) {
+    if (session.raw['audioTracks'] is! List) {
       throw const ServerException(
         status: 200,
         message: 'session has no tracks',
@@ -510,7 +428,10 @@ final class _Playback implements PlaybackApi {
     final authHeaders = session.playMethod == abs.PlayMethod.transcode
         ? await _b.auth.requestHeaders()
         : const <String, String>{};
-    return mapPlaybackSession(_b._urls, session, authHeaders: authHeaders);
+    return absCall(
+      () async =>
+          mapPlaybackSession(_b._urls, session, authHeaders: authHeaders),
+    );
   }
 
   @override
@@ -518,52 +439,57 @@ final class _Playback implements PlaybackApi {
     SessionId session, {
     required Duration position,
     required Duration timeListened,
-  }) => _b._post('/api/session/${session.value}/sync', {
-    'currentTime': position.inMicroseconds / 1e6,
-    'timeListened': timeListened.inMicroseconds / 1e6,
-  });
+  }) => absCall(
+    () => _b._api.sessions.sync(
+      session.value,
+      currentTime: position,
+      timeListened: timeListened,
+    ),
+  );
 
   @override
   Future<void> close(
     SessionId session, {
     required Duration position,
     required Duration timeListened,
-  }) => _b._post('/api/session/${session.value}/close', {
-    'currentTime': position.inMicroseconds / 1e6,
-    'timeListened': timeListened.inMicroseconds / 1e6,
-  });
+  }) => absCall(
+    () => _b._api.sessions.close(
+      session.value,
+      currentTime: position,
+      timeListened: timeListened,
+    ),
+  );
 
   @override
-  Future<void> syncOffline(List<ListeningSession> sessions) =>
-      _b._post('/api/session/local-all', {
-        'sessions': [for (final session in sessions) localSessionJson(session)],
+  Future<void> syncOffline(List<ListeningSession> sessions) => absCall(
+    () => _b._api.sessions.syncLocal([
+      for (final session in sessions) localSessionJson(session),
+    ]),
+  );
+
+  @override
+  Future<List<DownloadFile>> downloadFiles(ItemId item, {EpisodeId? episode}) =>
+      absCall(() async {
+        final libraryItem = await _b._item(item);
+        final media = libraryItem.media;
+        final files = switch (libraryItem.mediaType) {
+          abs.MediaType.book => media.audioFiles.where((file) => !file.exclude),
+          abs.MediaType.podcast => [
+            for (final e in media.episodes)
+              if (episode == null || e.id == episode.value) ?e.audioFile,
+          ],
+          abs.MediaType.unknown => const <abs.AudioFile>[],
+        };
+        return [
+          for (final file in files)
+            DownloadFile(
+              uri: _b._urls.fileDownload(item.value, file.ino),
+              headers: _b._authHeaders,
+              relativePath: itemRelativePath(file.metadata.relPath),
+              size: file.metadata.size,
+            ),
+        ];
       });
-
-  @override
-  Future<List<DownloadFile>> downloadFiles(
-    ItemId item, {
-    EpisodeId? episode,
-  }) async {
-    final media = (await _b._item(item)).media;
-    final files = switch (media) {
-      abs.BookExpanded(:final audioFiles) ||
-      abs.Book(:final audioFiles) => audioFiles.where((file) => !file.exclude),
-      abs.PodcastExpanded(:final episodes) || abs.Podcast(:final episodes) => [
-        for (final e in episodes)
-          if (episode == null || e.id == episode.value) e.audioFile,
-      ],
-      _ => const <abs.AudioFile>[],
-    };
-    return [
-      for (final file in files)
-        DownloadFile(
-          uri: _b._urls.fileDownload(item.value, file.ino),
-          headers: _b._authHeaders,
-          relativePath: itemRelativePath(file.metadata.relPath),
-          size: file.metadata.size,
-        ),
-    ];
-  }
 }
 
 final class _Home implements HomeApi {
@@ -571,19 +497,12 @@ final class _Home implements HomeApi {
   final AbsBackend _b;
 
   @override
-  Future<List<Shelf>> shelves(LibraryId library) async {
-    final shelves = await absCall(
-      (onResponse) => _b._api.libraries.getPersonalized(
-        libraryId: library.value,
-        responseErrorHandler: onResponse,
-        onItemError: (json, error) => _logger.warning(
-          'Skipping shelf entry ${json['id']}: failed to parse',
-          error,
-        ),
-      ),
-    );
-    return [for (final shelf in shelves) mapShelf(_b._urls, shelf, library)];
-  }
+  Future<List<Shelf>> shelves(LibraryId library) => absCall(
+    () async => mapEach(
+      await _b._api.libraries.personalized(library.value),
+      (shelf) => mapShelf(_b._urls, shelf, library),
+    ),
+  );
 }
 
 final class _Authors implements AuthorApi {
@@ -596,40 +515,26 @@ final class _Authors implements AuthorApi {
     LibraryId library, {
     int page = 0,
     int limit = 50,
-  }) async {
-    final authors = await absCall(
-      (onResponse) => _b._api.libraries.getAuthors(
-        libraryId: library.value,
-        responseErrorHandler: onResponse,
-      ),
-    );
+  }) => absCall(() async {
+    final authors = await _b._api.libraries.authors(library.value);
     return Paged(
-      items: [
-        for (final author in authors.skip(page * limit).take(limit))
-          mapAuthor(_b._urls, author, library: library),
-      ],
+      items: mapEach(
+        authors.skip(page * limit).take(limit),
+        (author) => mapAuthor(_b._urls, author, library: library),
+      ),
       page: page,
       limit: limit,
       total: authors.length,
     );
-  }
+  });
 
   @override
-  Future<AuthorDetail> get(AuthorId id) async {
-    final author = await absCall(
-      (onResponse) => _b._api.authors.get(
-        authorId: id.value,
-        parameters: const abs.GetAuthorReqParams(
-          include: [
-            abs.GetAuthorIncludeOption.items,
-            abs.GetAuthorIncludeOption.series,
-          ],
-        ),
-        responseErrorHandler: onResponse,
-      ),
-    );
-    return mapAuthorDetail(_b._urls, author);
-  }
+  Future<AuthorDetail> get(AuthorId id) => absCall(
+    () async => mapAuthorDetail(
+      _b._urls,
+      await _b._api.authors.get(id.value, include: ['items', 'series']),
+    ),
+  );
 }
 
 final class _Series implements SeriesApi {
@@ -641,34 +546,27 @@ final class _Series implements SeriesApi {
     LibraryId library, {
     int page = 0,
     int limit = 50,
-  }) async {
-    final response = await absCall(
-      (onResponse) => _b._api.libraries.getSeries(
-        libraryId: library.value,
-        parameters: abs.GetLibrarysSeriesReqParams(limit: limit, page: page),
-        responseErrorHandler: onResponse,
-      ),
+  }) => absCall(() async {
+    final response = await _b._api.libraries.series(
+      library.value,
+      page: page,
+      limit: limit,
     );
     return Paged(
-      items: [
-        for (final series in response.results)
-          mapSeriesDetail(_b._urls, series, library: library),
-      ],
+      items: mapEach(
+        response.results(abs.Series.new),
+        (series) => mapSeriesDetail(_b._urls, series, library: library),
+      ),
       page: response.page,
       limit: response.limit,
       total: response.total,
     );
-  }
+  });
 
   /// Two requests: the series, then its books in sequence order.
   @override
-  Future<SeriesDetail> get(SeriesId id) async {
-    final series = await absCall(
-      (onResponse) => _b._api.series.get(
-        seriesId: id.value,
-        responseErrorHandler: onResponse,
-      ),
-    );
+  Future<SeriesDetail> get(SeriesId id) => absCall(() async {
+    final series = await _b._api.series.get(id.value);
     final library = series.libraryId;
     if (library == null) {
       throw const ServerException(
@@ -676,23 +574,17 @@ final class _Series implements SeriesApi {
         message: 'series has no library',
       );
     }
-    final books = await absCall(
-      (onResponse) => _b._api.libraries.getItems(
-        libraryId: library,
-        parameters: abs.GetLibrarysItemsReqParams(
-          filter: abs.SeriesFilter(id.value),
-          sort: 'sequence',
-        ),
-        responseErrorHandler: onResponse,
-      ),
+    final books = await _b._api.libraries.items(
+      library,
+      abs.ItemsQuery(filter: seriesFilter(id), sort: 'sequence'),
     );
     return mapSeriesDetail(
       _b._urls,
       series,
       library: LibraryId(library),
-      books: books.results,
+      books: books.results(abs.LibraryItem.new),
     );
-  }
+  });
 }
 
 final class _Narrators implements NarratorApi {
@@ -701,15 +593,10 @@ final class _Narrators implements NarratorApi {
 
   @override
   Future<List<Narrator>> list(LibraryId library) => absCall(
-    (onResponse) => _b._api.getJson(
-      path: '/api/libraries/${library.value}/narrators',
-      requiresAuth: true,
-      responseErrorHandler: onResponse,
-      fromJson: (json) => [
-        for (final narrator in (json as Map)['narrators'] as List)
-          mapNarrator(abs.Narrator.fromJson(narrator as Map<String, dynamic>)),
-      ],
-    ),
+    () async => [
+      for (final narrator in await _b._api.libraries.narrators(library.value))
+        mapNarrator(narrator),
+    ],
   );
 }
 
@@ -718,47 +605,33 @@ final class _Bookmarks implements BookmarkApi {
   final AbsBackend _b;
 
   @override
-  Future<List<Bookmark>> all() async {
-    final user = await _b._me();
-    return [
-      for (final bookmark
-          in user.mapOrNull((user) => user.bookmarks) ?? const [])
+  Future<List<Bookmark>> all() => absCall(
+    () async => [
+      for (final bookmark in (await _b._api.me.get()).bookmarks)
         mapBookmark(bookmark),
-    ];
-  }
+    ],
+  );
 
   @override
-  Future<Bookmark> create(ItemId item, Duration time, String title) async =>
-      mapBookmark(
-        await absCall(
-          (onResponse) => _b._api.me.createBookmark(
-            libraryItemId: item.value,
-            time: time,
-            title: title,
-            responseErrorHandler: onResponse,
-          ),
-        ),
-      );
+  Future<Bookmark> create(ItemId item, Duration time, String title) => absCall(
+    () async =>
+        mapBookmark(await _b._api.me.createBookmark(item.value, time, title)),
+  );
 
   @override
-  Future<Bookmark> rename(Bookmark bookmark, String title) async => mapBookmark(
-    await absCall(
-      (onResponse) => _b._api.me.updateBookmark(
-        libraryItemId: bookmark.itemId.value,
-        time: bookmark.time,
-        title: title,
-        responseErrorHandler: onResponse,
+  Future<Bookmark> rename(Bookmark bookmark, String title) => absCall(
+    () async => mapBookmark(
+      await _b._api.me.updateBookmark(
+        bookmark.itemId.value,
+        bookmark.time,
+        title,
       ),
     ),
   );
 
   @override
-  Future<void> delete(Bookmark bookmark) => absCallOrNull(
-    (onResponse) => _b._api.me.removeBookmark(
-      libraryItemId: bookmark.itemId.value,
-      time: bookmark.time,
-      responseErrorHandler: onResponse,
-    ),
+  Future<void> delete(Bookmark bookmark) => absCall(
+    () => _b._api.me.deleteBookmark(bookmark.itemId.value, bookmark.time),
   );
 }
 
@@ -766,28 +639,21 @@ final class _Collections implements CollectionApi {
   _Collections(this._b);
   final AbsBackend _b;
 
-  Future<Collection> _map(
-    Future<abs.Collection?> Function(abs.ResponseErrorHandler) request,
-  ) async => mapCollection(_b._urls, await absCall(request));
+  Future<Collection> _map(Future<abs.Collection> Function() request) =>
+      absCall(() async => mapCollection(_b._urls, await request()));
 
   @override
-  Future<List<Collection>> list(LibraryId library) async {
-    final response = await absCall(
-      (onResponse) => _b._api.libraries.getCollections(
-        libraryId: library.value,
-        responseErrorHandler: onResponse,
-      ),
-    );
-    return [for (final c in response.results) mapCollection(_b._urls, c)];
-  }
-
-  @override
-  Future<Collection> get(CollectionId id) => _map(
-    (onResponse) => _b._api.collections.get(
-      collectionId: id.value,
-      responseErrorHandler: onResponse,
+  Future<List<Collection>> list(LibraryId library) => absCall(
+    () async => mapEach(
+      (await _b._api.libraries.collections(library.value))
+          .results(abs.Collection.new),
+      (c) => mapCollection(_b._urls, c),
     ),
   );
+
+  @override
+  Future<Collection> get(CollectionId id) =>
+      _map(() => _b._api.collections.get(id.value));
 
   @override
   Future<Collection> create(
@@ -796,70 +662,46 @@ final class _Collections implements CollectionApi {
     String? description,
     List<ItemId> items = const [],
   }) => _map(
-    (onResponse) => _b._api.collections.create(
-      parameters: abs.CreateCollectionReqParams(
-        libraryId: library.value,
-        name: name,
-        description: description,
-        books: [for (final item in items) item.value],
-      ),
-      responseErrorHandler: onResponse,
+    () => _b._api.collections.create(
+      libraryId: library.value,
+      name: name,
+      description: description,
+      books: [for (final item in items) item.value],
     ),
   );
 
   @override
-  Future<Collection> addItem(CollectionId id, ItemId item) => _map(
-    (onResponse) => _b._api.collections.addBook(
-      collectionId: id.value,
-      libraryItemId: item.value,
-      responseErrorHandler: onResponse,
-    ),
-  );
+  Future<Collection> addItem(CollectionId id, ItemId item) =>
+      _map(() => _b._api.collections.addBook(id.value, item.value));
 
   @override
-  Future<Collection> removeItem(CollectionId id, ItemId item) => _map(
-    (onResponse) => _b._api.collections.removeBook(
-      collectionId: id.value,
-      libraryItemId: item.value,
-      responseErrorHandler: onResponse,
-    ),
-  );
+  Future<Collection> removeItem(CollectionId id, ItemId item) =>
+      _map(() => _b._api.collections.removeBook(id.value, item.value));
 
   @override
-  Future<void> delete(CollectionId id) => absCallOrNull(
-    (onResponse) => _b._api.collections.delete(
-      collectionId: id.value,
-      responseErrorHandler: onResponse,
-    ),
-  );
+  Future<void> delete(CollectionId id) =>
+      absCall(() => _b._api.collections.delete(id.value));
 }
 
 final class _Playlists implements PlaylistApi {
   _Playlists(this._b);
   final AbsBackend _b;
 
-  Future<Playlist> _map(
-    Future<abs.Playlist?> Function(abs.ResponseErrorHandler) request,
-  ) async => mapPlaylist(_b._urls, await absCall(request));
+  Future<Playlist> _map(Future<abs.Playlist> Function() request) =>
+      absCall(() async => mapPlaylist(_b._urls, await request()));
 
   @override
-  Future<List<Playlist>> list(LibraryId library) async {
-    final response = await absCall(
-      (onResponse) => _b._api.libraries.getUserPlaylists(
-        libraryId: library.value,
-        responseErrorHandler: onResponse,
-      ),
-    );
-    return [for (final p in response.results) mapPlaylist(_b._urls, p)];
-  }
-
-  @override
-  Future<Playlist> get(PlaylistId id) => _map(
-    (onResponse) => _b._api.playlists.get(
-      playlistId: id.value,
-      responseErrorHandler: onResponse,
+  Future<List<Playlist>> list(LibraryId library) => absCall(
+    () async => mapEach(
+      (await _b._api.libraries.playlists(library.value))
+          .results(abs.Playlist.new),
+      (p) => mapPlaylist(_b._urls, p),
     ),
   );
+
+  @override
+  Future<Playlist> get(PlaylistId id) =>
+      _map(() => _b._api.playlists.get(id.value));
 
   @override
   Future<Playlist> create(
@@ -867,24 +709,20 @@ final class _Playlists implements PlaylistApi {
     String name, {
     String? description,
   }) => _map(
-    (onResponse) => _b._api.playlists.create(
-      parameters: abs.CreatePlaylistReqParams(
-        libraryId: library.value,
-        name: name,
-        description: description,
-      ),
-      responseErrorHandler: onResponse,
+    () => _b._api.playlists.create(
+      libraryId: library.value,
+      name: name,
+      description: description,
     ),
   );
 
   @override
   Future<Playlist> addItem(PlaylistId id, ItemId item, {EpisodeId? episode}) =>
       _map(
-        (onResponse) => _b._api.playlists.addItem(
-          playlistId: id.value,
-          libraryItemId: item.value,
+        () => _b._api.playlists.addItem(
+          id.value,
+          item.value,
           episodeId: episode?.value,
-          responseErrorHandler: onResponse,
         ),
       );
 
@@ -894,21 +732,16 @@ final class _Playlists implements PlaylistApi {
     ItemId item, {
     EpisodeId? episode,
   }) => _map(
-    (onResponse) => _b._api.playlists.removeItem(
-      playlistId: id.value,
-      libraryItemId: item.value,
+    () => _b._api.playlists.removeItem(
+      id.value,
+      item.value,
       episodeId: episode?.value,
-      responseErrorHandler: onResponse,
     ),
   );
 
   @override
-  Future<void> delete(PlaylistId id) => absCallOrNull(
-    (onResponse) => _b._api.playlists.delete(
-      playlistId: id.value,
-      responseErrorHandler: onResponse,
-    ),
-  );
+  Future<void> delete(PlaylistId id) =>
+      absCall(() => _b._api.playlists.delete(id.value));
 }
 
 final class _Podcasts implements PodcastApi {
@@ -916,47 +749,28 @@ final class _Podcasts implements PodcastApi {
   final AbsBackend _b;
 
   @override
-  Future<List<Episode>> checkNewEpisodes(ItemId podcast) async {
-    final episodes = await absCall(
-      (onResponse) => _b._api.podcasts.checkForNewEpisodes(
-        libraryItemId: podcast.value,
-        responseErrorHandler: onResponse,
-      ),
-    );
+  Future<List<Episode>> checkNewEpisodes(ItemId podcast) => absCall(() async {
+    final episodes = await _b._api.podcasts.checkNew(podcast.value);
     for (final episode in episodes) {
       _b._feedEpisodes[(podcast, feedEpisodeId(episode))] = episode;
     }
     return [for (final episode in episodes) mapFeedEpisode(podcast, episode)];
-  }
+  });
 
   /// Takes episodes from [checkNewEpisodes] on this backend.
   @override
-  Future<void> downloadEpisodes(ItemId podcast, List<Episode> episodes) =>
-      absCallOrNull(
-        (onResponse) => _b._api.podcasts.downloadEpisodes(
-          libraryItemId: podcast.value,
-          parameters: [
-            for (final episode in episodes)
-              if (_b._feedEpisodes[(podcast, episode.id)] case final feed?)
-                abs.DownloadPodcastEpisodesReqParams(
-                  season: feed.season,
-                  episode: feed.episode,
-                  episodeType: feed.episodeType,
-                  title: feed.title,
-                  subtitle: feed.subtitle,
-                  description: feed.description,
-                  enclosure: feed.enclosure,
-                  pubDate: feed.pubDate,
-                  publishedAt: feed.publishedAt,
-                )
-              else
-                throw NotFoundException(
-                  'episode ${episode.id.value} not from checkNewEpisodes',
-                ),
-          ],
-          responseErrorHandler: onResponse,
-        ),
-      );
+  Future<void> downloadEpisodes(ItemId podcast, List<Episode> episodes) async {
+    final feed = [
+      for (final episode in episodes)
+        if (_b._feedEpisodes[(podcast, episode.id)] case final found?)
+          found.raw
+        else
+          throw NotFoundException(
+            'episode ${episode.id.value} not from checkNewEpisodes',
+          ),
+    ];
+    await absCall(() => _b._api.podcasts.downloadEpisodes(podcast.value, feed));
+  }
 }
 
 final class _Ebooks implements EbookApi {
@@ -964,12 +778,11 @@ final class _Ebooks implements EbookApi {
   final AbsBackend _b;
 
   @override
-  Future<DownloadFile> file(ItemId item) async {
-    final ebook = switch ((await _b._item(item)).media) {
-      abs.BookExpanded(:final ebookFile) ||
-      abs.Book(:final ebookFile) => ebookFile,
-      _ => null,
-    };
+  Future<DownloadFile> file(ItemId item) => absCall(() async {
+    final libraryItem = await _b._item(item);
+    final ebook = libraryItem.mediaType == abs.MediaType.book
+        ? libraryItem.media.ebookFile
+        : null;
     if (ebook == null) {
       throw NotFoundException('item ${item.value} has no ebook');
     }
@@ -979,7 +792,7 @@ final class _Ebooks implements EbookApi {
       relativePath: itemRelativePath(ebook.metadata.relPath),
       size: ebook.metadata.size,
     );
-  }
+  });
 }
 
 final class _Stats implements StatsApi {
@@ -987,35 +800,26 @@ final class _Stats implements StatsApi {
   final AbsBackend _b;
 
   @override
-  Future<ListeningStats> stats() async => mapListeningStats(
-    await absCall(
-      (onResponse) => _b._api.me.getStats(responseErrorHandler: onResponse),
-    ),
-  );
+  Future<ListeningStats> stats() =>
+      absCall(() async => mapListeningStats(await _b._api.me.listeningStats()));
 
   @override
-  Future<Paged<ListeningSession>> sessions({
-    int page = 0,
-    int limit = 10,
-  }) async {
-    final response = await absCall(
-      (onResponse) => _b._api.me.getSessions(
-        parameters: abs.GetUserSessionsReqParams(
-          itemsPerPage: limit,
+  Future<Paged<ListeningSession>> sessions({int page = 0, int limit = 10}) =>
+      absCall(() async {
+        final response = await _b._api.me.listeningSessions(
           page: page,
-        ),
-        responseErrorHandler: onResponse,
-      ),
-    );
-    return Paged(
-      items: [
-        for (final session in response.sessions) mapListeningSession(session),
-      ],
-      page: page,
-      limit: limit,
-      total: response.total,
-    );
-  }
+          itemsPerPage: limit,
+        );
+        return Paged(
+          items: [
+            for (final session in response.sessions)
+              mapListeningSession(session),
+          ],
+          page: page,
+          limit: limit,
+          total: response.total,
+        );
+      });
 }
 
 final class _Events implements EventsApi {
@@ -1031,34 +835,38 @@ final class _Events implements EventsApi {
     void forward<T>(Stream<T> stream, BackendEvent? Function(T) toEvent) {
       subscriptions.add(
         stream.listen((value) {
-          if (toEvent(value) case final event?) controller.add(event);
+          try {
+            if (toEvent(value) case final event?) controller.add(event);
+          } on abs.AbsParseException catch (e) {
+            _logger.warning('Skipping a live event: ${e.message}');
+          }
         }),
       );
     }
 
     controller = StreamController.broadcast(
       onListen: () {
-        final socket = _b._api.socket..init();
+        final socket = _b._api.socket;
         forward(
-          socket.userEvents.onUserItemProgressUpdated,
+          socket.progressUpdated,
           (e) => ProgressChanged(mapProgress(e.data)),
         );
-        forward(socket.userEvents.onUserUpdated, (user) {
+        forward(socket.userUpdated, (user) {
           if (user.id != _b._user.id) return null;
           return UserChanged(_b._user = mapUser(user));
         });
         forward(
-          socket.itemEvents.onItemUpdated,
+          socket.itemUpdated,
           (item) => ItemChanged(ItemId(item.id), LibraryId(item.libraryId)),
         );
         forward(
-          socket.itemEvents.onItemRemoved,
+          socket.itemRemoved,
           (item) => ItemRemoved(ItemId(item.id), LibraryId(item.libraryId)),
         );
         for (final stream in [
-          socket.libraryEvents.onLibraryAdded,
-          socket.libraryEvents.onLibraryUpdated,
-          socket.libraryEvents.onLibraryRemoved,
+          socket.libraryAdded,
+          socket.libraryUpdated,
+          socket.libraryRemoved,
         ]) {
           forward(stream, (_) => const LibrariesChanged());
         }
@@ -1081,10 +889,6 @@ final class _Admin implements AdminApi {
   final AbsBackend _b;
 
   @override
-  Future<void> scanLibrary(LibraryId library) => absCallOrNull(
-    (onResponse) => _b._api.libraries.scanFolders(
-      libraryId: library.value,
-      responseErrorHandler: onResponse,
-    ),
-  );
+  Future<void> scanLibrary(LibraryId library) =>
+      absCall(() => _b._api.libraries.scan(library.value));
 }

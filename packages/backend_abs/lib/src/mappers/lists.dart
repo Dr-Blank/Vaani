@@ -1,4 +1,4 @@
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:vaani_domain/vaani_domain.dart';
 
 import 'common.dart';
@@ -9,7 +9,7 @@ Collection mapCollection(AbsUrls urls, abs.Collection collection) => Collection(
   libraryId: LibraryId(collection.libraryId),
   name: collection.name,
   description: nonEmpty(collection.description),
-  items: [for (final item in collection.books) mapItemSummary(urls, item)],
+  items: mapItemSummaries(urls, collection.books),
   updatedAt: utc(collection.lastUpdate),
 );
 
@@ -20,11 +20,16 @@ Playlist mapPlaylist(AbsUrls urls, abs.Playlist playlist) => Playlist(
   description: nonEmpty(playlist.description),
   entries: [
     // Only expanded entries carry the item; ABS always sends them expanded.
-    for (final entry in playlist.items.whereType<abs.PlaylistItemExpanded>())
-      PlaylistEntry(
-        item: mapItemSummary(urls, entry.libraryItem),
-        episode: entry.episode == null ? null : mapEpisode(entry.episode!),
-      ),
+    for (final entry in playlist.items)
+      if (entry.libraryItem case final item?)
+        if (mapItemSummary(urls, item) case final summary?)
+          PlaylistEntry(
+            item: summary,
+            episode: switch (entry.episode) {
+              final episode? => mapEpisode(episode),
+              null => null,
+            },
+          ),
   ],
   updatedAt: utc(playlist.lastUpdate),
 );

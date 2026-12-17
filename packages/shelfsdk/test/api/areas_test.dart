@@ -65,15 +65,47 @@ void main() {
 
     test('login asks for tokens and keeps them', () async {
       reply = _fixture('login');
-      final login = await sent(() => client.auth.login('listener', 'pw'), {
+      final user = (reply! as Map)['user'] as Map;
+      final (access, refresh) = (user['accessToken'], user['refreshToken']);
+      await sent(() => client.auth.login('listener', 'pw'), {
         'method': 'POST',
         'path': 'login',
         'body': {'username': 'listener', 'password': 'pw'},
       });
       expect(server.requests.single.headers['x-return-tokens'], 'true');
-      expect(client.http.accessToken, login.user.accessToken);
-      expect(client.http.refreshToken, login.user.refreshToken);
+      expect(client.http.accessToken, access);
+      expect(client.http.refreshToken, refresh);
     });
+
+    test('a sign-in reply printed to a log shows no token', () async {
+      reply = _fixture('login');
+      final user = (reply! as Map)['user'] as Map;
+      final secrets = [
+        user['accessToken'],
+        user['refreshToken'],
+        user['token'],
+      ].whereType<String>().toList();
+      expect(secrets, isNotEmpty);
+
+      final printed = '${await client.auth.login('listener', 'pw')}';
+
+      expect(printed, contains('listener'));
+      for (final secret in secrets) {
+        expect(printed, isNot(contains(secret)));
+      }
+    });
+
+    test(
+      'an old server without a refresh token signs in with its token',
+      () async {
+        reply = {
+          'user': {'id': 'u1', 'username': 'old', 'token': 'legacy'},
+        };
+        await client.auth.login('old', 'pw');
+        expect(client.http.accessToken, 'legacy');
+        expect(client.http.refreshToken, isNull);
+      },
+    );
 
     test('logout names the refresh token', () async {
       await sent(client.auth.logout, {'method': 'POST', 'path': 'logout'});

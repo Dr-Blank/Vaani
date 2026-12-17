@@ -5,11 +5,11 @@ import 'dart:convert';
 
 import 'package:backend_abs/backend_abs.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:test/test.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
 import 'fixtures.dart';
+import 'mock_adapter.dart';
 
 const _version = '2.38.0';
 const _client = PlaybackClient(
@@ -32,7 +32,7 @@ class _LanServer {
 
   String get _root => base.path.endsWith('/') ? base.path : '${base.path}/';
 
-  late final client = MockClient((request) async {
+  late final adapter = MockAdapter((request) async {
     urls.add(request.url);
     if (!request.url.path.startsWith(_root)) {
       return http.Response('outside the server path', 404);
@@ -106,7 +106,7 @@ void main() {
           Uri.parse(base),
           username: 'u',
           password: 'pw',
-          client: server.client,
+          adapter: server.adapter,
         );
       });
 

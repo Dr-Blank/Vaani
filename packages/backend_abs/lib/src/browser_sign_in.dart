@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
-import 'package:shelfsdk/audiobookshelf_api.dart' as abs;
+import 'package:dio/dio.dart' show HttpClientAdapter;
+import 'package:shelfsdk/shelfsdk.dart' as abs;
 import 'package:vaani_domain/vaani_domain.dart';
 
 import 'abs_backend.dart';
@@ -16,46 +16,35 @@ Future<BrowserSignIn> startAbsBrowserSignIn(
   Uri baseUrl, {
   required Uri redirectUri,
   required String clientId,
-  http.Client? client,
+  HttpClientAdapter? adapter,
 }) async {
-  final api = abs.AudiobookshelfApi(baseUrl: baseUrl, client: client);
+  final api = absClient(baseUrl, adapter: adapter);
   try {
     // Checks the version before the user goes to the identity provider.
-    final status = await absCall(
-      (onResponse) => api.server.status(responseErrorHandler: onResponse),
-    );
+    final status = await absCall(api.auth.status);
     checkAbsVersion(status.serverVersion);
-    final (verifier, challenge) = abs.generateVerifierAndChallenge();
-    http.Response? response;
-    final (
-      authorizeUrl,
-      cookie,
-    ) = await absCall(
-      (onResponse) => api.server.oauth2Request(
-        clientId: clientId,
-        codeChallenge: challenge,
-        redirectUri: redirectUri.toString(),
-        // The handler sees every response; the redirect is the success case.
-        responseErrorHandler: (r, [e]) {
-          response = r;
-          if (r.statusCode != 302) onResponse(r, e);
-        },
-      ),
-    ).onError<ServerException>((e, _) {
-      if (e.status == 400 &&
-          RegExp(
-            r'redirect.?ur[il]',
-            caseSensitive: false,
-          ).hasMatch(e.body ?? '')) {
-        throw RedirectUriNotAllowedException(redirectUri);
-      }
-      throw e;
-    });
-    final state = authorizeUrl?.queryParameters['state'];
-    if (authorizeUrl == null || cookie == null || state == null) {
-      throw ServerException(
-        status: response?.statusCode ?? 0,
-        message: 'no sign-in page, state or cookie from /auth/openid',
+    final signIn =
+        await absCall(
+          () => api.auth.openIdStart(
+            redirectUri: redirectUri,
+            clientId: clientId,
+          ),
+        ).onError<ServerException>((e, _) {
+          if (e.status == HttpStatus.badRequest &&
+              RegExp(
+                r'redirect.?ur[il]',
+                caseSensitive: false,
+              ).hasMatch(e.body ?? '')) {
+            throw RedirectUriNotAllowedException(redirectUri);
+          }
+          throw e;
+        });
+    final authorizeUrl = signIn.authorizeUrl;
+    final state = authorizeUrl.queryParameters['state'];
+    if (state == null) {
+      throw const ServerException(
+        status: HttpStatus.found,
+        message: 'no state in the sign-in page from /auth/openid',
       );
     }
     // The app opens this address; only a web page may come back, not an
@@ -63,41 +52,25 @@ Future<BrowserSignIn> startAbsBrowserSignIn(
     if (!authorizeUrl.isScheme('https') && !authorizeUrl.isScheme('http') ||
         authorizeUrl.host.isEmpty) {
       throw ServerException(
-        status: response?.statusCode ?? 0,
+        status: HttpStatus.found,
         message: 'sign-in page is not a web address: ${authorizeUrl.scheme}',
       );
     }
-    return _AbsBrowserSignIn(
-      api,
-      client,
-      authorizeUrl,
-      state,
-      verifier,
-      Cookie.fromSetCookieValue(cookie),
-    );
+    return _AbsBrowserSignIn(api, signIn, state);
   } catch (_) {
-    if (client == null) api.dispose();
+    api.close();
     rethrow;
   }
 }
 
 class _AbsBrowserSignIn implements BrowserSignIn {
-  _AbsBrowserSignIn(
-    this._api,
-    this._client,
-    this.authorizeUrl,
-    this.state,
-    this._verifier,
-    this._cookie,
-  );
+  _AbsBrowserSignIn(this._api, this._signIn, this.state);
 
-  final abs.AudiobookshelfApi _api;
-  final http.Client? _client;
-  final String _verifier;
-  final Cookie _cookie;
+  final abs.AbsClient _api;
+  final abs.OpenIdSignIn _signIn;
 
   @override
-  final Uri authorizeUrl;
+  Uri get authorizeUrl => _signIn.authorizeUrl;
 
   @override
   final String state;
@@ -116,14 +89,7 @@ class _AbsBrowserSignIn implements BrowserSignIn {
         throw const UnauthorizedException('sign-in redirect does not match');
       }
       await absCall(
-        (onResponse) => _api.server.oauth2Callback(
-          code: code,
-          state: state,
-          codeVerifier: _verifier,
-          cookie: _cookie,
-          returnTokens: true,
-          responseErrorHandler: onResponse,
-        ),
+        () => _api.auth.openIdCallback(_signIn, code: code, state: state),
       );
       final backend = await AbsBackend.connect(_api);
       return (backend: backend, credentials: backend.credentials);
@@ -134,7 +100,5 @@ class _AbsBrowserSignIn implements BrowserSignIn {
   }
 
   @override
-  void cancel() {
-    if (_client == null) _api.dispose();
-  }
+  void cancel() => _api.close();
 }

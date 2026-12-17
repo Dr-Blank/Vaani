@@ -3,9 +3,6 @@ import 'dart:io';
 /// The recorded ABS corpus, shared with shelfsdk.
 const fixtureRoot = '../shelfsdk/test/fixtures/abs';
 
-/// `version/fixture` → why shelfsdk can't parse it yet.
-const knownParseFailures = <String, String>{};
-
 List<String> fixtureVersions() => [
   for (final dir in Directory(fixtureRoot).listSync().whereType<Directory>())
     dir.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
