@@ -53,6 +53,10 @@ class PlaybackRepository {
   /// Sessions started here and not closed yet.
   final _open = <SessionId>{};
 
+  /// Server sessions the server no longer has, e.g. after it restarted.
+  /// They are reported like local ones, through the offline upload.
+  final _dropped = <SessionId>{};
+
   Lock _lock(SessionId id) => _sessionLocks[id] ??= Lock();
 
   /// Starts playing [item], or [episode] of a podcast. Downloaded parts play
@@ -163,6 +167,7 @@ class PlaybackRepository {
   }) async {
     await _report(id, position, timeListened, closing: true);
     _open.remove(id);
+    _dropped.remove(id);
     _sessionLocks.remove(id);
   }
 
@@ -173,6 +178,7 @@ class PlaybackRepository {
   Future<void> discard(SessionId id) => _lock(id).synchronized(() async {
     await _delete(id);
     _open.remove(id);
+    _dropped.remove(id);
     _sessionLocks.remove(id);
   });
 
@@ -192,6 +198,7 @@ class PlaybackRepository {
     final pending =
         row.pending ||
         session.playMethod == PlayMethod.local ||
+        _dropped.contains(id) ||
         !await _reportLive(id, position, timeListened, closing);
     await _progress.savePosition(
       session.itemId,
@@ -224,6 +231,13 @@ class PlaybackRepository {
         timeListened: timeListened,
       );
       return true;
+    } on NotFoundException catch (e) {
+      _logger.warning(
+        'Server no longer has session ${id.value}; reporting it offline',
+        e,
+      );
+      _dropped.add(id);
+      return false;
     } on Exception catch (e) {
       _logger.info('Session report failed; queued for upload', e);
       return false;
