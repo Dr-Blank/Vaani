@@ -9,9 +9,12 @@ name: ABS contract
 on:
   pull_request:
     branches: [main]
+    # Only what the contract test runs: shelfsdk, its resolved dependencies,
+    # and the CI setup. App and backend_abs code never reach the server.
     paths: &contract-paths
       - "packages/shelfsdk/**"
-      - "packages/backend_abs/**"
+      - "pubspec.lock"
+      - ".github/actions/flutter-setup/**"
       - ".github/workflows/abs-contract.yaml"
   push:
     branches: [main]
