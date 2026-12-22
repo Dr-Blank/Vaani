@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:synchronized/synchronized.dart';
 import 'package:vaani/data/downloads/file_fetcher.dart';
+import 'package:vaani/data/downloads/free_space.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani/data/models/download.dart';
 import 'package:vaani/data/models/item_media.dart';
@@ -17,6 +18,7 @@ import 'package:vaani_domain/vaani_domain.dart';
 final _logger = Logger('DownloadRepository');
 
 typedef _Key = ({ItemId item, EpisodeId? episode});
+typedef _InFlight = ({int bytes, double? bytesPerSecond});
 
 /// Items of one account downloaded for offline play, one at a time.
 ///
@@ -32,7 +34,13 @@ class DownloadRepository {
     this._root, {
     DateTime Function()? clock,
     this.attempts = 3,
-  }) : _now = clock ?? DateTime.now;
+    bool Function()? resumePausedOnStart,
+    bool Function()? retryFailedOnStart,
+    Future<int?> Function(String path)? freeBytes,
+  }) : _now = clock ?? DateTime.now,
+       _freeBytes = freeBytes ?? ((_) async => null),
+       _resumePausedOnStart = resumePausedOnStart ?? (() => false),
+       _retryFailedOnStart = retryFailedOnStart ?? (() => true);
 
   final VaaniDatabase _db;
   final AccountId _account;
@@ -45,6 +53,14 @@ class DownloadRepository {
 
   /// Tries per download before it is marked failed.
   final int attempts;
+
+  /// Read by [resume]: whether paused downloads go on, and failed ones are
+  /// tried again, each time the backend opens (app start, network back).
+  final bool Function() _resumePausedOnStart;
+  final bool Function() _retryFailedOnStart;
+
+  /// Bytes free where downloads go; null when unknown, which skips the check.
+  final Future<int?> Function(String path) _freeBytes;
 
   Future<void>? _pumping;
   var _disposed = false;
@@ -109,26 +125,41 @@ class DownloadRepository {
         .distinct(const ListEquality<Download>().equals);
   }
 
-  /// Bytes fetched so far of the file downloading now for [item]; 0 when
-  /// none is. Kept in memory only: it changes many times a second.
-  Stream<int> watchInFlight(ItemId item, {EpisodeId? episode}) async* {
-    final key = (item: item, episode: episode);
-    yield _inFlight[key] ?? 0;
+  /// Bytes fetched so far of the file downloading now for [item], or kept
+  /// of it while paused or failed; 0 when none is. Kept in memory only: it
+  /// changes many times a second.
+  Stream<int> watchInFlight(ItemId item, {EpisodeId? episode}) =>
+      _watchInFlight((item: item, episode: episode), (f) => f?.bytes ?? 0);
+
+  /// Bytes a second coming in for [item]; null while it isn't downloading
+  /// or the speed isn't known yet.
+  Stream<double?> watchSpeed(ItemId item, {EpisodeId? episode}) =>
+      _watchInFlight((item: item, episode: episode), (f) => f?.bytesPerSecond);
+
+  Stream<T> _watchInFlight<T>(_Key key, T Function(_InFlight?) pick) async* {
+    yield pick(_inFlight[key]);
     yield* _inFlightChanged.stream
         .where((changed) => changed == key)
-        .map((_) => _inFlight[key] ?? 0);
+        .map((_) => pick(_inFlight[key]));
   }
 
-  final _inFlight = <_Key, int>{};
+  final _inFlight = <_Key, _InFlight>{};
   final _inFlightChanged = StreamController<_Key>.broadcast();
 
-  void _setInFlight(_Key key, int? bytes) {
-    if (bytes == null) {
+  void _setInFlight(_Key key, _InFlight? inFlight) {
+    if (inFlight == null) {
       if (_inFlight.remove(key) == null) return;
     } else {
-      _inFlight[key] = bytes;
+      _inFlight[key] = inFlight;
     }
     if (!_inFlightChanged.isClosed) _inFlightChanged.add(key);
+  }
+
+  /// Keeps the bytes got so far, without a speed: nothing is coming in.
+  void _stopInFlight(_Key key) {
+    if (_inFlight[key] case final f? when f.bytesPerSecond != null) {
+      _setInFlight(key, (bytes: f.bytes, bytesPerSecond: null));
+    }
   }
 
   /// Queues [item], or [episode] of a podcast, unless it is queued or done
@@ -156,6 +187,10 @@ class DownloadRepository {
     );
     for (final file in files) {
       _path(key, file.relativePath);
+    }
+    final needed = files.fold<int>(0, (sum, f) => sum + (f.size ?? 0));
+    if (await _freeBytes(_root.path) case final free? when needed > free) {
+      throw NotEnoughSpace(needed: needed, free: free);
     }
     await _db.transaction(() async {
       await _db
@@ -194,26 +229,74 @@ class DownloadRepository {
     _pump();
   }
 
-  /// Picks up downloads that were queued or running when the app stopped.
+  /// Picks up downloads that were queued or running when the app stopped,
+  /// and, as the settings say, paused and failed ones. Runs each time the
+  /// backend opens, so also when the network is back.
   Future<void> resume() async {
-    // While downloading, the one marked running really is.
-    if (_pumping != null) return;
+    final again = [
+      // While downloading, the one marked running really is.
+      if (_pumping == null) DownloadState.running,
+      if (_resumePausedOnStart()) DownloadState.paused,
+      if (_retryFailedOnStart()) DownloadState.failed,
+    ];
+    if (again.isNotEmpty) {
+      await (_db.update(_db.downloads)..where(
+            (d) =>
+                d.accountId.equals(_account.value) & d.state.isInValues(again),
+          ))
+          .write(const DownloadsCompanion(state: Value(DownloadState.queued)));
+    }
+    _pump();
+  }
+
+  /// Stops [item] downloading, keeping what it got; [resumeDownload] goes
+  /// on from there. A finished download stays as it is.
+  Future<void> pause(ItemId item, {EpisodeId? episode}) async {
+    final key = (item: item, episode: episode);
+    final row = await _row(key);
+    if (row == null ||
+        row.state == DownloadState.done ||
+        row.state == DownloadState.paused) {
+      return;
+    }
+    await _setState(key, DownloadState.paused);
+    if (row.state == DownloadState.running) await _fetcher.pause(_group(key));
+  }
+
+  Future<void> resumeDownload(ItemId item, {EpisodeId? episode}) async {
+    final key = (item: item, episode: episode);
+    if ((await _row(key))?.state != DownloadState.paused) return;
+    await _setState(key, DownloadState.queued);
+    _pump();
+  }
+
+  /// Pauses every download not finished yet.
+  Future<void> pauseAll() async {
+    for (final row in await _rows()) {
+      await pause(ItemId(row.itemId), episode: _episode(row.episodeId));
+    }
+  }
+
+  /// Goes on with every paused download.
+  Future<void> resumeAll() async {
     await (_db.update(_db.downloads)..where(
           (d) =>
               d.accountId.equals(_account.value) &
-              d.state.equalsValue(DownloadState.running),
+              d.state.equalsValue(DownloadState.paused),
         ))
         .write(const DownloadsCompanion(state: Value(DownloadState.queued)));
     _pump();
   }
 
+  Future<List<DownloadRow>> _rows() => (_db.select(
+    _db.downloads,
+  )..where((d) => d.accountId.equals(_account.value))).get();
+
   /// Stops every download and deletes every downloaded file of the account.
   /// One that fails doesn't stop the rest; the first failure is rethrown
   /// after.
   Future<void> removeAll() async {
-    final rows = await (_db.select(
-      _db.downloads,
-    )..where((d) => d.accountId.equals(_account.value))).get();
+    final rows = await _rows();
     (Object, StackTrace)? failure;
     for (final row in rows) {
       try {
@@ -239,6 +322,7 @@ class DownloadRepository {
             episodeId: Value(episode?.value ?? ''),
           ),
         );
+    _setInFlight(key, null);
     try {
       await _fetcher.cancel(_group(key));
     } finally {
@@ -333,6 +417,10 @@ class DownloadRepository {
         };
         for (final row in await _files(key)) {
           if (row.done) continue;
+          final download = await _row(key);
+          if (download == null || download.state == DownloadState.paused) {
+            return true;
+          }
           final file =
               current[row.relativePath] ??
               (throw NotFoundException('file ${row.relativePath}'));
@@ -346,20 +434,20 @@ class DownloadRepository {
               },
               path: _path(key, row.relativePath),
               group: _group(key),
+              label: download.item.summary.title,
               onProgress: size == null
                   ? null
-                  : (progress) {
-                      // The downloader reports negative values for states
-                      // such as failed or paused.
-                      if (progress >= 0) {
-                        _setInFlight(key, (size * progress).round());
-                      }
-                    },
+                  : (progress) => _setInFlight(key, (
+                      bytes: (size * progress.fraction).round(),
+                      bytesPerSecond: progress.bytesPerSecond,
+                    )),
             );
-            await _markDone(key, row.position);
-          } finally {
-            _setInFlight(key, null);
+          } on Object {
+            _stopInFlight(key);
+            rethrow;
           }
+          await _markDone(key, row.position);
+          _setInFlight(key, null);
         }
         await _setState(key, DownloadState.done);
         return true;
@@ -368,7 +456,8 @@ class DownloadRepository {
         return false;
       } on Object catch (e, st) {
         // Errors too: a download must end failed, never stuck running.
-        if (await _row(key) == null) return true;
+        final row = await _row(key);
+        if (row == null || row.state == DownloadState.paused) return true;
         _logger.warning(
           'Download of ${key.item.value} failed ($attempt/$attempts)',
           e,

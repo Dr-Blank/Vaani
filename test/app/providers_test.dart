@@ -9,6 +9,8 @@ import 'package:vaani/data/local/database.dart';
 import 'package:vaani/data/models/account.dart';
 import 'package:vaani/data/repositories/account_repository.dart';
 import 'package:vaani/data/repositories/download_repository.dart';
+import 'package:vaani/settings/app_settings_provider.dart';
+import 'package:vaani/settings/models/app_settings.dart' as model;
 import 'package:vaani_domain/vaani_domain.dart';
 
 import '../data/fakes.dart';
@@ -37,6 +39,7 @@ void main() {
         ),
         downloadsDirectoryProvider.overrideWithValue(downloads),
         fileFetcherProvider.overrideWithValue(fetcher),
+        storedAppSettingsProvider.overrideWithValue(const model.AppSettings()),
       ],
     );
     repo = container.read(accountRepositoryProvider);

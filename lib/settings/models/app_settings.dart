@@ -144,6 +144,12 @@ sealed class DownloadSettings with _$DownloadSettings {
 
     /// Delete a book's files once it is listened to the end.
     @Default(false) bool removeWhenFinished,
+
+    /// Go on with paused downloads each time the app opens.
+    @Default(false) bool resumePausedOnStart,
+
+    /// Try failed downloads again when the app opens or the network is back.
+    @Default(true) bool retryFailedAutomatically,
   }) = _DownloadSettings;
 
   factory DownloadSettings.fromJson(Map<String, dynamic> json) =>

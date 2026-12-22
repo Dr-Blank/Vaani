@@ -86,16 +86,30 @@ class FakeFetcher implements FileFetcher {
   /// Reported to `onProgress` before each fetch waits on [gate].
   List<double> progress = const [];
 
+  /// Reported with each of [progress].
+  double? bytesPerSecond;
+
+  /// Groups paused; a fetch of one waiting on [gate] then ends paused.
+  final paused = <String>[];
+
+  /// Labels of the fetches asked for, in order.
+  final labels = <String>[];
+
   @override
   Future<void> fetch({
     required Uri uri,
     required Map<String, String> headers,
     required String path,
     required String group,
-    void Function(double progress)? onProgress,
+    String label = '',
+    void Function(FetchProgress progress)? onProgress,
   }) async {
-    progress.forEach(onProgress ?? (_) {});
+    labels.add(label);
+    for (final p in progress) {
+      onProgress?.call((fraction: p, bytesPerSecond: bytesPerSecond));
+    }
     await gate?.future;
+    if (paused.remove(group)) throw const FetchPaused();
     if (throwOnce case final error?) {
       throwOnce = null;
       throw error;
@@ -121,6 +135,9 @@ class FakeFetcher implements FileFetcher {
     }
     cancelled.add(group);
   }
+
+  @override
+  Future<void> pause(String group) async => paused.add(group);
 }
 
 /// Stands in for a real backend kind: signs anyone in as [userId] and

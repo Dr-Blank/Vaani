@@ -37,7 +37,7 @@ final class ListeningStatsViewProvider
 }
 
 String _$listeningStatsViewHash() =>
-    r'421e10c6017b39d1b18e48d99d8b8b086ae02ea8';
+    r'85ff6f4bbb97d4ba6606384d1132ab77a613af5c';
 
 /// The account's listening stats: cached first, then the server's.
 

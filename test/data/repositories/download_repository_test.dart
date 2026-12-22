@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:vaani/data/downloads/file_fetcher.dart';
+import 'package:vaani/data/downloads/free_space.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani/data/models/download.dart';
 import 'package:vaani/data/repositories/account_repository.dart';
@@ -33,7 +34,12 @@ void main() {
     addTearDown(() => root.delete(recursive: true));
   });
 
-  DownloadRepository repo({BackendSource? source}) {
+  DownloadRepository repo({
+    BackendSource? source,
+    bool resumePaused = false,
+    bool retryFailed = true,
+    int? free,
+  }) {
     final downloads = DownloadRepository(
       db,
       account,
@@ -41,6 +47,9 @@ void main() {
       fetcher,
       root,
       clock: TestClock().call,
+      resumePausedOnStart: () => resumePaused,
+      retryFailedOnStart: () => retryFailed,
+      freeBytes: (_) async => free,
     );
     addTearDown(downloads.dispose);
     return downloads;
@@ -247,15 +256,166 @@ void main() {
     expect(done.fraction(), 1);
   });
 
-  test('a failed fetch leaves no bytes in flight', () async {
+  test('a failed fetch keeps its bytes, with no speed', () async {
     fetcher
       ..progress = [0.5]
+      ..bytesPerSecond = 1000
       ..failing.addAll(['part1.mp3', 'part2.mp3']);
     final downloads = repo();
     await downloads.enqueue(alphaDetail);
     await settled(downloads, alpha);
 
-    expect(await downloads.watchInFlight(alpha).first, 0);
+    expect(await downloads.watchInFlight(alpha).first, 50);
+    expect(await downloads.watchSpeed(alpha).first, isNull);
+  });
+
+  test('speed is told while a file comes in', () async {
+    fetcher
+      ..progress = [0.5]
+      ..bytesPerSecond = 1000
+      ..gate = Completer<void>();
+    final downloads = repo();
+    await downloads.enqueue(alphaDetail);
+
+    expect(
+      await downloads.watchSpeed(alpha).firstWhere((s) => s != null),
+      1000,
+    );
+    fetcher.gate!.complete();
+    await settled(downloads, alpha);
+    expect(await downloads.watchSpeed(alpha).first, isNull);
+  });
+
+  test('pausing stops it where it is, resuming finishes it', () async {
+    fetcher.gate = Completer<void>();
+    final downloads = repo();
+    await downloads.enqueue(alphaDetail);
+    await downloads
+        .watch(alpha)
+        .firstWhere((d) => d?.state == DownloadState.running);
+
+    await downloads.pause(alpha);
+    fetcher.gate!.complete();
+    fetcher.gate = null;
+    final paused = await downloads
+        .watch(alpha)
+        .firstWhere((d) => d?.state == DownloadState.paused);
+    expect(paused!.filesDone, 0);
+    expect(fetcher.paused, isEmpty, reason: 'the fetch took the pause');
+
+    await downloads.resumeDownload(alpha);
+    expect((await settled(downloads, alpha)).state, DownloadState.done);
+  });
+
+  test('a queued download paused is not started', () async {
+    fetcher.gate = Completer<void>();
+    final downloads = repo();
+    await downloads.enqueue(alphaDetail);
+    await downloads.enqueue(betaDetail);
+    await downloads.pause(beta);
+    fetcher.gate!.complete();
+
+    await settled(downloads, alpha);
+    expect((await downloads.watch(beta).first)?.state, DownloadState.paused);
+    expect(fetcher.fetched.map((f) => p.basename(f.path)), [
+      'part1.mp3',
+      'part2.mp3',
+    ]);
+  });
+
+  test('pause all and resume all', () async {
+    fetcher.gate = Completer<void>();
+    final downloads = repo();
+    await downloads.enqueue(alphaDetail);
+    await downloads.enqueue(betaDetail);
+
+    await downloads.pauseAll();
+    fetcher.gate!.complete();
+    fetcher.gate = null;
+    for (final id in [alpha, beta]) {
+      await downloads
+          .watch(id)
+          .firstWhere((d) => d?.state == DownloadState.paused);
+    }
+
+    await downloads.resumeAll();
+    expect((await settled(downloads, alpha)).state, DownloadState.done);
+    expect((await settled(downloads, beta)).state, DownloadState.done);
+  });
+
+  test('on start, paused ones go on only when the setting says so', () async {
+    for (final resumePaused in [false, true]) {
+      await db.delete(db.downloads).go();
+      fetcher.gate = Completer<void>();
+      final downloads = repo(resumePaused: resumePaused);
+      await downloads.enqueue(betaDetail);
+      await downloads.pause(beta);
+      fetcher.gate!.complete();
+      fetcher.gate = null;
+      await downloads
+          .watch(beta)
+          .firstWhere((d) => d?.state == DownloadState.paused);
+
+      await downloads.resume();
+
+      final state = resumePaused
+          ? (await settled(downloads, beta)).state
+          : (await downloads.watch(beta).first)!.state;
+      expect(
+        state,
+        resumePaused ? DownloadState.done : DownloadState.paused,
+        reason: 'resumePaused: $resumePaused',
+      );
+    }
+  });
+
+  test(
+    'on start, failed ones are retried only when the setting says so',
+    () async {
+      for (final retryFailed in [false, true]) {
+        await db.delete(db.downloads).go();
+        fetcher.failures = 3;
+        final downloads = repo(retryFailed: retryFailed);
+        await downloads.enqueue(betaDetail);
+        expect((await settled(downloads, beta)).state, DownloadState.failed);
+
+        await downloads.resume();
+
+        final state = retryFailed
+            ? (await downloads
+                      .watch(beta)
+                      .firstWhere((d) => d?.state == DownloadState.done))!
+                  .state
+            : (await downloads.watch(beta).first)!.state;
+        expect(
+          state,
+          retryFailed ? DownloadState.done : DownloadState.failed,
+          reason: 'retryFailed: $retryFailed',
+        );
+      }
+    },
+  );
+
+  test('a book that does not fit is not queued', () async {
+    final downloads = repo(free: 299);
+
+    await expectLater(
+      downloads.enqueue(alphaDetail),
+      throwsA(
+        isA<NotEnoughSpace>()
+            .having((e) => e.needed, 'needed', 300)
+            .having((e) => e.free, 'free', 299),
+      ),
+    );
+    expect(await downloads.watch(alpha).first, isNull);
+  });
+
+  test('each file is named after its book for the notification', () async {
+    final downloads = repo();
+    await downloads.enqueue(betaDetail);
+    await settled(downloads, beta);
+
+    expect(fetcher.labels, [betaDetail.summary.title]);
   });
 
   test('removing all stops and deletes every download', () async {

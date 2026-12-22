@@ -1903,7 +1903,9 @@ mixin _$DownloadSettings {
 
 /// Wait for Wi-Fi instead of using mobile data.
  bool get requiresWiFi;/// Delete a book's files once it is listened to the end.
- bool get removeWhenFinished;
+ bool get removeWhenFinished;/// Go on with paused downloads each time the app opens.
+ bool get resumePausedOnStart;/// Try failed downloads again when the app opens or the network is back.
+ bool get retryFailedAutomatically;
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1917,20 +1919,20 @@ $DownloadSettingsCopyWith<DownloadSettings> get copyWith => _$DownloadSettingsCo
 @override
 bool operator ==(Object other) {
   final _this = this as DownloadSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadSettings&&(identical(other.requiresWiFi, _this.requiresWiFi) || other.requiresWiFi == _this.requiresWiFi)&&(identical(other.removeWhenFinished, _this.removeWhenFinished) || other.removeWhenFinished == _this.removeWhenFinished));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadSettings&&(identical(other.requiresWiFi, _this.requiresWiFi) || other.requiresWiFi == _this.requiresWiFi)&&(identical(other.removeWhenFinished, _this.removeWhenFinished) || other.removeWhenFinished == _this.removeWhenFinished)&&(identical(other.resumePausedOnStart, _this.resumePausedOnStart) || other.resumePausedOnStart == _this.resumePausedOnStart)&&(identical(other.retryFailedAutomatically, _this.retryFailedAutomatically) || other.retryFailedAutomatically == _this.retryFailedAutomatically));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as DownloadSettings;
-  return Object.hash(runtimeType,_this.requiresWiFi,_this.removeWhenFinished);
+  return Object.hash(runtimeType,_this.requiresWiFi,_this.removeWhenFinished,_this.resumePausedOnStart,_this.retryFailedAutomatically);
 }
 
 @override
 String toString() {
   final _this = this as DownloadSettings;
-  return 'DownloadSettings(requiresWiFi: ${_this.requiresWiFi}, removeWhenFinished: ${_this.removeWhenFinished})';
+  return 'DownloadSettings(requiresWiFi: ${_this.requiresWiFi}, removeWhenFinished: ${_this.removeWhenFinished}, resumePausedOnStart: ${_this.resumePausedOnStart}, retryFailedAutomatically: ${_this.retryFailedAutomatically})';
 }
 
 
@@ -1941,7 +1943,7 @@ abstract mixin class $DownloadSettingsCopyWith<$Res>  {
   factory $DownloadSettingsCopyWith(DownloadSettings value, $Res Function(DownloadSettings) _then) = _$DownloadSettingsCopyWithImpl;
 @useResult
 $Res call({
- bool requiresWiFi, bool removeWhenFinished
+ bool requiresWiFi, bool removeWhenFinished, bool resumePausedOnStart, bool retryFailedAutomatically
 });
 
 
@@ -1958,10 +1960,12 @@ class _$DownloadSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? requiresWiFi = null,Object? removeWhenFinished = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? requiresWiFi = null,Object? removeWhenFinished = null,Object? resumePausedOnStart = null,Object? retryFailedAutomatically = null,}) {
   return _then(DownloadSettings(
 requiresWiFi: null == requiresWiFi ? _self.requiresWiFi : requiresWiFi // ignore: cast_nullable_to_non_nullable
 as bool,removeWhenFinished: null == removeWhenFinished ? _self.removeWhenFinished : removeWhenFinished // ignore: cast_nullable_to_non_nullable
+as bool,resumePausedOnStart: null == resumePausedOnStart ? _self.resumePausedOnStart : resumePausedOnStart // ignore: cast_nullable_to_non_nullable
+as bool,retryFailedAutomatically: null == retryFailedAutomatically ? _self.retryFailedAutomatically : retryFailedAutomatically // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -2044,10 +2048,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool requiresWiFi,  bool removeWhenFinished)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool requiresWiFi,  bool removeWhenFinished,  bool resumePausedOnStart,  bool retryFailedAutomatically)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DownloadSettings() when $default != null:
-return $default(_that.requiresWiFi,_that.removeWhenFinished);case _:
+return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOnStart,_that.retryFailedAutomatically);case _:
   return orElse();
 
 }
@@ -2065,10 +2069,10 @@ return $default(_that.requiresWiFi,_that.removeWhenFinished);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool requiresWiFi,  bool removeWhenFinished)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool requiresWiFi,  bool removeWhenFinished,  bool resumePausedOnStart,  bool retryFailedAutomatically)  $default,) {final _that = this;
 switch (_that) {
 case _DownloadSettings():
-return $default(_that.requiresWiFi,_that.removeWhenFinished);}
+return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOnStart,_that.retryFailedAutomatically);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2082,10 +2086,10 @@ return $default(_that.requiresWiFi,_that.removeWhenFinished);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool requiresWiFi,  bool removeWhenFinished)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool requiresWiFi,  bool removeWhenFinished,  bool resumePausedOnStart,  bool retryFailedAutomatically)?  $default,) {final _that = this;
 switch (_that) {
 case _DownloadSettings() when $default != null:
-return $default(_that.requiresWiFi,_that.removeWhenFinished);case _:
+return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOnStart,_that.retryFailedAutomatically);case _:
   return null;
 
 }
@@ -2097,13 +2101,17 @@ return $default(_that.requiresWiFi,_that.removeWhenFinished);case _:
 @JsonSerializable()
 
 class _DownloadSettings implements DownloadSettings {
-  const _DownloadSettings({this.requiresWiFi = true, this.removeWhenFinished = false});
+  const _DownloadSettings({this.requiresWiFi = true, this.removeWhenFinished = false, this.resumePausedOnStart = false, this.retryFailedAutomatically = true});
   factory _DownloadSettings.fromJson(Map<String, dynamic> json) => _$DownloadSettingsFromJson(json);
 
 /// Wait for Wi-Fi instead of using mobile data.
 @override@JsonKey() final  bool requiresWiFi;
 /// Delete a book's files once it is listened to the end.
 @override@JsonKey() final  bool removeWhenFinished;
+/// Go on with paused downloads each time the app opens.
+@override@JsonKey() final  bool resumePausedOnStart;
+/// Try failed downloads again when the app opens or the network is back.
+@override@JsonKey() final  bool retryFailedAutomatically;
 
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -2118,18 +2126,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadSettings&&(identical(other.requiresWiFi, requiresWiFi) || other.requiresWiFi == requiresWiFi)&&(identical(other.removeWhenFinished, removeWhenFinished) || other.removeWhenFinished == removeWhenFinished));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadSettings&&(identical(other.requiresWiFi, requiresWiFi) || other.requiresWiFi == requiresWiFi)&&(identical(other.removeWhenFinished, removeWhenFinished) || other.removeWhenFinished == removeWhenFinished)&&(identical(other.resumePausedOnStart, resumePausedOnStart) || other.resumePausedOnStart == resumePausedOnStart)&&(identical(other.retryFailedAutomatically, retryFailedAutomatically) || other.retryFailedAutomatically == retryFailedAutomatically));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,requiresWiFi,removeWhenFinished);
+    return Object.hash(runtimeType,requiresWiFi,removeWhenFinished,resumePausedOnStart,retryFailedAutomatically);
 }
 
 @override
 String toString() {
-    return 'DownloadSettings(requiresWiFi: $requiresWiFi, removeWhenFinished: $removeWhenFinished)';
+    return 'DownloadSettings(requiresWiFi: $requiresWiFi, removeWhenFinished: $removeWhenFinished, resumePausedOnStart: $resumePausedOnStart, retryFailedAutomatically: $retryFailedAutomatically)';
 }
 
 
@@ -2140,7 +2148,7 @@ abstract mixin class _$DownloadSettingsCopyWith<$Res> implements $DownloadSettin
   factory _$DownloadSettingsCopyWith(_DownloadSettings value, $Res Function(_DownloadSettings) _then) = __$DownloadSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- bool requiresWiFi, bool removeWhenFinished
+ bool requiresWiFi, bool removeWhenFinished, bool resumePausedOnStart, bool retryFailedAutomatically
 });
 
 
@@ -2157,10 +2165,12 @@ class __$DownloadSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? requiresWiFi = null,Object? removeWhenFinished = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? requiresWiFi = null,Object? removeWhenFinished = null,Object? resumePausedOnStart = null,Object? retryFailedAutomatically = null,}) {
   return _then(_DownloadSettings(
 requiresWiFi: null == requiresWiFi ? _self.requiresWiFi : requiresWiFi // ignore: cast_nullable_to_non_nullable
 as bool,removeWhenFinished: null == removeWhenFinished ? _self.removeWhenFinished : removeWhenFinished // ignore: cast_nullable_to_non_nullable
+as bool,resumePausedOnStart: null == resumePausedOnStart ? _self.resumePausedOnStart : resumePausedOnStart // ignore: cast_nullable_to_non_nullable
+as bool,retryFailedAutomatically: null == retryFailedAutomatically ? _self.retryFailedAutomatically : retryFailedAutomatically // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

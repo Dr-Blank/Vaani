@@ -36,6 +36,13 @@ Stream<double> itemDownloadFraction(Ref ref, ItemId id) async* {
       .distinct();
 }
 
+/// Bytes a second coming in for [id]; null while none are.
+@riverpod
+Stream<double?> itemDownloadSpeed(Ref ref, ItemId id) async* {
+  final repository = await ref.watch(downloadRepositoryProvider.future);
+  yield* repository.watchSpeed(id).distinct();
+}
+
 /// Downloads [id] for offline play.
 Future<void> downloadItem(ProviderContainer container, ItemId id) async {
   // A provider nobody listens to is paused, so its future would never

@@ -247,12 +247,17 @@ _DownloadSettings _$DownloadSettingsFromJson(Map<String, dynamic> json) =>
     _DownloadSettings(
       requiresWiFi: json['requiresWiFi'] as bool? ?? true,
       removeWhenFinished: json['removeWhenFinished'] as bool? ?? false,
+      resumePausedOnStart: json['resumePausedOnStart'] as bool? ?? false,
+      retryFailedAutomatically:
+          json['retryFailedAutomatically'] as bool? ?? true,
     );
 
 Map<String, dynamic> _$DownloadSettingsToJson(_DownloadSettings instance) =>
     <String, dynamic>{
       'requiresWiFi': instance.requiresWiFi,
       'removeWhenFinished': instance.removeWhenFinished,
+      'resumePausedOnStart': instance.resumePausedOnStart,
+      'retryFailedAutomatically': instance.retryFailedAutomatically,
     };
 
 _NotificationSettings _$NotificationSettingsFromJson(

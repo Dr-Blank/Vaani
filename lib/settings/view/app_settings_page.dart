@@ -124,6 +124,41 @@ class AppSettingsPage extends HookConsumerWidget {
                     );
               },
             ),
+            SettingsTile.switchTile(
+              title: const Text('Resume paused downloads'),
+              leading: const Icon(Icons.play_circle_outline_rounded),
+              description: const Text(
+                'Resume paused downloads when the app opens',
+              ),
+              initialValue: appSettings.downloadSettings.resumePausedOnStart,
+              onToggle: (value) {
+                ref
+                    .read(appSettingsProvider.notifier)
+                    .update(
+                      appSettings.copyWith.downloadSettings(
+                        resumePausedOnStart: value,
+                      ),
+                    );
+              },
+            ),
+            SettingsTile.switchTile(
+              title: const Text('Retry failed downloads'),
+              leading: const Icon(Icons.refresh_rounded),
+              description: const Text(
+                'Retry failed downloads automatically when the network is back',
+              ),
+              initialValue:
+                  appSettings.downloadSettings.retryFailedAutomatically,
+              onToggle: (value) {
+                ref
+                    .read(appSettingsProvider.notifier)
+                    .update(
+                      appSettings.copyWith.downloadSettings(
+                        retryFailedAutomatically: value,
+                      ),
+                    );
+              },
+            ),
             SettingsTile.navigation(
               leading: const Icon(Icons.download_for_offline_outlined),
               title: const Text('Manage downloads'),

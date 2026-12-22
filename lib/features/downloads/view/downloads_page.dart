@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/data/local/database.dart' show DownloadState;
 import 'package:vaani/data/models/download.dart';
+import 'package:vaani/data/repositories/download_repository.dart';
 import 'package:vaani/features/downloads/providers/downloads.dart';
 import 'package:vaani/features/downloads/view/download_action.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/shared/extensions/byte_size_format.dart';
 import 'package:vaani/shared/extensions/date_format.dart';
+import 'package:vaani/shared/extensions/duration_format.dart';
 import 'package:vaani/shared/widgets/item_cover.dart';
 import 'package:vaani/shared/widgets/load_error.dart';
 import 'package:vaani/shared/widgets/section_header.dart';
@@ -62,6 +64,24 @@ class DownloadsPage extends HookConsumerWidget {
             PopupMenuButton<void>(
               tooltip: 'More options',
               itemBuilder: (_) => [
+                if (split.active.any((d) => d.state.canPause))
+                  PopupMenuItem(
+                    onTap: () => _onRepository(
+                      context,
+                      'Could not pause every download',
+                      (r) => r.pauseAll(),
+                    ),
+                    child: const Text('Pause all'),
+                  ),
+                if (split.active.any((d) => d.state == DownloadState.paused))
+                  PopupMenuItem(
+                    onTap: () => _onRepository(
+                      context,
+                      'Could not resume every download',
+                      (r) => r.resumeAll(),
+                    ),
+                    child: const Text('Resume all'),
+                  ),
                 PopupMenuItem(
                   onTap: () => _removeAll(context),
                   child: const Text('Remove all downloads'),
@@ -130,8 +150,10 @@ class _ActiveTile extends HookConsumerWidget {
     final id = download.itemId;
     final theme = Theme.of(context);
     final fraction = ref.watch(itemDownloadFractionProvider(id)).value ?? 0;
-    final failed = download.state == DownloadState.failed;
-    final files = '${download.filesDone}/${download.filesTotal} files';
+    final speed = ref.watch(itemDownloadSpeedProvider(id)).value;
+    final state = download.state;
+    final failed = state == DownloadState.failed;
+    final line = downloadStatusLine(download, fraction: fraction, speed: speed);
     return ListTile(
       leading: ItemCover(id: id, size: 48),
       title: Text(
@@ -139,19 +161,19 @@ class _ActiveTile extends HookConsumerWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: switch (download.state) {
+      subtitle: switch (state) {
         DownloadState.failed => Text(
-          'Failed · tap to retry',
+          line,
           style: TextStyle(color: theme.colorScheme.error),
         ),
-        DownloadState.queued => const Text('Queued'),
+        DownloadState.queued => Text(line),
         _ => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 4),
             LinearProgressIndicator(value: fraction),
             const SizedBox(height: 4),
-            Text('${(fraction * 100).floor()}% · $files'),
+            Text(line),
           ],
         ),
       },
@@ -164,6 +186,26 @@ class _ActiveTile extends HookConsumerWidget {
               tooltip: 'Retry',
               icon: const Icon(Icons.refresh_rounded),
               onPressed: () => _retry(context),
+            ),
+          if (state.canPause)
+            IconButton(
+              tooltip: 'Pause download',
+              icon: const Icon(Icons.pause_rounded),
+              onPressed: () => _onRepository(
+                context,
+                'Could not pause ${download.item.summary.title}',
+                (r) => r.pause(id, episode: download.episode),
+              ),
+            ),
+          if (state == DownloadState.paused)
+            IconButton(
+              tooltip: 'Resume download',
+              icon: const Icon(Icons.play_arrow_rounded),
+              onPressed: () => _onRepository(
+                context,
+                'Could not resume ${download.item.summary.title}',
+                (r) => r.resumeDownload(id, episode: download.episode),
+              ),
             ),
           IconButton(
             tooltip: 'Cancel download',
@@ -188,16 +230,47 @@ class _ActiveTile extends HookConsumerWidget {
     );
   }
 
-  Future<void> _retry(BuildContext context) => runDownloadAction(
+  Future<void> _retry(BuildContext context) => _onRepository(
     context,
     'Could not retry ${download.item.summary.title}',
-    (container) async {
-      final repository = await container.read(
-        downloadRepositoryProvider.future,
-      );
-      await repository.retry(download.itemId, episode: download.episode);
-    },
+    (r) => r.retry(download.itemId, episode: download.episode),
   );
+}
+
+Future<void> _onRepository(
+  BuildContext context,
+  String failure,
+  Future<void> Function(DownloadRepository repository) action,
+) => runDownloadAction(
+  context,
+  failure,
+  (container) async =>
+      action(await container.read(downloadRepositoryProvider.future)),
+);
+
+/// What a download under way is doing, for its row: [fraction] 0..1 of the
+/// whole item, [speed] in bytes a second when known.
+String downloadStatusLine(
+  Download download, {
+  required double fraction,
+  double? speed,
+}) {
+  final percent = '${(fraction * 100).floor()}%';
+  return switch (download.state) {
+    DownloadState.queued => 'Queued',
+    DownloadState.paused => 'Paused · $percent',
+    DownloadState.failed when fraction > 0 =>
+      'Failed · $percent kept · tap to retry',
+    DownloadState.failed => 'Failed · tap to retry',
+    _ => [
+      percent,
+      if (speed != null && speed > 0) ...[
+        '${speed.round().readableFileSize}/s',
+        if (download.bytesTotal case final total?)
+          '${Duration(seconds: (total * (1 - fraction) / speed).round()).smartBinaryFormat} left',
+      ],
+    ].join(' · '),
+  };
 }
 
 class _DoneTile extends StatelessWidget {

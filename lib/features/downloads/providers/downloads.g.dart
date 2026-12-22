@@ -214,3 +214,81 @@ final class ItemDownloadFractionFamily extends $Family
   @override
   String toString() => r'itemDownloadFractionProvider';
 }
+
+/// Bytes a second coming in for [id]; null while none are.
+
+@ProviderFor(itemDownloadSpeed)
+final itemDownloadSpeedProvider = ItemDownloadSpeedFamily._();
+
+/// Bytes a second coming in for [id]; null while none are.
+
+final class ItemDownloadSpeedProvider
+    extends $FunctionalProvider<AsyncValue<double?>, double?, Stream<double?>>
+    with $FutureModifier<double?>, $StreamProvider<double?> {
+  /// Bytes a second coming in for [id]; null while none are.
+  ItemDownloadSpeedProvider._({
+    required ItemDownloadSpeedFamily super.from,
+    required ItemId super.argument,
+  }) : super(
+         retry: null,
+         name: r'itemDownloadSpeedProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$itemDownloadSpeedHash();
+
+  @override
+  String toString() {
+    return r'itemDownloadSpeedProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<double?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<double?> create(Ref ref) {
+    final argument = this.argument as ItemId;
+    return itemDownloadSpeed(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ItemDownloadSpeedProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$itemDownloadSpeedHash() => r'67addc1e5dbf646af0c1c3edb62c5f6ba32d12ef';
+
+/// Bytes a second coming in for [id]; null while none are.
+
+final class ItemDownloadSpeedFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<double?>, ItemId> {
+  ItemDownloadSpeedFamily._()
+    : super(
+        retry: null,
+        name: r'itemDownloadSpeedProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Bytes a second coming in for [id]; null while none are.
+
+  ItemDownloadSpeedProvider call(ItemId id) =>
+      ItemDownloadSpeedProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'itemDownloadSpeedProvider';
+}

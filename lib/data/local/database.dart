@@ -188,10 +188,16 @@ enum DownloadState {
   queued,
   running,
   done,
-  failed;
+  failed,
+
+  /// Stopped by the user; what it got so far is kept.
+  paused;
 
   /// Every file is on the device, so the item can play offline.
   bool get isPlayable => this == done;
+
+  /// Waiting or downloading, so it can be paused.
+  bool get canPause => this == queued || this == running;
 }
 
 @DataClassName('DownloadRow')

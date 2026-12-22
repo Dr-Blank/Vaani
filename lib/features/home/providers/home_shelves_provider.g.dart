@@ -54,7 +54,7 @@ final class HomeShelvesProvider
   HomeShelves create() => HomeShelves();
 }
 
-String _$homeShelvesHash() => r'ef669786b5691aa7870d3bab63d2818ab514794f';
+String _$homeShelvesHash() => r'3ee24dce31e0396f05658f38049943a771f9e1fa';
 
 /// Home shelves of the active library: cached ones first, then the
 /// server's. When no library is chosen, or the chosen one is not in the

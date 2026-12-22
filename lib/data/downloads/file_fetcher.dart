@@ -1,16 +1,31 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:background_downloader/background_downloader.dart';
+import 'package:flutter/foundation.dart';
+
+/// How far one file got, and how fast it is coming in.
+typedef FetchProgress = ({double fraction, double? bytesPerSecond});
 
 /// Fetches one file to disk.
 abstract interface class FileFetcher {
   /// Completes once the whole file is at [path]. Tasks in the same [group]
-  /// can be cancelled together. Throws [FetchException] on failure.
+  /// can be paused or cancelled together. A part kept from an earlier,
+  /// paused or failed, try is carried on from. [label] names the file in
+  /// the system's progress notification. Throws [FetchPaused] when [pause]
+  /// stopped it, [FetchException] on failure.
   Future<void> fetch({
     required Uri uri,
     required Map<String, String> headers,
     required String path,
     required String group,
-    void Function(double progress)? onProgress,
+    String label = '',
+    void Function(FetchProgress progress)? onProgress,
   });
+
+  /// Stops the files of [group] downloading, keeping what they got where
+  /// the server allows it; the rest is lost.
+  Future<void> pause(String group);
 
   Future<void> cancel(String group);
 }
@@ -26,15 +41,89 @@ class FetchException implements Exception {
       'FetchException($message${statusCode == null ? '' : ', $statusCode'})';
 }
 
+/// The fetch was paused; its kept part is carried on from by the next one.
+class FetchPaused implements Exception {
+  const FetchPaused();
+}
+
 /// Downloads through `background_downloader`, so a download goes on while
-/// the app is in the background. Retries are left to the caller, which
-/// fetches fresh headers for each try.
+/// the app is in the background.
+///
+/// Each file has one task id, its path, so a task an earlier run of the app
+/// left running is waited for instead of started again. Tasks may pause:
+/// Android stops a background task after 9 minutes, and only a pausable one
+/// carries on from where it stopped. A task carried on from a kept part gets
+/// the headers of the fetch that carries it on, so an expired token is not
+/// sent again.
 class BackgroundFileFetcher implements FileFetcher {
-  BackgroundFileFetcher({bool Function()? requiresWiFi})
-    : _requiresWiFi = requiresWiFi ?? (() => false);
+  BackgroundFileFetcher({
+    bool Function()? requiresWiFi,
+    @visibleForTesting FileDownloader? downloader,
+    @visibleForTesting
+    Future<(BaseDirectory, String, String)> Function(String path)? split,
+  }) : _requiresWiFi = requiresWiFi ?? (() => false),
+       _downloader = downloader ?? FileDownloader(),
+       _split = split ?? ((path) => Task.split(filePath: path));
 
   /// Read for each file, so a changed setting applies to the next one.
   final bool Function() _requiresWiFi;
+  final FileDownloader _downloader;
+
+  /// Splits a path into the downloader's base directory and the rest; asks
+  /// the platform where its base directories are.
+  final Future<(BaseDirectory, String, String)> Function(String path) _split;
+
+  /// Tries the downloader makes itself, each from the kept part.
+  static const retries = 3;
+
+  final _waiting =
+      <
+        String,
+        ({
+          Completer<TaskStatusUpdate> done,
+          void Function(FetchProgress)? onProgress,
+        })
+      >{};
+  Future<void>? _started;
+
+  Future<void> _start() => _started ??= () async {
+    // Updates of tasks nobody waits for, e.g. one that finished after the
+    // app restarted and before its file was asked for again, are dropped:
+    // the file on disk tells.
+    _downloader.updates.listen((update) {
+      final waiter = _waiting[update.task.taskId];
+      if (waiter == null) return;
+      switch (update) {
+        case TaskProgressUpdate(:final progress, :final networkSpeed)
+            when progress >= 0:
+          waiter.onProgress?.call((
+            fraction: progress,
+            bytesPerSecond: networkSpeed > 0 ? networkSpeed * 1e6 : null,
+          ));
+        case TaskStatusUpdate(:final status)
+            when status.isFinalState || status == TaskStatus.paused:
+          _waiting.remove(update.task.taskId);
+          waiter.done.complete(update);
+        case _:
+      }
+    });
+    // Brings over what the platform kept while the app was not running,
+    // among it the kept parts of paused and failed tasks.
+    await _downloader.resumeFromBackground();
+    if (!kIsWeb && Platform.isAndroid) {
+      // A foreground task has no 9-minute cap and is killed less often. It
+      // needs the running notification configured below.
+      await _downloader.configure(
+        androidConfig: [(Config.runInForeground, Config.always)],
+      );
+    }
+    _downloader.configureNotification(
+      running: const TaskNotification('Downloading', '{displayName}'),
+      paused: const TaskNotification('Download paused', '{displayName}'),
+      error: const TaskNotification('Download failed', '{displayName}'),
+      progressBar: true,
+    );
+  }();
 
   @override
   Future<void> fetch({
@@ -42,32 +131,65 @@ class BackgroundFileFetcher implements FileFetcher {
     required Map<String, String> headers,
     required String path,
     required String group,
-    void Function(double progress)? onProgress,
+    String label = '',
+    void Function(FetchProgress progress)? onProgress,
   }) async {
-    final (baseDirectory, directory, filename) = await Task.split(
-      filePath: path,
+    await _start();
+    final (baseDirectory, directory, filename) = await _split(path);
+    final task = DownloadTask(
+      taskId: path,
+      url: uri.toString(),
+      headers: headers,
+      baseDirectory: baseDirectory,
+      directory: directory,
+      filename: filename,
+      group: group,
+      displayName: label,
+      requiresWiFi: _requiresWiFi(),
+      updates: Updates.statusAndProgress,
+      allowPause: true,
+      retries: retries,
     );
-    final result = await FileDownloader().download(
-      DownloadTask(
-        url: uri.toString(),
-        headers: headers,
-        baseDirectory: baseDirectory,
-        directory: directory,
-        filename: filename,
-        group: group,
-        requiresWiFi: _requiresWiFi(),
-        updates: Updates.statusAndProgress,
-      ),
-      onProgress: onProgress,
-    );
-    if (result.status != TaskStatus.complete) {
-      throw FetchException(
-        result.exception?.description ?? result.status.name,
-        statusCode: result.responseStatusCode,
-      );
+    final done = Completer<TaskStatusUpdate>();
+    _waiting[task.taskId] = (done: done, onProgress: onProgress);
+    try {
+      if (await _downloader.taskForId(task.taskId) == null) {
+        // The file lands at its path only once complete, so one found there
+        // was finished by a task whose update this run never saw.
+        if (File(path).existsSync()) return;
+        if (!await _downloader.resume(task) &&
+            !await _downloader.enqueue(task)) {
+          throw const FetchException('could not enqueue');
+        }
+      }
+      final result = await done.future;
+      switch (result.status) {
+        case TaskStatus.complete:
+          return;
+        case TaskStatus.paused:
+          throw const FetchPaused();
+        case _:
+          throw FetchException(
+            result.exception?.description ?? result.status.name,
+            statusCode: result.responseStatusCode,
+          );
+      }
+    } finally {
+      if (_waiting[task.taskId]?.done == done) _waiting.remove(task.taskId);
     }
   }
 
   @override
-  Future<void> cancel(String group) => FileDownloader().cancelAll(group: group);
+  Future<void> pause(String group) async {
+    await _start();
+    for (final task in await _downloader.allTasks(group: group)) {
+      if (task is DownloadTask && !await _downloader.pause(task)) {
+        // The server can't carry on from a part, so there is nothing to keep.
+        await _downloader.cancelTaskWithId(task.taskId);
+      }
+    }
+  }
+
+  @override
+  Future<void> cancel(String group) => _downloader.cancelAll(group: group);
 }

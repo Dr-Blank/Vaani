@@ -1028,7 +1028,7 @@ final class DownloadRepositoryProvider
 }
 
 String _$downloadRepositoryHash() =>
-    r'9549db72a2cf4d2585aa85d98e30bd6eb8637e04';
+    r'bf518d65aff0ce7f19d452c9d65e103d890eb885';
 
 @ProviderFor(playbackRepository)
 final playbackRepositoryProvider = PlaybackRepositoryProvider._();

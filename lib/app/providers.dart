@@ -8,6 +8,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/backend_registry.dart';
 import 'package:vaani/app/cover_image.dart';
 import 'package:vaani/data/downloads/file_fetcher.dart';
+import 'package:vaani/data/downloads/free_space.dart';
 import 'package:vaani/data/local/cover_cache.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani/data/local/snapshot_store.dart';
@@ -315,6 +316,11 @@ Future<DownloadRepository> downloadRepository(Ref ref) async {
     _backendOf(ref, account),
     ref.watch(fileFetcherProvider),
     ref.watch(downloadsDirectoryProvider),
+    resumePausedOnStart: () =>
+        ref.read(appSettingsProvider).downloadSettings.resumePausedOnStart,
+    retryFailedOnStart: () =>
+        ref.read(appSettingsProvider).downloadSettings.retryFailedAutomatically,
+    freeBytes: freeBytes,
   );
   ref.onDispose(downloads.dispose);
   return downloads;

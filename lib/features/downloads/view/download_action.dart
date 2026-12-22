@@ -1,6 +1,8 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaani/data/downloads/free_space.dart';
+import 'package:vaani/shared/extensions/byte_size_format.dart';
 
 final _logger = Logger('Downloads');
 
@@ -41,9 +43,30 @@ Future<bool> runDownloadAction(
 ) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final navigator = Navigator.maybeOf(context, rootNavigator: true);
   try {
     await action(container);
     return true;
+  } on NotEnoughSpace catch (e) {
+    if (navigator != null && navigator.mounted) {
+      await showDialog<void>(
+        context: navigator.context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Not enough space'),
+          content: Text(
+            'Needs ${e.needed.readableFileSize}, '
+            '${e.free.readableFileSize} free.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+    }
+    return false;
   } on Exception catch (e, st) {
     _logger.warning(failure, e, st);
     messenger?.showSnackBar(SnackBar(content: Text(failure)));

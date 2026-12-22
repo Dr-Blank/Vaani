@@ -33,7 +33,9 @@ class ItemDownloadButton extends HookConsumerWidget {
     final title = detail.book.title;
     return switch (download?.state) {
       DownloadState.done => _DownloadedButton(id: id, title: title),
-      DownloadState.queued || DownloadState.running => IconButton(
+      DownloadState.queued ||
+      DownloadState.running ||
+      DownloadState.paused => IconButton(
         tooltip: 'Cancel download',
         onPressed: () async {
           final confirmed = await confirmDownloadAction(

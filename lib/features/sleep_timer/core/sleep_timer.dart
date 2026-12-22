@@ -51,12 +51,16 @@ class SleepTimer {
   SleepTimer({required Duration duration, required this.player})
     : _duration = duration {
     _subscriptions.add(
-      player.playbackEventStream.listen((event) {
-        if (event.processingState == ProcessingState.completed ||
-            event.processingState == ProcessingState.idle) {
-          clearCountDownTimer();
-        }
-      }),
+      player.playbackEventStream.listen(
+        (event) {
+          if (event.processingState == ProcessingState.completed ||
+              event.processingState == ProcessingState.idle) {
+            clearCountDownTimer();
+          }
+        },
+        // Load failures arrive here too; the player's owner reports them.
+        onError: (Object _) => clearCountDownTimer(),
+      ),
     );
 
     /// pause the player when the timer is up

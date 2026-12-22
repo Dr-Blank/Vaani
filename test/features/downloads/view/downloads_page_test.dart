@@ -20,7 +20,22 @@ class _Covers extends CoverImage {
 
 class _Repository implements DownloadRepository {
   final removed = <ItemId>[];
+  final calls = <String>[];
   var failRemove = false;
+
+  @override
+  Future<void> pause(ItemId item, {EpisodeId? episode}) async =>
+      calls.add('pause ${item.value}');
+
+  @override
+  Future<void> resumeDownload(ItemId item, {EpisodeId? episode}) async =>
+      calls.add('resume ${item.value}');
+
+  @override
+  Future<void> pauseAll() async => calls.add('pause all');
+
+  @override
+  Future<void> resumeAll() async => calls.add('resume all');
 
   @override
   Future<void> remove(ItemId item, {EpisodeId? episode}) async {
@@ -68,9 +83,13 @@ void main() {
           overrides: [
             coverImageProvider.overrideWith2((_) => _Covers()),
             downloadsProvider.overrideWith((ref) => Stream.value(downloads)),
-            for (final id in ['a', 'b', 'c'])
+            for (final id in ['a', 'b', 'c']) ...[
               itemDownloadFractionProvider(ItemId(id))
                   .overrideWith((ref) => Stream.value(0.5)),
+              // 1 KB/s for the first; 1 KB of 2 KB left.
+              itemDownloadSpeedProvider(ItemId(id))
+                  .overrideWith((ref) => Stream.value(id == 'a' ? 1024 : null)),
+            ],
             downloadRepositoryProvider.overrideWith((ref) async => repository),
           ],
           child: const MaterialApp(home: DownloadsPage()),
@@ -109,8 +128,8 @@ void main() {
     expect(find.text('Downloading'), findsOneWidget);
     expect(find.text('On this device'), findsOneWidget);
     expect(find.text('3 KB on this device'), findsOneWidget);
-    expect(find.text('50% · 1/2 files'), findsOneWidget);
-    expect(find.text('Failed · tap to retry'), findsOneWidget);
+    expect(find.text('50% · 1 KB/s · 1s left'), findsOneWidget);
+    expect(find.text('Failed · 50% kept · tap to retry'), findsOneWidget);
     expect(find.text('Ada · 2 KB · 3 Dec'), findsOneWidget);
   });
 
@@ -145,6 +164,63 @@ void main() {
     await settle(tester);
 
     expect(repository.removed, [const ItemId('c')]);
+  });
+
+  test('status line of each state', () {
+    String line(DownloadState state, double fraction, {double? speed}) =>
+        downloadStatusLine(
+          _download('a', state),
+          fraction: fraction,
+          speed: speed,
+        );
+
+    expect(line(DownloadState.queued, 0), 'Queued');
+    expect(line(DownloadState.paused, 0.42), 'Paused · 42%');
+    expect(line(DownloadState.failed, 0), 'Failed · tap to retry');
+    expect(
+      line(DownloadState.failed, 0.42),
+      'Failed · 42% kept · tap to retry',
+    );
+    expect(line(DownloadState.running, 0.42), '42%');
+    // 2048 bytes, a quarter left, at 1 byte a second.
+    expect(
+      line(DownloadState.running, 0.75, speed: 1),
+      '75% · 1 B/s · 8m 32s left',
+    );
+  });
+
+  testWidgets('a downloading row pauses, a paused one resumes', (tester) async {
+    await pump(tester, [
+      _download('a', DownloadState.running),
+      _download('b', DownloadState.paused),
+    ]);
+    await settle(tester);
+
+    expect(find.text('Paused · 50%'), findsOneWidget);
+    expect(find.byTooltip('Pause download'), findsOneWidget);
+    expect(find.byTooltip('Resume download'), findsOneWidget);
+    await tester.tap(find.byTooltip('Pause download'));
+    await tester.tap(find.byTooltip('Resume download'));
+    await settle(tester);
+
+    expect(repository.calls, ['pause a', 'resume b']);
+  });
+
+  testWidgets('the menu pauses and resumes all', (tester) async {
+    await pump(tester, [
+      _download('a', DownloadState.running),
+      _download('b', DownloadState.paused),
+    ]);
+    await settle(tester);
+
+    for (final item in ['Pause all', 'Resume all']) {
+      await tester.tap(find.byTooltip('More options'));
+      await settle(tester);
+      await tester.tap(find.text(item));
+      await settle(tester);
+    }
+
+    expect(repository.calls, ['pause all', 'resume all']);
   });
 
   testWidgets('a remove that fails says so', (tester) async {

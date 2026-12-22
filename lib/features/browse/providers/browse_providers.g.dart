@@ -40,7 +40,7 @@ final class ActiveFilterValuesProvider
 }
 
 String _$activeFilterValuesHash() =>
-    r'105ef9b3cada3683d23fb71fbbd550702018ff96';
+    r'cd86e326d142858d9494a95e3eb03d126dc9477d';
 
 /// Genres, tags and narrators of the active library: cached first, then the
 /// server's. Null with no library chosen.
@@ -117,7 +117,7 @@ final class BrowsedItemsProvider
   }
 }
 
-String _$browsedItemsHash() => r'02121bb9bf3e0f5ed352129a139be068bb85a96a';
+String _$browsedItemsHash() => r'ed4fc68fb51cdb2024607e480934cbfda76dca31';
 
 /// Items matching [first] (page 0), and more pages as [loadMore] asks. Each
 /// page is cached, so pages seen once show offline.
@@ -318,7 +318,7 @@ final class SeriesDetailsProvider
   }
 }
 
-String _$seriesDetailsHash() => r'91ada98508f24fadb7e6d0f7de37e118ee5c7ad9';
+String _$seriesDetailsHash() => r'c3b647863e3507cf0783af9e8b46bf85472fed56';
 
 /// A series with its books in order: cached first, then the server's.
 
