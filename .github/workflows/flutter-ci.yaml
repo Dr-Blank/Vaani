@@ -56,6 +56,39 @@ jobs:
           exit ${status:-0}
         shell: bash
 
+  # Host tests cannot see the Android side: a method channel the launched
+  # activity never registers only fails on a device.
+  test_android_device:
+    name: Test on Android emulator
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Setup Flutter Environment
+        uses: ./.github/actions/flutter-setup
+        with:
+          flutter-channel: stable
+          java-version: 17
+          java-cache: gradle
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run device tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: flutter test integration_test/android_native_test.dart -d emulator-5554
+
   build_android:
     name: Build Android APKs
     needs: test

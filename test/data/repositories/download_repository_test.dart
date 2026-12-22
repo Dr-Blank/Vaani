@@ -39,6 +39,7 @@ void main() {
     bool resumePaused = false,
     bool retryFailed = true,
     int? free,
+    Future<int?> Function(String path)? freeBytes,
   }) {
     final downloads = DownloadRepository(
       db,
@@ -49,7 +50,7 @@ void main() {
       clock: TestClock().call,
       resumePausedOnStart: () => resumePaused,
       retryFailedOnStart: () => retryFailed,
-      freeBytes: (_) async => free,
+      freeBytes: freeBytes ?? (_) async => free,
     );
     addTearDown(downloads.dispose);
     return downloads;
@@ -408,6 +409,16 @@ void main() {
       ),
     );
     expect(await downloads.watch(alpha).first, isNull);
+  });
+
+  test('a book still downloads when free space cannot be read', () async {
+    final downloads = repo(
+      freeBytes: (_) async => throw Exception('no storage channel'),
+    );
+
+    await downloads.enqueue(alphaDetail);
+
+    expect((await settled(downloads, alpha)).state, DownloadState.done);
   });
 
   test('each file is named after its book for the notification', () async {

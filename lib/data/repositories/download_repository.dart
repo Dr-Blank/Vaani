@@ -172,6 +172,17 @@ class DownloadRepository {
     await _enqueueLock.synchronized(() => _enqueue(item, episode));
   }
 
+  /// Free space under the downloads folder, or null when it can't be read:
+  /// the check is a courtesy, so a broken one never stops a download.
+  Future<int?> _free() async {
+    try {
+      return await _freeBytes(_root.path);
+    } catch (e, st) {
+      _logger.warning('Could not read free space; downloading anyway', e, st);
+      return null;
+    }
+  }
+
   Future<void> _enqueue(ItemDetail item, EpisodeId? episode) async {
     final key = (item: item.summary.id, episode: episode);
     final existing = await _row(key);
@@ -189,7 +200,7 @@ class DownloadRepository {
       _path(key, file.relativePath);
     }
     final needed = files.fold<int>(0, (sum, f) => sum + (f.size ?? 0));
-    if (await _freeBytes(_root.path) case final free? when needed > free) {
+    if (await _free() case final free? when needed > free) {
       throw NotEnoughSpace(needed: needed, free: free);
     }
     await _db.transaction(() async {
