@@ -23,11 +23,16 @@ class _FakeDownloader extends Fake implements FileDownloader {
     return true;
   }
 
+  /// Like the real one, also finds paused tasks: they are kept until resumed.
   @override
-  Future<Task?> taskForId(String taskId) async => active[taskId];
+  Future<Task?> taskForId(String taskId) async =>
+      active[taskId] ?? paused[taskId];
 
   /// Tasks paused or failed with a part kept, by id.
   final kept = <String>{};
+
+  /// Tasks paused, by id; the real downloader stores them apart.
+  final paused = <String, Task>{};
   final resumed = <DownloadTask>[];
   final pausedTasks = <String>[];
   final cancelledIds = <String>[];
@@ -37,27 +42,30 @@ class _FakeDownloader extends Fake implements FileDownloader {
 
   @override
   Future<bool> resume(DownloadTask task) async {
+    paused.remove(task.taskId);
     if (!kept.remove(task.taskId)) return false;
     resumed.add(task);
     active[task.taskId] = task;
     return true;
   }
 
+  /// Like the real one, lists paused tasks too.
   @override
   Future<List<Task>> allTasks({
     String group = FileDownloader.defaultGroup,
     bool includeTasksWaitingToRetry = true,
     bool allGroups = false,
   }) async => [
-    for (final t in active.values)
+    for (final t in [...active.values, ...paused.values])
       if (t.group == group) t,
   ];
 
   @override
   Future<bool> pause(DownloadTask task) async {
-    if (!canPause) return false;
+    if (!canPause || paused.containsKey(task.taskId)) return false;
     pausedTasks.add(task.taskId);
     active.remove(task.taskId);
+    paused[task.taskId] = task;
     kept.add(task.taskId);
     _updates.add(TaskStatusUpdate(task, TaskStatus.paused));
     return true;
@@ -151,7 +159,11 @@ void main() {
   test(
     'a task left running by an earlier run is waited for, not doubled',
     () async {
-      final earlier = DownloadTask(taskId: path, url: 'https://abs.test/file');
+      final earlier = DownloadTask(
+        taskId: path,
+        url: 'https://abs.test/file',
+        group: 'g',
+      );
       downloader.active[path] = earlier;
       final seen = <FetchProgress>[];
 
@@ -205,6 +217,7 @@ void main() {
 
     final second = fetch(token: 'new');
     await settle();
+    expect(downloader.resumed, hasLength(1), reason: 'paused task resumed');
     final resumed = downloader.resumed.single;
     downloader.finish(resumed, TaskStatus.complete);
     await second;
@@ -212,6 +225,23 @@ void main() {
     expect(downloader.enqueued, hasLength(1));
     expect(resumed.headers['Authorization'], 'Bearer new');
   });
+
+  test(
+    'a paused task whose part is gone starts over instead of hanging',
+    () async {
+      final first = fetch();
+      await settle();
+      await fetcher.pause('g');
+      await expectLater(first, throwsA(isA<FetchPaused>()));
+      downloader.kept.clear();
+
+      final second = fetch();
+      await settle();
+      expect(downloader.enqueued, hasLength(2), reason: 'enqueued afresh');
+      downloader.finish(downloader.enqueued.last, TaskStatus.complete);
+      await second;
+    },
+  );
 
   test('a failed task with a kept part is carried on from', () async {
     final first = fetch();

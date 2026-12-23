@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
+
+final _logger = Logger('FileFetcher');
 
 /// How far one file got, and how fast it is coming in.
 typedef FetchProgress = ({double fraction, double? bytesPerSecond});
@@ -153,22 +156,34 @@ class BackgroundFileFetcher implements FileFetcher {
     final done = Completer<TaskStatusUpdate>();
     _waiting[task.taskId] = (done: done, onProgress: onProgress);
     try {
-      if (await _downloader.taskForId(task.taskId) == null) {
-        // The file lands at its path only once complete, so one found there
-        // was finished by a task whose update this run never saw.
-        if (File(path).existsSync()) return;
-        if (!await _downloader.resume(task) &&
-            !await _downloader.enqueue(task)) {
-          throw const FetchException('could not enqueue');
-        }
+      // The file lands at its path only once complete, so one found there
+      // was finished by a task whose update this run never saw.
+      if (File(path).existsSync()) return;
+      // Resume first: a paused task is still listed and found by id, yet
+      // waits for nobody but this. Only a task that kept a part resumes, and
+      // a running one keeps none. resume() also drops the paused record, so
+      // what allTasks lists after it is queued, running or retrying.
+      if (await _downloader.resume(task)) {
+        _logger.info('Resuming $label from its kept part');
+      } else if ((await _downloader.allTasks(group: group))
+          .any((t) => t.taskId == task.taskId)) {
+        _logger.info('Waiting for $label, already downloading');
+      } else if (!await _downloader.enqueue(task)) {
+        throw const FetchException('could not enqueue');
       }
       final result = await done.future;
       switch (result.status) {
         case TaskStatus.complete:
           return;
         case TaskStatus.paused:
+          _logger.info('Paused $label');
           throw const FetchPaused();
         case _:
+          _logger.warning(
+            'Fetch of $label ended ${result.status.name} '
+            '(HTTP ${result.responseStatusCode}): '
+            '${result.exception?.description}',
+          );
           throw FetchException(
             result.exception?.description ?? result.status.name,
             statusCode: result.responseStatusCode,
@@ -185,11 +200,17 @@ class BackgroundFileFetcher implements FileFetcher {
     for (final task in await _downloader.allTasks(group: group)) {
       if (task is DownloadTask && !await _downloader.pause(task)) {
         // The server can't carry on from a part, so there is nothing to keep.
+        _logger.warning(
+          'Could not pause ${task.displayName}; cancelling, its part is lost',
+        );
         await _downloader.cancelTaskWithId(task.taskId);
       }
     }
   }
 
   @override
-  Future<void> cancel(String group) => _downloader.cancelAll(group: group);
+  Future<void> cancel(String group) {
+    _logger.info('Cancelling downloads of group $group');
+    return _downloader.cancelAll(group: group);
+  }
 }
