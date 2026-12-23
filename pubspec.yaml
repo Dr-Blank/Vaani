@@ -43,7 +43,11 @@ dependencies:
   audio_service: ^0.18.15
   audio_session: ^0.1.23
   audio_video_progress_bar: ^2.0.2
-  background_downloader: ^9.2.0
+  background_downloader:
+    # TODO Remove git dep when a release has Config.allowWeakETag
+    git:
+      url: https://github.com/Dr-Blank/background_downloader.git
+      ref: vaani-9.8.1-weak-etag
   backend_abs:
     path: packages/backend_abs
   collection: ^1.18.0

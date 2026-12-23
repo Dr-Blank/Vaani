@@ -87,7 +87,9 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: flutter test integration_test/android_native_test.dart -d emulator-5554
+          script: |
+            flutter test integration_test/android_native_test.dart -d emulator-5554
+            flutter test integration_test/download_resume_test.dart -d emulator-5554
 
   build_android:
     name: Build Android APKs

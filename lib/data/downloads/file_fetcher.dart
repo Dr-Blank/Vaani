@@ -116,7 +116,8 @@ class BackgroundFileFetcher implements FileFetcher {
   /// the platform where its base directories are.
   final Future<(BaseDirectory, String, String)> Function(String path) _split;
 
-  /// Tries the downloader makes itself, each from the kept part.
+  /// Tries the downloader makes itself, each from the kept part, before it
+  /// gives up on a file that gets no further.
   static const retries = 3;
 
   final _waiting =
@@ -180,6 +181,9 @@ class BackgroundFileFetcher implements FileFetcher {
         case _:
       }
     });
+    // Audiobookshelf only sends weak ETags; without this every resume starts
+    // the file over. They change with the file's size and modification time.
+    await _downloader.configure(globalConfig: (Config.allowWeakETag, true));
     // Brings over what the platform kept while the app was not running,
     // among it the kept parts of paused and failed tasks.
     await _downloader.resumeFromBackground();
@@ -224,6 +228,8 @@ class BackgroundFileFetcher implements FileFetcher {
       updates: Updates.statusAndProgress,
       allowPause: true,
       retries: retries,
+      // Counts the retries anew each time the file got further.
+      options: TaskOptions(retryConfig: const RetryConfig.unreliableNetwork()),
     );
     final done = Completer<TaskStatusUpdate>();
     _waiting[task.taskId] = (done: done, onProgress: onProgress);
@@ -273,11 +279,9 @@ class BackgroundFileFetcher implements FileFetcher {
         when last.isFinalState || last == TaskStatus.paused) {
       return false;
     }
-    // Listed once for being paused and once for being active; one resumed
-    // from the notification is both.
+    // Paused ones are listed too.
     final tasks = await _downloader.allTasks(allGroups: true);
-    final listed = tasks.where((t) => t.taskId == taskId).length;
-    return listed > (await _isPaused(taskId) ? 1 : 0);
+    return tasks.any((t) => t.taskId == taskId) && !await _isPaused(taskId);
   }
 
   Future<List<Task>> _tasksOf(String group) async => [

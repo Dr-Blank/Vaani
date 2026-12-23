@@ -41,7 +41,7 @@ class _FakeDownloader extends Fake implements FileDownloader {
   bool canPause = true;
 
   @override
-  Future<bool> resume(DownloadTask task) async {
+  Future<bool> resume(covariant DownloadTask task) async {
     paused.remove(task.taskId);
     if (!kept.remove(task.taskId)) return false;
     resumed.add(task);
@@ -49,14 +49,14 @@ class _FakeDownloader extends Fake implements FileDownloader {
     return true;
   }
 
-  /// Like the real one, lists paused tasks too.
+  /// Like the real one, lists paused tasks too, and each task once.
   @override
   Future<List<Task>> allTasks({
     String group = FileDownloader.defaultGroup,
     bool includeTasksWaitingToRetry = true,
     bool allGroups = false,
   }) async => [
-    for (final t in [...active.values, ...paused.values])
+    for (final t in {...paused, ...active}.values)
       if (allGroups || t.group == group) t,
   ];
 
@@ -76,7 +76,7 @@ class _FakeDownloader extends Fake implements FileDownloader {
   }
 
   /// The notification's buttons: the platform acts on its own and only
-  /// reports it. The paused record stays when a task is resumed this way.
+  /// reports it.
   void pauseFromNotification(Task task) {
     active.remove(task.taskId);
     paused[task.taskId] = task;
@@ -85,6 +85,7 @@ class _FakeDownloader extends Fake implements FileDownloader {
   }
 
   void resumeFromNotification(Task task) {
+    paused.remove(task.taskId);
     active[task.taskId] = task;
     _updates
       ..add(TaskStatusUpdate(task, TaskStatus.enqueued))
@@ -101,7 +102,7 @@ class _FakeDownloader extends Fake implements FileDownloader {
   }
 
   @override
-  Future<bool> pause(DownloadTask task) async {
+  Future<bool> pause(Task task) async {
     if (!canPause || paused.containsKey(task.taskId)) return false;
     pausedTasks.add(task.taskId);
     active.remove(task.taskId);
