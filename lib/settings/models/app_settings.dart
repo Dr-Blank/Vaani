@@ -150,6 +150,11 @@ sealed class DownloadSettings with _$DownloadSettings {
 
     /// Try failed downloads again when the app opens or the network is back.
     @Default(true) bool retryFailedAutomatically,
+
+    /// Whether the user was already asked to allow notifications, at each
+    /// of the two moments the app asks by itself.
+    @Default(false) bool askedNotificationsAtSignIn,
+    @Default(false) bool askedNotificationsAtDownload,
   }) = _DownloadSettings;
 
   factory DownloadSettings.fromJson(Map<String, dynamic> json) =>

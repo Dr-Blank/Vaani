@@ -6,6 +6,7 @@ import 'package:vaani/app/backend_gate.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/app/reconnect.dart';
 import 'package:vaani/app/startup.dart';
+import 'package:vaani/features/downloads/view/open_downloads_on_tap.dart';
 import 'package:vaani/features/logging/core/logger.dart';
 import 'package:vaani/features/logging/providers/log_redaction.dart';
 import 'package:vaani/features/playback_reporting/providers/playback_reporter_provider.dart';
@@ -30,9 +31,17 @@ void main() async {
   runApp(
     const AppStartup(
       open: _openAndConfigurePlayer,
-      child: _EagerInitialization(child: MyApp()),
+      child: _EagerInitialization(child: _App()),
     ),
   );
+}
+
+class _App extends StatelessWidget {
+  const _App();
+
+  @override
+  Widget build(BuildContext context) =>
+      OpenDownloadsOnTap(router: routerConfig, child: const MyApp());
 }
 
 /// The player is set up once, before any provider creates it.

@@ -47,7 +47,7 @@ final class SearchSuggestionsProvider
   }
 }
 
-String _$searchSuggestionsHash() => r'5604104916258bffda0013574a70c419b6f6d053';
+String _$searchSuggestionsHash() => r'809505de2456854a340adbb75bea8f0dde6c1c7b';
 
 /// Live suggestions for the search view. Kept while the app runs, so the
 /// view reopens with what it showed; a library change starts over.

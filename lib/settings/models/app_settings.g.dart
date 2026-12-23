@@ -250,6 +250,10 @@ _DownloadSettings _$DownloadSettingsFromJson(Map<String, dynamic> json) =>
       resumePausedOnStart: json['resumePausedOnStart'] as bool? ?? false,
       retryFailedAutomatically:
           json['retryFailedAutomatically'] as bool? ?? true,
+      askedNotificationsAtSignIn:
+          json['askedNotificationsAtSignIn'] as bool? ?? false,
+      askedNotificationsAtDownload:
+          json['askedNotificationsAtDownload'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$DownloadSettingsToJson(_DownloadSettings instance) =>
@@ -258,6 +262,8 @@ Map<String, dynamic> _$DownloadSettingsToJson(_DownloadSettings instance) =>
       'removeWhenFinished': instance.removeWhenFinished,
       'resumePausedOnStart': instance.resumePausedOnStart,
       'retryFailedAutomatically': instance.retryFailedAutomatically,
+      'askedNotificationsAtSignIn': instance.askedNotificationsAtSignIn,
+      'askedNotificationsAtDownload': instance.askedNotificationsAtDownload,
     };
 
 _NotificationSettings _$NotificationSettingsFromJson(

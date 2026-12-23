@@ -1905,7 +1905,9 @@ mixin _$DownloadSettings {
  bool get requiresWiFi;/// Delete a book's files once it is listened to the end.
  bool get removeWhenFinished;/// Go on with paused downloads each time the app opens.
  bool get resumePausedOnStart;/// Try failed downloads again when the app opens or the network is back.
- bool get retryFailedAutomatically;
+ bool get retryFailedAutomatically;/// Whether the user was already asked to allow notifications, at each
+/// of the two moments the app asks by itself.
+ bool get askedNotificationsAtSignIn; bool get askedNotificationsAtDownload;
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1919,20 +1921,20 @@ $DownloadSettingsCopyWith<DownloadSettings> get copyWith => _$DownloadSettingsCo
 @override
 bool operator ==(Object other) {
   final _this = this as DownloadSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadSettings&&(identical(other.requiresWiFi, _this.requiresWiFi) || other.requiresWiFi == _this.requiresWiFi)&&(identical(other.removeWhenFinished, _this.removeWhenFinished) || other.removeWhenFinished == _this.removeWhenFinished)&&(identical(other.resumePausedOnStart, _this.resumePausedOnStart) || other.resumePausedOnStart == _this.resumePausedOnStart)&&(identical(other.retryFailedAutomatically, _this.retryFailedAutomatically) || other.retryFailedAutomatically == _this.retryFailedAutomatically));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadSettings&&(identical(other.requiresWiFi, _this.requiresWiFi) || other.requiresWiFi == _this.requiresWiFi)&&(identical(other.removeWhenFinished, _this.removeWhenFinished) || other.removeWhenFinished == _this.removeWhenFinished)&&(identical(other.resumePausedOnStart, _this.resumePausedOnStart) || other.resumePausedOnStart == _this.resumePausedOnStart)&&(identical(other.retryFailedAutomatically, _this.retryFailedAutomatically) || other.retryFailedAutomatically == _this.retryFailedAutomatically)&&(identical(other.askedNotificationsAtSignIn, _this.askedNotificationsAtSignIn) || other.askedNotificationsAtSignIn == _this.askedNotificationsAtSignIn)&&(identical(other.askedNotificationsAtDownload, _this.askedNotificationsAtDownload) || other.askedNotificationsAtDownload == _this.askedNotificationsAtDownload));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as DownloadSettings;
-  return Object.hash(runtimeType,_this.requiresWiFi,_this.removeWhenFinished,_this.resumePausedOnStart,_this.retryFailedAutomatically);
+  return Object.hash(runtimeType,_this.requiresWiFi,_this.removeWhenFinished,_this.resumePausedOnStart,_this.retryFailedAutomatically,_this.askedNotificationsAtSignIn,_this.askedNotificationsAtDownload);
 }
 
 @override
 String toString() {
   final _this = this as DownloadSettings;
-  return 'DownloadSettings(requiresWiFi: ${_this.requiresWiFi}, removeWhenFinished: ${_this.removeWhenFinished}, resumePausedOnStart: ${_this.resumePausedOnStart}, retryFailedAutomatically: ${_this.retryFailedAutomatically})';
+  return 'DownloadSettings(requiresWiFi: ${_this.requiresWiFi}, removeWhenFinished: ${_this.removeWhenFinished}, resumePausedOnStart: ${_this.resumePausedOnStart}, retryFailedAutomatically: ${_this.retryFailedAutomatically}, askedNotificationsAtSignIn: ${_this.askedNotificationsAtSignIn}, askedNotificationsAtDownload: ${_this.askedNotificationsAtDownload})';
 }
 
 
@@ -1943,7 +1945,7 @@ abstract mixin class $DownloadSettingsCopyWith<$Res>  {
   factory $DownloadSettingsCopyWith(DownloadSettings value, $Res Function(DownloadSettings) _then) = _$DownloadSettingsCopyWithImpl;
 @useResult
 $Res call({
- bool requiresWiFi, bool removeWhenFinished, bool resumePausedOnStart, bool retryFailedAutomatically
+ bool requiresWiFi, bool removeWhenFinished, bool resumePausedOnStart, bool retryFailedAutomatically, bool askedNotificationsAtSignIn, bool askedNotificationsAtDownload
 });
 
 
@@ -1960,12 +1962,14 @@ class _$DownloadSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? requiresWiFi = null,Object? removeWhenFinished = null,Object? resumePausedOnStart = null,Object? retryFailedAutomatically = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? requiresWiFi = null,Object? removeWhenFinished = null,Object? resumePausedOnStart = null,Object? retryFailedAutomatically = null,Object? askedNotificationsAtSignIn = null,Object? askedNotificationsAtDownload = null,}) {
   return _then(DownloadSettings(
 requiresWiFi: null == requiresWiFi ? _self.requiresWiFi : requiresWiFi // ignore: cast_nullable_to_non_nullable
 as bool,removeWhenFinished: null == removeWhenFinished ? _self.removeWhenFinished : removeWhenFinished // ignore: cast_nullable_to_non_nullable
 as bool,resumePausedOnStart: null == resumePausedOnStart ? _self.resumePausedOnStart : resumePausedOnStart // ignore: cast_nullable_to_non_nullable
 as bool,retryFailedAutomatically: null == retryFailedAutomatically ? _self.retryFailedAutomatically : retryFailedAutomatically // ignore: cast_nullable_to_non_nullable
+as bool,askedNotificationsAtSignIn: null == askedNotificationsAtSignIn ? _self.askedNotificationsAtSignIn : askedNotificationsAtSignIn // ignore: cast_nullable_to_non_nullable
+as bool,askedNotificationsAtDownload: null == askedNotificationsAtDownload ? _self.askedNotificationsAtDownload : askedNotificationsAtDownload // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -2048,10 +2052,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool requiresWiFi,  bool removeWhenFinished,  bool resumePausedOnStart,  bool retryFailedAutomatically)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool requiresWiFi,  bool removeWhenFinished,  bool resumePausedOnStart,  bool retryFailedAutomatically,  bool askedNotificationsAtSignIn,  bool askedNotificationsAtDownload)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DownloadSettings() when $default != null:
-return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOnStart,_that.retryFailedAutomatically);case _:
+return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOnStart,_that.retryFailedAutomatically,_that.askedNotificationsAtSignIn,_that.askedNotificationsAtDownload);case _:
   return orElse();
 
 }
@@ -2069,10 +2073,10 @@ return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOn
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool requiresWiFi,  bool removeWhenFinished,  bool resumePausedOnStart,  bool retryFailedAutomatically)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool requiresWiFi,  bool removeWhenFinished,  bool resumePausedOnStart,  bool retryFailedAutomatically,  bool askedNotificationsAtSignIn,  bool askedNotificationsAtDownload)  $default,) {final _that = this;
 switch (_that) {
 case _DownloadSettings():
-return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOnStart,_that.retryFailedAutomatically);}
+return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOnStart,_that.retryFailedAutomatically,_that.askedNotificationsAtSignIn,_that.askedNotificationsAtDownload);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2086,10 +2090,10 @@ return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOn
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool requiresWiFi,  bool removeWhenFinished,  bool resumePausedOnStart,  bool retryFailedAutomatically)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool requiresWiFi,  bool removeWhenFinished,  bool resumePausedOnStart,  bool retryFailedAutomatically,  bool askedNotificationsAtSignIn,  bool askedNotificationsAtDownload)?  $default,) {final _that = this;
 switch (_that) {
 case _DownloadSettings() when $default != null:
-return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOnStart,_that.retryFailedAutomatically);case _:
+return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOnStart,_that.retryFailedAutomatically,_that.askedNotificationsAtSignIn,_that.askedNotificationsAtDownload);case _:
   return null;
 
 }
@@ -2101,7 +2105,7 @@ return $default(_that.requiresWiFi,_that.removeWhenFinished,_that.resumePausedOn
 @JsonSerializable()
 
 class _DownloadSettings implements DownloadSettings {
-  const _DownloadSettings({this.requiresWiFi = true, this.removeWhenFinished = false, this.resumePausedOnStart = false, this.retryFailedAutomatically = true});
+  const _DownloadSettings({this.requiresWiFi = true, this.removeWhenFinished = false, this.resumePausedOnStart = false, this.retryFailedAutomatically = true, this.askedNotificationsAtSignIn = false, this.askedNotificationsAtDownload = false});
   factory _DownloadSettings.fromJson(Map<String, dynamic> json) => _$DownloadSettingsFromJson(json);
 
 /// Wait for Wi-Fi instead of using mobile data.
@@ -2112,6 +2116,10 @@ class _DownloadSettings implements DownloadSettings {
 @override@JsonKey() final  bool resumePausedOnStart;
 /// Try failed downloads again when the app opens or the network is back.
 @override@JsonKey() final  bool retryFailedAutomatically;
+/// Whether the user was already asked to allow notifications, at each
+/// of the two moments the app asks by itself.
+@override@JsonKey() final  bool askedNotificationsAtSignIn;
+@override@JsonKey() final  bool askedNotificationsAtDownload;
 
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -2126,18 +2134,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadSettings&&(identical(other.requiresWiFi, requiresWiFi) || other.requiresWiFi == requiresWiFi)&&(identical(other.removeWhenFinished, removeWhenFinished) || other.removeWhenFinished == removeWhenFinished)&&(identical(other.resumePausedOnStart, resumePausedOnStart) || other.resumePausedOnStart == resumePausedOnStart)&&(identical(other.retryFailedAutomatically, retryFailedAutomatically) || other.retryFailedAutomatically == retryFailedAutomatically));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadSettings&&(identical(other.requiresWiFi, requiresWiFi) || other.requiresWiFi == requiresWiFi)&&(identical(other.removeWhenFinished, removeWhenFinished) || other.removeWhenFinished == removeWhenFinished)&&(identical(other.resumePausedOnStart, resumePausedOnStart) || other.resumePausedOnStart == resumePausedOnStart)&&(identical(other.retryFailedAutomatically, retryFailedAutomatically) || other.retryFailedAutomatically == retryFailedAutomatically)&&(identical(other.askedNotificationsAtSignIn, askedNotificationsAtSignIn) || other.askedNotificationsAtSignIn == askedNotificationsAtSignIn)&&(identical(other.askedNotificationsAtDownload, askedNotificationsAtDownload) || other.askedNotificationsAtDownload == askedNotificationsAtDownload));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,requiresWiFi,removeWhenFinished,resumePausedOnStart,retryFailedAutomatically);
+    return Object.hash(runtimeType,requiresWiFi,removeWhenFinished,resumePausedOnStart,retryFailedAutomatically,askedNotificationsAtSignIn,askedNotificationsAtDownload);
 }
 
 @override
 String toString() {
-    return 'DownloadSettings(requiresWiFi: $requiresWiFi, removeWhenFinished: $removeWhenFinished, resumePausedOnStart: $resumePausedOnStart, retryFailedAutomatically: $retryFailedAutomatically)';
+    return 'DownloadSettings(requiresWiFi: $requiresWiFi, removeWhenFinished: $removeWhenFinished, resumePausedOnStart: $resumePausedOnStart, retryFailedAutomatically: $retryFailedAutomatically, askedNotificationsAtSignIn: $askedNotificationsAtSignIn, askedNotificationsAtDownload: $askedNotificationsAtDownload)';
 }
 
 
@@ -2148,7 +2156,7 @@ abstract mixin class _$DownloadSettingsCopyWith<$Res> implements $DownloadSettin
   factory _$DownloadSettingsCopyWith(_DownloadSettings value, $Res Function(_DownloadSettings) _then) = __$DownloadSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- bool requiresWiFi, bool removeWhenFinished, bool resumePausedOnStart, bool retryFailedAutomatically
+ bool requiresWiFi, bool removeWhenFinished, bool resumePausedOnStart, bool retryFailedAutomatically, bool askedNotificationsAtSignIn, bool askedNotificationsAtDownload
 });
 
 
@@ -2165,12 +2173,14 @@ class __$DownloadSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DownloadSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? requiresWiFi = null,Object? removeWhenFinished = null,Object? resumePausedOnStart = null,Object? retryFailedAutomatically = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? requiresWiFi = null,Object? removeWhenFinished = null,Object? resumePausedOnStart = null,Object? retryFailedAutomatically = null,Object? askedNotificationsAtSignIn = null,Object? askedNotificationsAtDownload = null,}) {
   return _then(_DownloadSettings(
 requiresWiFi: null == requiresWiFi ? _self.requiresWiFi : requiresWiFi // ignore: cast_nullable_to_non_nullable
 as bool,removeWhenFinished: null == removeWhenFinished ? _self.removeWhenFinished : removeWhenFinished // ignore: cast_nullable_to_non_nullable
 as bool,resumePausedOnStart: null == resumePausedOnStart ? _self.resumePausedOnStart : resumePausedOnStart // ignore: cast_nullable_to_non_nullable
 as bool,retryFailedAutomatically: null == retryFailedAutomatically ? _self.retryFailedAutomatically : retryFailedAutomatically // ignore: cast_nullable_to_non_nullable
+as bool,askedNotificationsAtSignIn: null == askedNotificationsAtSignIn ? _self.askedNotificationsAtSignIn : askedNotificationsAtSignIn // ignore: cast_nullable_to_non_nullable
+as bool,askedNotificationsAtDownload: null == askedNotificationsAtDownload ? _self.askedNotificationsAtDownload : askedNotificationsAtDownload // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

@@ -107,7 +107,7 @@ final class AudiobookPlayerProvider
   }
 }
 
-String _$audiobookPlayerHash() => r'e89d854f1abaf0cb6d691c673de70c3c6aecc6f3';
+String _$audiobookPlayerHash() => r'f0b4210799589a3f1c2c04bd76c60cf331a5e48a';
 
 /// The player, notifying when its state or loaded item changes.
 

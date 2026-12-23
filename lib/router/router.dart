@@ -13,6 +13,7 @@ import 'package:vaani/features/item_viewer/view/library_item_page.dart';
 import 'package:vaani/features/library_browser/view/library_browser_page.dart';
 import 'package:vaani/features/logging/view/logs_page.dart';
 import 'package:vaani/features/onboarding/view/callback_page.dart';
+import 'package:vaani/features/onboarding/view/notifications_page.dart';
 import 'package:vaani/features/onboarding/view/onboarding_page.dart';
 import 'package:vaani/features/you/view/server_manager.dart';
 import 'package:vaani/features/you/view/listening_history_page.dart';
@@ -24,6 +25,7 @@ import 'package:vaani_domain/vaani_domain.dart'
 import 'package:vaani/pages/home_page.dart';
 import 'package:vaani/settings/view/app_settings_page.dart';
 import 'package:vaani/settings/view/auto_sleep_timer_settings_page.dart';
+import 'package:vaani/settings/view/download_settings_page.dart';
 import 'package:vaani/settings/view/notification_settings_page.dart';
 import 'package:vaani/settings/view/player_settings_page.dart';
 import 'package:vaani/settings/view/shake_detector_settings_page.dart';
@@ -69,6 +71,11 @@ class MyAppRouter {
             pageBuilder: handleCallback,
           ),
         ],
+      ),
+      GoRoute(
+        path: Routes.allowNotifications.localPath,
+        name: Routes.allowNotifications.name,
+        pageBuilder: defaultPageBuilder(const NotificationsPage()),
       ),
       // callback for open id
       // need to duplicate  because of https://github.com/flutter/flutter/issues/100624
@@ -228,6 +235,13 @@ class MyAppRouter {
                     name: Routes.shakeDetectorSettings.name,
                     pageBuilder: defaultPageBuilder(
                       const ShakeDetectorSettingsPage(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: Routes.downloadSettings.pathName,
+                    name: Routes.downloadSettings.name,
+                    pageBuilder: defaultPageBuilder(
+                      const DownloadSettingsPage(),
                     ),
                   ),
                   GoRoute(

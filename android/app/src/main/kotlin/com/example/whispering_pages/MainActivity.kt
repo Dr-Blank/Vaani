@@ -1,6 +1,8 @@
 package dr.blank.vaani
 
+import android.content.Intent
 import android.os.StatFs
+import android.provider.Settings
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -17,6 +19,20 @@ class MainActivity: AudioServiceActivity() {
                     "freeBytes" -> try {
                         result.success(StatFs(call.argument<String>("path")!!).availableBytes)
                     } catch (e: IllegalArgumentException) {
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vaani/notifications")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    // The system's notification settings for this app.
+                    "openSettings" -> {
+                        startActivity(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                        )
                         result.success(null)
                     }
                     else -> result.notImplemented()

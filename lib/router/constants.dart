@@ -5,6 +5,10 @@ part of 'router.dart';
 class Routes {
   static const home = _SimpleRoute(pathName: '', name: 'home');
   static const onboarding = _SimpleRoute(pathName: 'login', name: 'onboarding');
+  static const allowNotifications = _SimpleRoute(
+    pathName: 'allowNotifications',
+    name: 'allowNotifications',
+  );
   static const library = _SimpleRoute(
     pathName: 'library',
     pathParamName: 'libraryId',
@@ -41,6 +45,11 @@ class Routes {
   static const shakeDetectorSettings = _SimpleRoute(
     pathName: 'shakeDetector',
     name: 'shakeDetectorSettings',
+    parentRoute: settings,
+  );
+  static const downloadSettings = _SimpleRoute(
+    pathName: 'downloads',
+    name: 'downloadSettings',
     parentRoute: settings,
   );
   static const homePageSettings = _SimpleRoute(

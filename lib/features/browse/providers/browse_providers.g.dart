@@ -117,7 +117,7 @@ final class BrowsedItemsProvider
   }
 }
 
-String _$browsedItemsHash() => r'ed4fc68fb51cdb2024607e480934cbfda76dca31';
+String _$browsedItemsHash() => r'a9ba64ca18036de5b386c69d0e2fd80e84568022';
 
 /// Items matching [first] (page 0), and more pages as [loadMore] asks. Each
 /// page is cached, so pages seen once show offline.

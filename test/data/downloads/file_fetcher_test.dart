@@ -57,8 +57,48 @@ class _FakeDownloader extends Fake implements FileDownloader {
     bool allGroups = false,
   }) async => [
     for (final t in [...active.values, ...paused.values])
-      if (t.group == group) t,
+      if (allGroups || t.group == group) t,
   ];
+
+  TaskNotificationTapCallback? onTap;
+
+  @override
+  FileDownloader registerCallbacks({
+    String group = FileDownloader.defaultGroup,
+    TaskStatusCallback? taskStatusCallback,
+    TaskProgressCallback? taskProgressCallback,
+    TaskNotificationTapCallback? taskNotificationTapCallback,
+  }) {
+    if (group == FileDownloader.defaultGroup) {
+      onTap = taskNotificationTapCallback;
+    }
+    return this;
+  }
+
+  /// The notification's buttons: the platform acts on its own and only
+  /// reports it. The paused record stays when a task is resumed this way.
+  void pauseFromNotification(Task task) {
+    active.remove(task.taskId);
+    paused[task.taskId] = task;
+    kept.add(task.taskId);
+    _updates.add(TaskStatusUpdate(task, TaskStatus.paused));
+  }
+
+  void resumeFromNotification(Task task) {
+    active[task.taskId] = task;
+    _updates
+      ..add(TaskStatusUpdate(task, TaskStatus.enqueued))
+      ..add(TaskStatusUpdate(task, TaskStatus.running));
+  }
+
+  @override
+  Future<bool> cancelAll({Iterable<Task>? tasks, String? group}) async {
+    for (final task in [...?tasks]) {
+      paused.remove(task.taskId);
+      await cancelTaskWithId(task.taskId);
+    }
+    return true;
+  }
 
   @override
   Future<bool> pause(DownloadTask task) async {
@@ -80,8 +120,15 @@ class _FakeDownloader extends Fake implements FileDownloader {
     return true;
   }
 
+  /// Updates kept while the app was not running.
+  final missed = <TaskUpdate>[];
+
   @override
-  Future<void> resumeFromBackground() async {}
+  Future<void> resumeFromBackground() async {
+    missed
+      ..forEach(_updates.add)
+      ..clear();
+  }
 
   @override
   Future<List<(String, String)>> configure({
@@ -124,6 +171,7 @@ void main() {
     downloader = _FakeDownloader();
     fetcher = BackgroundFileFetcher(
       downloader: downloader,
+      isPaused: (id) async => downloader.paused.containsKey(id),
       split: (path) async =>
           (BaseDirectory.root, p.dirname(path), p.basename(path)),
     );
@@ -134,16 +182,18 @@ void main() {
   Future<void> fetch({
     void Function(FetchProgress)? onProgress,
     String token = 't',
+    String group = 'g',
+    String? to,
   }) => fetcher.fetch(
     uri: Uri.parse('https://abs.test/file'),
     headers: {'Authorization': 'Bearer $token'},
-    path: path,
-    group: 'g',
+    path: to ?? path,
+    group: group,
     label: 'Dungeon Crawler Carl',
     onProgress: onProgress,
   );
 
-  Future<void> settle() => Future<void>.delayed(Duration.zero);
+  Future<void> settle() => pumpEventQueue();
 
   test('a download may pause, so it outlives the 9-minute task cap', () async {
     final done = fetch();
@@ -265,8 +315,144 @@ void main() {
     await settle();
     await fetcher.pause('g');
 
-    await expectLater(done, throwsA(isA<FetchException>()));
+    await expectLater(done, throwsA(isA<FetchCancelled>()));
     expect(downloader.cancelledIds, [path]);
+  });
+
+  test('a task resumed before and still running after a restart is waited '
+      'for, not started twice', () async {
+    final earlier = DownloadTask(taskId: path, url: 'https://abs.test/file');
+    downloader
+      ..active[path] = earlier
+      ..kept.add(path);
+
+    final done = fetch();
+    await settle();
+    downloader.finish(earlier, TaskStatus.complete);
+    await done;
+
+    expect(downloader.resumed, isEmpty);
+    expect(downloader.enqueued, isEmpty);
+  });
+
+  test('one paused before a restart is resumed', () async {
+    final earlier = DownloadTask(taskId: path, url: 'https://abs.test/file');
+    downloader
+      ..paused[path] = earlier
+      ..kept.add(path);
+
+    final done = fetch();
+    await settle();
+    downloader.finish(downloader.resumed.single, TaskStatus.complete);
+    await done;
+  });
+
+  test('a paused task the platform has not let go of yet is resumed', () async {
+    final first = fetch();
+    await settle();
+    await fetcher.pause('g');
+    await expectLater(first, throwsA(isA<FetchPaused>()));
+    downloader.active[path] = downloader.enqueued.single;
+
+    final second = fetch();
+    await settle();
+    expect(downloader.resumed, hasLength(1));
+    downloader.finish(downloader.resumed.single, TaskStatus.complete);
+    await second;
+  });
+
+  test('pausing and cancelling touch only their own group', () async {
+    final other = p.join(dir.path, 'other', 'part 1.m4b');
+    final mine = fetch();
+    final others = fetch(to: other, group: 'h');
+    await settle();
+
+    await fetcher.pause('g');
+    await expectLater(mine, throwsA(isA<FetchPaused>()));
+    expect(downloader.pausedTasks, [path]);
+
+    await fetcher.cancel('h');
+    await expectLater(others, throwsA(isA<FetchCancelled>()));
+    expect(downloader.cancelledIds, [other]);
+  });
+
+  group('from the notification,', () {
+    late List<({String group, FetchChange change})> changes;
+
+    setUp(() {
+      changes = [];
+      fetcher.changes.listen(changes.add);
+    });
+
+    test('pausing ends the fetch paused', () async {
+      final done = fetch();
+      await settle();
+      downloader.pauseFromNotification(downloader.enqueued.single);
+
+      await expectLater(done, throwsA(isA<FetchPaused>()));
+      expect(changes, isEmpty, reason: 'the fetch told it already');
+    });
+
+    test('cancelling ends the fetch cancelled', () async {
+      final done = fetch();
+      await settle();
+      downloader.finish(downloader.enqueued.single, TaskStatus.canceled);
+
+      await expectLater(done, throwsA(isA<FetchCancelled>()));
+      expect(changes, isEmpty, reason: 'the fetch told it already');
+    });
+
+    test('resuming is told, and the next fetch waits for that task', () async {
+      final first = fetch();
+      await settle();
+      final task = downloader.enqueued.single;
+      downloader.pauseFromNotification(task);
+      await expectLater(first, throwsA(isA<FetchPaused>()));
+
+      downloader.resumeFromNotification(task);
+      await settle();
+      expect(changes.toSet(), {(group: 'g', change: FetchChange.resumed)});
+
+      final second = fetch();
+      await settle();
+      downloader.finish(task, TaskStatus.complete);
+      await second;
+      expect(downloader.resumed, isEmpty, reason: 'already running');
+      expect(downloader.enqueued, hasLength(1));
+    });
+
+    test('what happened while the app was closed is told by start', () async {
+      DownloadTask task(String id) => DownloadTask(
+        taskId: id,
+        url: 'https://abs.test/$id',
+        metaData: 'group $id',
+      );
+      downloader.missed
+        ..add(TaskStatusUpdate(task('a'), TaskStatus.paused))
+        ..add(TaskStatusUpdate(task('b'), TaskStatus.canceled))
+        ..add(TaskStatusUpdate(task('c'), TaskStatus.complete));
+
+      await fetcher.start();
+
+      expect(changes, [
+        (group: 'group a', change: FetchChange.paused),
+        (group: 'group b', change: FetchChange.cancelled),
+      ]);
+    });
+
+    test('a tap is told, also one from before anybody listened', () async {
+      final task = DownloadTask(url: 'https://abs.test/file');
+      downloader.onTap!(task, NotificationType.running);
+
+      var taps = 0;
+      fetcher.notificationTaps.listen((_) => taps++);
+      await settle();
+      expect(taps, 1);
+
+      downloader.onTap!(task, NotificationType.paused);
+      await settle();
+      expect(taps, 2);
+    });
   });
 
   test('the task is named for the notification', () async {

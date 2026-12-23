@@ -4,19 +4,38 @@ import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
+import 'package:vaani/data/downloads/downloader.dart' as shared;
 
 final _logger = Logger('FileFetcher');
 
 /// How far one file got, and how fast it is coming in.
 typedef FetchProgress = ({double fraction, double? bytesPerSecond});
 
+/// What the user did, from the system's notification, to a file no [fetch]
+/// waits for.
+///
+/// [fetch]: FileFetcher.fetch
+enum FetchChange { paused, resumed, cancelled }
+
 /// Fetches one file to disk.
 abstract interface class FileFetcher {
+  /// Tells on [changes] what happened while the app was not running; done
+  /// once all of it is told.
+  Future<void> start();
+
+  /// Changes made outside the app to files no [fetch] waits for, by group.
+  Stream<({String group, FetchChange change})> get changes;
+
+  /// Fires when the user taps a download's notification. One listener; a tap
+  /// that opened the app is kept for it.
+  Stream<void> get notificationTaps;
+
   /// Completes once the whole file is at [path]. Tasks in the same [group]
   /// can be paused or cancelled together. A part kept from an earlier,
   /// paused or failed, try is carried on from. [label] names the file in
   /// the system's progress notification. Throws [FetchPaused] when [pause]
-  /// stopped it, [FetchException] on failure.
+  /// or the notification paused it, [FetchCancelled] when it was cancelled,
+  /// [FetchException] on failure.
   Future<void> fetch({
     required Uri uri,
     required Map<String, String> headers,
@@ -49,6 +68,12 @@ class FetchPaused implements Exception {
   const FetchPaused();
 }
 
+/// The fetch was cancelled, by the app or from the notification; nothing of
+/// it is kept.
+class FetchCancelled implements Exception {
+  const FetchCancelled();
+}
+
 /// Downloads through `background_downloader`, so a download goes on while
 /// the app is in the background.
 ///
@@ -58,19 +83,34 @@ class FetchPaused implements Exception {
 /// carries on from where it stopped. A task carried on from a kept part gets
 /// the headers of the fetch that carries it on, so an expired token is not
 /// sent again.
+///
+/// Our group is kept in the task's metadata, not in the downloader's own
+/// group: a tapped notification is only reported to a callback registered
+/// for its group, and ours are not known in advance.
 class BackgroundFileFetcher implements FileFetcher {
   BackgroundFileFetcher({
     bool Function()? requiresWiFi,
     @visibleForTesting FileDownloader? downloader,
     @visibleForTesting
     Future<(BaseDirectory, String, String)> Function(String path)? split,
+    @visibleForTesting Future<bool> Function(String taskId)? isPaused,
   }) : _requiresWiFi = requiresWiFi ?? (() => false),
-       _downloader = downloader ?? FileDownloader(),
-       _split = split ?? ((path) => Task.split(filePath: path));
+       _downloader = downloader ?? shared.downloader,
+       _isPaused =
+           isPaused ??
+           ((id) async =>
+               await shared.downloaderStorage.retrievePausedTask(id) != null),
+       _split = split ?? ((path) => Task.split(filePath: path)) {
+    // Here and not in [start], so the tap that opened the app isn't missed.
+    _downloader.registerCallbacks(
+      taskNotificationTapCallback: (_, _) => _taps.add(null),
+    );
+  }
 
   /// Read for each file, so a changed setting applies to the next one.
   final bool Function() _requiresWiFi;
   final FileDownloader _downloader;
+  final Future<bool> Function(String taskId) _isPaused;
 
   /// Splits a path into the downloader's base directory and the rest; asks
   /// the platform where its base directories are.
@@ -87,15 +127,45 @@ class BackgroundFileFetcher implements FileFetcher {
           void Function(FetchProgress)? onProgress,
         })
       >{};
+
+  /// The last status each task had since the app started.
+  final _lastStatus = <String, TaskStatus>{};
   Future<void>? _started;
 
-  Future<void> _start() => _started ??= () async {
-    // Updates of tasks nobody waits for, e.g. one that finished after the
-    // app restarted and before its file was asked for again, are dropped:
-    // the file on disk tells.
+  @override
+  Stream<({String group, FetchChange change})> get changes => _changes.stream;
+  final _changes =
+      StreamController<({String group, FetchChange change})>.broadcast(
+        sync: true,
+      );
+
+  @override
+  Stream<void> get notificationTaps => _taps.stream;
+  final _taps = StreamController<void>();
+
+  @override
+  Future<void> start() => _started ??= () async {
     _downloader.updates.listen((update) {
+      if (update is TaskStatusUpdate) {
+        _lastStatus[update.task.taskId] = update.status;
+      }
       final waiter = _waiting[update.task.taskId];
-      if (waiter == null) return;
+      if (waiter == null) {
+        // One that finished or failed is dropped: the file on disk tells
+        // when it is asked for again.
+        final change = switch (update) {
+          TaskStatusUpdate(status: TaskStatus.paused) => FetchChange.paused,
+          TaskStatusUpdate(status: TaskStatus.enqueued || TaskStatus.running) =>
+            FetchChange.resumed,
+          TaskStatusUpdate(status: TaskStatus.canceled) =>
+            FetchChange.cancelled,
+          _ => null,
+        };
+        if (change != null) {
+          _changes.add((group: update.task.metaData, change: change));
+        }
+        return;
+      }
       switch (update) {
         case TaskProgressUpdate(:final progress, :final networkSpeed)
             when progress >= 0:
@@ -113,6 +183,8 @@ class BackgroundFileFetcher implements FileFetcher {
     // Brings over what the platform kept while the app was not running,
     // among it the kept parts of paused and failed tasks.
     await _downloader.resumeFromBackground();
+    // Those updates come through the stream above; let them all in.
+    await Future<void>.delayed(Duration.zero);
     if (!kIsWeb && Platform.isAndroid) {
       // A foreground task has no 9-minute cap and is killed less often. It
       // needs the running notification configured below.
@@ -137,7 +209,7 @@ class BackgroundFileFetcher implements FileFetcher {
     String label = '',
     void Function(FetchProgress progress)? onProgress,
   }) async {
-    await _start();
+    await start();
     final (baseDirectory, directory, filename) = await _split(path);
     final task = DownloadTask(
       taskId: path,
@@ -146,7 +218,7 @@ class BackgroundFileFetcher implements FileFetcher {
       baseDirectory: baseDirectory,
       directory: directory,
       filename: filename,
-      group: group,
+      metaData: group,
       displayName: label,
       requiresWiFi: _requiresWiFi(),
       updates: Updates.statusAndProgress,
@@ -159,15 +231,12 @@ class BackgroundFileFetcher implements FileFetcher {
       // The file lands at its path only once complete, so one found there
       // was finished by a task whose update this run never saw.
       if (File(path).existsSync()) return;
-      // Resume first: a paused task is still listed and found by id, yet
-      // waits for nobody but this. Only a task that kept a part resumes, and
-      // a running one keeps none. resume() also drops the paused record, so
-      // what allTasks lists after it is queued, running or retrying.
-      if (await _downloader.resume(task)) {
-        _logger.info('Resuming $label from its kept part');
-      } else if ((await _downloader.allTasks(group: group))
-          .any((t) => t.taskId == task.taskId)) {
+      // resume() would start a running task a second time, both writing to
+      // the same file.
+      if (await _isActive(task.taskId)) {
         _logger.info('Waiting for $label, already downloading');
+      } else if (await _downloader.resume(task)) {
+        _logger.info('Resuming $label from its kept part');
       } else if (!await _downloader.enqueue(task)) {
         throw const FetchException('could not enqueue');
       }
@@ -178,6 +247,9 @@ class BackgroundFileFetcher implements FileFetcher {
         case TaskStatus.paused:
           _logger.info('Paused $label');
           throw const FetchPaused();
+        case TaskStatus.canceled:
+          _logger.info('Cancelled $label');
+          throw const FetchCancelled();
         case _:
           _logger.warning(
             'Fetch of $label ended ${result.status.name} '
@@ -194,10 +266,29 @@ class BackgroundFileFetcher implements FileFetcher {
     }
   }
 
+  /// Whether the platform has the task queued, running or waiting to retry.
+  Future<bool> _isActive(String taskId) async {
+    // One that just paused or ended may still be listed for a moment.
+    if (_lastStatus[taskId] case final last?
+        when last.isFinalState || last == TaskStatus.paused) {
+      return false;
+    }
+    // Listed once for being paused and once for being active; one resumed
+    // from the notification is both.
+    final tasks = await _downloader.allTasks(allGroups: true);
+    final listed = tasks.where((t) => t.taskId == taskId).length;
+    return listed > (await _isPaused(taskId) ? 1 : 0);
+  }
+
+  Future<List<Task>> _tasksOf(String group) async => [
+    for (final task in await _downloader.allTasks(allGroups: true))
+      if (task.metaData == group) task,
+  ];
+
   @override
   Future<void> pause(String group) async {
-    await _start();
-    for (final task in await _downloader.allTasks(group: group)) {
+    await start();
+    for (final task in await _tasksOf(group)) {
       if (task is DownloadTask && !await _downloader.pause(task)) {
         // The server can't carry on from a part, so there is nothing to keep.
         _logger.warning(
@@ -209,8 +300,8 @@ class BackgroundFileFetcher implements FileFetcher {
   }
 
   @override
-  Future<void> cancel(String group) {
+  Future<void> cancel(String group) async {
     _logger.info('Cancelling downloads of group $group');
-    return _downloader.cancelAll(group: group);
+    await _downloader.cancelAll(tasks: await _tasksOf(group));
   }
 }

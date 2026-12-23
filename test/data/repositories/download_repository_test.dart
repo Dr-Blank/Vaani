@@ -429,6 +429,25 @@ void main() {
     expect(fetcher.labels, [betaDetail.summary.title]);
   });
 
+  test('a book of several files says in the notification which one is '
+      'downloading, counting those already done', () async {
+    final title = alphaDetail.summary.title;
+    fetcher.failing.add('part2.mp3');
+    final downloads = repo();
+    await downloads.enqueue(alphaDetail);
+    await settled(downloads, alpha);
+    fetcher
+      ..failing.clear()
+      ..labels.clear();
+
+    await downloads.retry(alpha);
+    await downloads
+        .watch(alpha)
+        .firstWhere((d) => d?.state == DownloadState.done);
+
+    expect(fetcher.labels, ['File 2 of 2 · $title']);
+  });
+
   test('removing all stops and deletes every download', () async {
     final downloads = repo();
     await downloads.enqueue(alphaDetail);
@@ -474,6 +493,151 @@ void main() {
 
     expect((await settled(restarted, beta)).state, DownloadState.done);
     expect(fetcher.fetched, hasLength(2));
+  });
+
+  group('from the notification,', () {
+    Future<Download> inState(
+      DownloadRepository downloads,
+      ItemId item,
+      DownloadState state,
+    ) => downloads
+        .watch(item)
+        .firstWhere((d) => d?.state == state)
+        .timeout(const Duration(seconds: 2))
+        .then((d) => d!);
+
+    String groupOf(ItemId item) => '${account.value}/${item.value}/';
+
+    /// A row in [state] with nothing fetched, as a stopped app leaves it.
+    Future<void> leftBehind(DownloadState state) async {
+      final before = repo();
+      await before.enqueue(betaDetail);
+      await settled(before, beta);
+      await before.dispose();
+      await db
+          .update(db.downloads)
+          .write(DownloadsCompanion(state: Value(state)));
+      await db
+          .update(db.downloadedFiles)
+          .write(const DownloadedFilesCompanion(done: Value(false)));
+      fetcher.fetched.clear();
+      fetcher.labels.clear();
+    }
+
+    test('pausing keeps it paused until it is resumed', () async {
+      fetcher.throwOnce = const FetchPaused();
+      final downloads = repo();
+      await downloads.enqueue(betaDetail);
+
+      await inState(downloads, beta, DownloadState.paused);
+      await pumpEventQueue();
+      expect(fetcher.labels, hasLength(1), reason: 'not fetched again');
+
+      await downloads.resumeDownload(beta);
+      await inState(downloads, beta, DownloadState.done);
+    });
+
+    test('pausing one lets the next in the queue go on', () async {
+      fetcher.throwOnce = const FetchPaused();
+      final downloads = repo();
+      await downloads.enqueue(alphaDetail);
+      await downloads.enqueue(betaDetail);
+
+      await inState(downloads, beta, DownloadState.done);
+      await inState(downloads, alpha, DownloadState.paused);
+    });
+
+    test('cancelling removes it, like cancelling in the app', () async {
+      fetcher.throwOnce = const FetchCancelled();
+      final downloads = repo();
+      await downloads.enqueue(betaDetail);
+
+      await downloads
+          .watch(beta)
+          .firstWhere((d) => d == null)
+          .timeout(const Duration(seconds: 2));
+      await pumpEventQueue();
+      expect(fetcher.labels, hasLength(1), reason: 'not fetched again');
+      expect(Directory(itemDir(beta)).existsSync(), false);
+    });
+
+    test('a cancel that was a pause the server could not keep, resumed right '
+        'away in the app, does not remove it', () async {
+      fetcher
+        ..gate = Completer<void>()
+        ..throwOnce = const FetchCancelled();
+      final downloads = repo();
+      await downloads.enqueue(betaDetail);
+      await inState(downloads, beta, DownloadState.running);
+      await pumpEventQueue();
+
+      await downloads.pause(beta);
+      fetcher.paused.clear();
+      await downloads.resumeDownload(beta);
+      fetcher.gate!.complete();
+
+      await inState(downloads, beta, DownloadState.done);
+    });
+
+    test('cancelling a paused one removes it', () async {
+      await leftBehind(DownloadState.paused);
+      final downloads = repo();
+
+      fetcher.change(groupOf(beta), FetchChange.cancelled);
+
+      await downloads
+          .watch(beta)
+          .firstWhere((d) => d == null)
+          .timeout(const Duration(seconds: 2));
+      expect(Directory(itemDir(beta)).existsSync(), false);
+    });
+
+    test('resuming a paused one goes on with it', () async {
+      await leftBehind(DownloadState.paused);
+      final downloads = repo();
+
+      fetcher.change(groupOf(beta), FetchChange.resumed);
+
+      await inState(downloads, beta, DownloadState.done);
+      expect(fetcher.fetched, hasLength(1));
+    });
+
+    test('one paused while the app was closed stays paused', () async {
+      await leftBehind(DownloadState.running);
+      fetcher.missed.add((group: groupOf(beta), change: FetchChange.paused));
+      final downloads = repo();
+
+      await downloads.resume();
+      await pumpEventQueue();
+
+      expect((await downloads.watch(beta).first)?.state, DownloadState.paused);
+      expect(fetcher.fetched, isEmpty);
+    });
+
+    test('one cancelled while the app was closed is gone', () async {
+      await leftBehind(DownloadState.running);
+      fetcher.missed.add((group: groupOf(beta), change: FetchChange.cancelled));
+      final downloads = repo();
+
+      await downloads.resume();
+      await pumpEventQueue();
+
+      expect(await downloads.watch(beta).first, isNull);
+      expect(fetcher.fetched, isEmpty);
+    });
+
+    test('changes of another account or an unknown item do nothing', () async {
+      await leftBehind(DownloadState.paused);
+      final downloads = repo();
+
+      fetcher
+        ..change('someone else/${beta.value}/', FetchChange.cancelled)
+        ..change('${account.value}/gone/', FetchChange.resumed);
+      await pumpEventQueue();
+
+      expect((await downloads.watch(beta).first)?.state, DownloadState.paused);
+      expect(fetcher.fetched, isEmpty);
+    });
   });
 
   test('every downloaded part is local, by track index', () async {

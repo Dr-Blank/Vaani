@@ -171,7 +171,12 @@ class _ActiveTile extends HookConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 4),
-            LinearProgressIndicator(value: fraction),
+            LinearProgressIndicator(
+              value: fraction,
+              // The current Material 3 look: rounded, with a gap and a stop.
+              // ignore: deprecated_member_use
+              year2023: false,
+            ),
             const SizedBox(height: 4),
             Text(line),
           ],

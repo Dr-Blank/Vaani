@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:vaani/app/backend_registry.dart';
 import 'package:vaani/data/downloads/file_fetcher.dart';
+import 'package:vaani/data/downloads/notification_permission.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -94,6 +95,32 @@ class FakeFetcher implements FileFetcher {
 
   /// Labels of the fetches asked for, in order.
   final labels = <String>[];
+
+  /// Told on [changes] by the next [start], as if they happened while the
+  /// app was not running.
+  final missed = <({String group, FetchChange change})>[];
+
+  final _changes =
+      StreamController<({String group, FetchChange change})>.broadcast(
+        sync: true,
+      );
+  final taps = StreamController<void>();
+
+  @override
+  Stream<({String group, FetchChange change})> get changes => _changes.stream;
+
+  @override
+  Stream<void> get notificationTaps => taps.stream;
+
+  void change(String group, FetchChange change) =>
+      _changes.add((group: group, change: change));
+
+  @override
+  Future<void> start() async {
+    missed
+      ..forEach(_changes.add)
+      ..clear();
+  }
 
   @override
   Future<void> fetch({
@@ -260,4 +287,31 @@ class FakeBrowserSignIn implements BrowserSignIn {
 
   @override
   void cancel() => cancelled = true;
+}
+
+/// The notification permission as Android has it: [answers] are what the
+/// user picks in each dialog.
+class FakeNotificationPermission implements NotificationPermission {
+  FakeNotificationPermission({this.granted = false});
+
+  bool granted;
+  final answers = <bool>[];
+  var dialogs = 0;
+  var settingsOpened = 0;
+
+  @override
+  Future<bool> isGranted() async => granted;
+
+  @override
+  Future<bool> request() async {
+    if (granted) return true;
+    dialogs++;
+    return granted = answers.isNotEmpty && answers.removeAt(0);
+  }
+
+  @override
+  Future<bool> requestOrOpenSettings() async {
+    settingsOpened++;
+    return request();
+  }
 }

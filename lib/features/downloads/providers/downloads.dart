@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/data/models/download.dart';
+import 'package:vaani/features/downloads/providers/notification_access.dart';
 import 'package:vaani/features/item_viewer/providers/item_detail_provider.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -43,7 +46,8 @@ Stream<double?> itemDownloadSpeed(Ref ref, ItemId id) async* {
   yield* repository.watchSpeed(id).distinct();
 }
 
-/// Downloads [id] for offline play.
+/// Downloads [id] for offline play. The first one ever also asks to allow
+/// notifications; it downloads whatever the answer.
 Future<void> downloadItem(ProviderContainer container, ItemId id) async {
   // A provider nobody listens to is paused, so its future would never
   // complete.
@@ -56,6 +60,9 @@ Future<void> downloadItem(ProviderContainer container, ItemId id) async {
   }
   final repository = await container.read(downloadRepositoryProvider.future);
   await repository.enqueue(item);
+  unawaited(
+    container.read(notificationAccessProvider.notifier).askAtFirstDownload(),
+  );
 }
 
 /// Stops downloading [id], or deletes its files.

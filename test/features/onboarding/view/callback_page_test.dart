@@ -3,10 +3,16 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaani/data/models/account.dart';
+import 'package:vaani/features/downloads/providers/notification_access.dart';
 import 'package:vaani/features/onboarding/providers/sign_in.dart';
 import 'package:vaani/features/onboarding/view/callback_page.dart';
+import 'package:vaani/features/onboarding/view/notifications_page.dart';
 import 'package:vaani/router/router.dart' show Routes;
+import 'package:vaani/settings/app_settings_provider.dart';
+import 'package:vaani/settings/models/app_settings.dart' as model;
 import 'package:vaani_domain/vaani_domain.dart';
+
+import '../../../data/fakes.dart';
 
 final _account = Account(
   id: const AccountId('acc'),
@@ -37,10 +43,19 @@ class _FakeSignIn extends SignIn {
   }
 }
 
+class _Settings extends AppSettings {
+  @override
+  model.AppSettings build() => const model.AppSettings();
+}
+
 void main() {
   final redirect = Uri.parse('vaani://login/callback?code=c&state=s');
 
-  Future<_FakeSignIn> pumpCallback(WidgetTester tester, Object outcome) async {
+  Future<_FakeSignIn> pumpCallback(
+    WidgetTester tester,
+    Object outcome, {
+    FakeNotificationPermission? permission,
+  }) async {
     final signIn = _FakeSignIn(outcome);
     final router = GoRouter(
       initialLocation: '/callback',
@@ -59,11 +74,22 @@ void main() {
           name: Routes.onboarding.name,
           builder: (_, _) => const Text('onboarding'),
         ),
+        GoRoute(
+          path: '/allow',
+          name: Routes.allowNotifications.name,
+          builder: (_, _) => const NotificationsPage(),
+        ),
       ],
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [signInProvider.overrideWith(() => signIn)],
+        overrides: [
+          signInProvider.overrideWith(() => signIn),
+          appSettingsProvider.overrideWith(_Settings.new),
+          notificationPermissionProvider.overrideWithValue(
+            permission ?? FakeNotificationPermission(granted: true),
+          ),
+        ],
         child: MaterialApp.router(routerConfig: router),
       ),
     );
@@ -77,6 +103,31 @@ void main() {
     final signIn = await pumpCallback(tester, _account);
 
     expect(signIn.completed, [redirect]);
+    expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('the first sign-in explains notifications, then the system '
+      'asks, then home', (tester) async {
+    final permission = FakeNotificationPermission();
+    await pumpCallback(tester, _account, permission: permission);
+    expect(find.text('home'), findsNothing);
+    expect(permission.dialogs, 0);
+
+    await tester.tap(find.text('Allow notifications'));
+    await tester.pumpAndSettle();
+
+    expect(permission.dialogs, 1);
+    expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('"Not now" goes home without asking', (tester) async {
+    final permission = FakeNotificationPermission();
+    await pumpCallback(tester, _account, permission: permission);
+
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+
+    expect(permission.dialogs, 0);
     expect(find.text('home'), findsOneWidget);
   });
 

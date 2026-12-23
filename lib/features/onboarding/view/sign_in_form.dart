@@ -1,12 +1,11 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaani/features/onboarding/providers/sign_in.dart';
+import 'package:vaani/features/onboarding/view/notifications_page.dart';
 import 'package:vaani/features/onboarding/view/sign_in_error.dart';
 import 'package:vaani/hacks/fix_autofill_losing_focus.dart';
-import 'package:vaani/router/router.dart';
 import 'package:vaani/shared/utils.dart';
 import 'package:vaani_domain/vaani_domain.dart';
 
@@ -31,7 +30,7 @@ class SignInForm extends HookConsumerWidget {
     final chosen = useState(methods.firstOrNull);
     final signIn = ref.watch(signInProvider);
     ref.listen(signInProvider, (_, next) {
-      if (next case AsyncData(value: _?)) context.goNamed(Routes.home.name);
+      if (next case AsyncData(value: _?)) leaveSignIn(context, ref);
     });
 
     if (methods.isEmpty) {

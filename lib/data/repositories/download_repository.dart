@@ -40,7 +40,15 @@ class DownloadRepository {
   }) : _now = clock ?? DateTime.now,
        _freeBytes = freeBytes ?? ((_) async => null),
        _resumePausedOnStart = resumePausedOnStart ?? (() => false),
-       _retryFailedOnStart = retryFailedOnStart ?? (() => true);
+       _retryFailedOnStart = retryFailedOnStart ?? (() => true) {
+    _changes = _fetcher.changes.listen(
+      (c) => _changing
+          .synchronized(() => _applyChange(c.group, c.change))
+          .catchError((Object e, StackTrace st) {
+            _logger.warning('Could not apply ${c.change.name}', e, st);
+          }),
+    );
+  }
 
   final VaaniDatabase _db;
   final AccountId _account;
@@ -65,6 +73,11 @@ class DownloadRepository {
   Future<void>? _pumping;
   var _disposed = false;
   final _enqueueLock = Lock();
+  late final StreamSubscription<void> _changes;
+
+  /// Changes from the notification are applied one by one, and before
+  /// [resume] looks at the states.
+  final _changing = Lock();
 
   Stream<List<Download>> watchAll() => _watch(null);
 
@@ -251,6 +264,16 @@ class DownloadRepository {
   /// and, as the settings say, paused and failed ones. Runs each time the
   /// backend opens, so also when the network is back.
   Future<void> resume() async {
+    try {
+      await _fetcher.start();
+    } on Object catch (e, st) {
+      _logger.warning('Could not read what happened while closed', e, st);
+    }
+    await _changing.synchronized(_requeue);
+    _pump();
+  }
+
+  Future<void> _requeue() async {
     final again = [
       // While downloading, the one marked running really is.
       if (_pumping == null) DownloadState.running,
@@ -274,7 +297,32 @@ class DownloadRepository {
         );
       }
     }
-    _pump();
+  }
+
+  /// Follows what the user did from the notification to a download not
+  /// being waited for; one that is ends its fetch instead.
+  Future<void> _applyChange(String group, FetchChange change) async {
+    final row = (await _rows()).firstWhereOrNull(
+      (row) => _groupOf(_account, row.itemId, row.episodeId) == group,
+    );
+    if (row == null) return;
+    final key = (item: ItemId(row.itemId), episode: _episode(row.episodeId));
+    // Marked running by an earlier run of the app, which stopped since.
+    final leftRunning = row.state == DownloadState.running && _pumping == null;
+    final paused = row.state == DownloadState.paused;
+    switch (change) {
+      case FetchChange.paused when leftRunning:
+        _logger.info('${_name(key)} was paused from the notification');
+        await _setState(key, DownloadState.paused);
+      case FetchChange.resumed when paused:
+        _logger.info('${_name(key)} was resumed from the notification');
+        await _setState(key, DownloadState.queued);
+        _pump();
+      case FetchChange.cancelled when paused || leftRunning:
+        _logger.info('${_name(key)} was cancelled from the notification');
+        await remove(key.item, episode: key.episode);
+      case _:
+    }
   }
 
   /// Stops [item] downloading, keeping what it got; [resumeDownload] goes
@@ -405,6 +453,7 @@ class DownloadRepository {
   /// Finishes the download running now, then stops.
   Future<void> dispose() async {
     _disposed = true;
+    await _changes.cancel();
     await _pumping;
     await _inFlightChanged.close();
   }
@@ -456,7 +505,8 @@ class DownloadRepository {
           ))
             file.relativePath: file,
         };
-        for (final row in await _files(key)) {
+        final files = await _files(key);
+        for (final (i, row) in files.indexed) {
           if (row.done) continue;
           final download = await _row(key);
           if (download == null || download.state == DownloadState.paused) {
@@ -478,7 +528,11 @@ class DownloadRepository {
               },
               path: _path(key, row.relativePath),
               group: _group(key),
-              label: download.item.summary.title,
+              // The notification's progress bar is that of the file.
+              label: [
+                if (files.length > 1) 'File ${i + 1} of ${files.length}',
+                download.item.summary.title,
+              ].join(' · '),
               onProgress: size == null
                   ? null
                   : (progress) => _setInFlight(key, (
@@ -507,6 +561,18 @@ class DownloadRepository {
           _logger.info(
             'Stopped ${_name(key)}: ${row == null ? 'removed' : 'paused'}',
           );
+          return true;
+        }
+        // Paused and resumed in the app before the fetch ended.
+        if (row.state == DownloadState.queued) return true;
+        if (e is FetchPaused) {
+          _logger.info('${_name(key)} was paused from the notification');
+          await _setState(key, DownloadState.paused);
+          return true;
+        }
+        if (e is FetchCancelled) {
+          _logger.info('${_name(key)} was cancelled from the notification');
+          await remove(key.item, episode: key.episode);
           return true;
         }
         _logger.warning(

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaani/features/onboarding/providers/sign_in.dart';
+import 'package:vaani/features/onboarding/view/notifications_page.dart';
 import 'package:vaani/features/onboarding/view/sign_in_error.dart';
 import 'package:vaani/router/router.dart';
 
@@ -23,7 +24,7 @@ class CallbackPage extends HookConsumerWidget {
       return null;
     }, [redirect]);
     ref.listen(signInProvider, (_, next) {
-      if (next case AsyncData(value: _?)) context.goNamed(Routes.home.name);
+      if (next case AsyncData(value: _?)) leaveSignIn(context, ref);
     });
 
     return Scaffold(

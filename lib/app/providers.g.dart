@@ -1121,4 +1121,4 @@ final class BackgroundSyncProvider extends $FunctionalProvider<void, void, void>
   }
 }
 
-String _$backgroundSyncHash() => r'bd16f11fbccd19cf0066b48238b105a5fe5b7da9';
+String _$backgroundSyncHash() => r'26af915d1918a784222c0c89b2a7cf3a3b119109';

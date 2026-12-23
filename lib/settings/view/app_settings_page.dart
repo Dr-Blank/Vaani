@@ -3,6 +3,7 @@ import 'package:flutter_settings_ui/flutter_settings_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:vaani/features/downloads/providers/notification_access.dart';
 import 'package:vaani/router/router.dart';
 import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/settings/view/backup.dart';
@@ -16,6 +17,8 @@ class AppSettingsPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appSettings = ref.watch(appSettingsProvider);
     final sleepTimerSettings = appSettings.sleepTimerSettings;
+    // No dot until it is known.
+    final notifications = ref.watch(notificationAccessProvider).value ?? true;
 
     return SimpleSettingsPage(
       title: const Text('App Settings'),
@@ -90,73 +93,20 @@ class AppSettingsPage extends HookConsumerWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           tiles: [
-            SettingsTile.switchTile(
-              title: const Text('Download over Wi-Fi only'),
-              leading: const Icon(Icons.wifi_rounded),
-              description: const Text(
-                'Wait for Wi-Fi instead of using mobile data',
+            SettingsTile.navigation(
+              leading: Badge(
+                isLabelVisible: !notifications,
+                child: Icon(
+                  Icons.download_rounded,
+                  semanticLabel: notifications ? null : 'Needs attention',
+                ),
               ),
-              initialValue: appSettings.downloadSettings.requiresWiFi,
-              onToggle: (value) {
-                ref
-                    .read(appSettingsProvider.notifier)
-                    .update(
-                      appSettings.copyWith.downloadSettings(
-                        requiresWiFi: value,
-                      ),
-                    );
-              },
-            ),
-            SettingsTile.switchTile(
-              title: const Text('Remove finished books'),
-              leading: const Icon(Icons.auto_delete_outlined),
+              title: const Text('Download Settings'),
               description: const Text(
-                "Delete a book's download once you have listened to the end",
+                'Wi-Fi, finished books, paused and failed downloads',
               ),
-              initialValue: appSettings.downloadSettings.removeWhenFinished,
-              onToggle: (value) {
-                ref
-                    .read(appSettingsProvider.notifier)
-                    .update(
-                      appSettings.copyWith.downloadSettings(
-                        removeWhenFinished: value,
-                      ),
-                    );
-              },
-            ),
-            SettingsTile.switchTile(
-              title: const Text('Resume paused downloads'),
-              leading: const Icon(Icons.play_circle_outline_rounded),
-              description: const Text(
-                'Resume paused downloads when the app opens',
-              ),
-              initialValue: appSettings.downloadSettings.resumePausedOnStart,
-              onToggle: (value) {
-                ref
-                    .read(appSettingsProvider.notifier)
-                    .update(
-                      appSettings.copyWith.downloadSettings(
-                        resumePausedOnStart: value,
-                      ),
-                    );
-              },
-            ),
-            SettingsTile.switchTile(
-              title: const Text('Retry failed downloads'),
-              leading: const Icon(Icons.refresh_rounded),
-              description: const Text(
-                'Retry failed downloads automatically when the network is back',
-              ),
-              initialValue:
-                  appSettings.downloadSettings.retryFailedAutomatically,
-              onToggle: (value) {
-                ref
-                    .read(appSettingsProvider.notifier)
-                    .update(
-                      appSettings.copyWith.downloadSettings(
-                        retryFailedAutomatically: value,
-                      ),
-                    );
+              onPressed: (context) {
+                context.pushNamed(Routes.downloadSettings.name);
               },
             ),
             SettingsTile.navigation(
