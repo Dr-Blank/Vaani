@@ -1,3 +1,4 @@
+import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/providers.dart';
 import 'package:vaani/features/per_book_settings/providers/book_settings_provider.dart';
@@ -5,6 +6,8 @@ import 'package:vaani/settings/app_settings_provider.dart';
 import 'package:vaani/settings/models/app_settings.dart' as model;
 
 part 'backup_provider.g.dart';
+
+final _logger = Logger('Backup');
 
 /// Backup files: see `BackupRepository`.
 @Riverpod(keepAlive: true)
@@ -30,7 +33,9 @@ class BackupActions extends _$BackupActions {
         final json? => model.AppSettings.fromJson(json),
         null => null,
       };
-    } catch (_) {
+    } catch (e, st) {
+      // Only the type: the error may quote the backup's values.
+      _logger.warning('Damaged settings in backup: ${e.runtimeType}', null, st);
       throw const FormatException('Damaged Vaani backup');
     }
     await repo.restore(backup);

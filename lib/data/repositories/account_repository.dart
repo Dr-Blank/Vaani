@@ -69,19 +69,23 @@ class AccountRepository {
         ),
       ]);
 
-  Future<void> setActive(AccountId? id) => _db
-      .into(_db.appState)
-      .insertOnConflictUpdate(
-        AppStateCompanion.insert(
-          id: const Value(AppState.singleRow),
-          activeAccountId: Value(id?.value),
-        ),
-      );
+  Future<void> setActive(AccountId? id) {
+    _logger.info('Active account: ${id?.value}');
+    return _db
+        .into(_db.appState)
+        .insertOnConflictUpdate(
+          AppStateCompanion.insert(
+            id: const Value(AppState.singleRow),
+            activeAccountId: Value(id?.value),
+          ),
+        );
+  }
 
-  Future<void> setActiveLibrary(AccountId id, LibraryId? library) =>
-      (_db.update(_db.accounts)..where((a) => a.id.equals(id.value))).write(
-        AccountsCompanion(activeLibraryId: Value(library?.value)),
-      );
+  Future<void> setActiveLibrary(AccountId id, LibraryId? library) {
+    _logger.info('Active library of ${id.value}: ${library?.value}');
+    return (_db.update(_db.accounts)..where((a) => a.id.equals(id.value)))
+        .write(AccountsCompanion(activeLibraryId: Value(library?.value)));
+  }
 
   Future<Credentials?> credentials(AccountId id) async {
     final row = await (_db.select(
@@ -199,6 +203,10 @@ class AccountRepository {
         );
         await _write(account, credentials);
         await setActive(account.id);
+        _logger.info(
+          'Signed in ${account.id.value} (${kind.name}), '
+          '${existing == null ? 'new account' : 'existing account'}',
+        );
         return account;
       });
     } finally {
@@ -259,6 +267,7 @@ class AccountRepository {
         _logger.info('Logout failed; forgetting the account anyway', e);
       }
     }
+    _logger.info('Signed out ${id.value}');
     await (_db.delete(_db.accounts)..where((a) => a.id.equals(id.value))).go();
   }
 
@@ -318,6 +327,7 @@ class AccountRepository {
           );
         }
         if (backup.activeAccountId case final id?) await setActive(id);
+        _logger.info('Imported ${backup.accounts.length} accounts');
       });
 
   Future<void> _write(Account account, Credentials? credentials) async {

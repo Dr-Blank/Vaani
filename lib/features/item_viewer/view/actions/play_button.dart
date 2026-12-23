@@ -222,8 +222,9 @@ Future<void> _openInPlayer(
           initialPosition: startAt,
           artUri: artUri,
         );
-  } on Exception {
+  } on Exception catch (e, st) {
     // Nothing played, so nothing was reported: no trace is left of it.
+    appLogger.warning('Could not open ${id.value}; discarding session', e, st);
     await playback.discard(session.id);
     rethrow;
   }

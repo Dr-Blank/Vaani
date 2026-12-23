@@ -1,7 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:logging/logging.dart';
 import 'package:vaani_domain/vaani_domain.dart' show Paged;
 
 part 'pager.freezed.dart';
+
+final _logger = Logger('Pager');
 
 /// The loaded pages of a list that loads more as it scrolls.
 @freezed
@@ -96,9 +99,10 @@ class Pager<T> {
       _laterHasMore = page.hasMore && page.items.isNotEmpty;
       _loadingMore = false;
       emit(_pages());
-    } on Object catch (error) {
+    } on Object catch (error, st) {
       // Not only Exceptions: anything left uncaught here would leave the
       // list loading forever.
+      _logger.warning('Could not load page $_nextPage', error, st);
       if (generation != _generation) return;
       _loadingMore = false;
       _moreError = error;

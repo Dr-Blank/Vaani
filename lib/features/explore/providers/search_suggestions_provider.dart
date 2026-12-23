@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/providers.dart'
     show activeLibraryProvider, searchRepositoryProvider;
@@ -10,6 +11,8 @@ import 'package:vaani_domain/vaani_domain.dart';
 
 part 'search_suggestions_provider.freezed.dart';
 part 'search_suggestions_provider.g.dart';
+
+final _logger = Logger('SearchSuggestions');
 
 /// What the search view shows for the text typed so far.
 @freezed
@@ -91,9 +94,10 @@ class SearchSuggestions extends _$SearchSuggestions {
                 .search(library, query, limit: suggestionLimit);
       if (generation != _generation || !ref.mounted) return;
       state = Suggestions(query: query, results: results);
-    } on Object catch (error) {
+    } on Object catch (error, st) {
       // Not only Exceptions: anything left uncaught would leave the view
       // loading forever.
+      _logger.warning('Search failed', error, st);
       if (generation != _generation || !ref.mounted) return;
       state = Suggestions(query: query, error: error);
     }

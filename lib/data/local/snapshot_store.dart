@@ -60,8 +60,8 @@ class SnapshotStore {
   ) {
     try {
       return decode(jsonDecode(json));
-    } on Object catch (e) {
-      _logger.warning('Dropping unreadable ${kind.name} snapshot', e);
+    } on Object catch (e, st) {
+      _logger.warning('Dropping unreadable ${kind.name} snapshot', e, st);
       return null;
     }
   }

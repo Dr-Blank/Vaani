@@ -53,8 +53,8 @@ class BookCover extends HookConsumerWidget {
                       )
                     : themeData,
               );
-            } catch (e) {
-              appLogger.severe('Error changing theme: $e');
+            } catch (e, st) {
+              appLogger.severe('Error changing theme', e, st);
             }
           });
         }

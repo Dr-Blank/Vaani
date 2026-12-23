@@ -136,9 +136,9 @@ class PlaybackReporter {
       );
       // A slow one may land after the next item started.
       if (_session == playing.session.id) _reported = true;
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
       // e.g. the session was already closed: nothing left to report to.
-      _logger.warning('Could not report playback', e);
+      _logger.warning('Could not report playback', e, st);
     }
     if (finish) await _markFinished(playing);
   }
@@ -160,10 +160,10 @@ class PlaybackReporter {
         ),
       );
       _logger.info('Marked ${playing.itemId.value} finished');
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
       // Tried again on the next report.
       if (_session == playing.session.id) _finished = false;
-      _logger.warning('Could not mark ${playing.itemId.value} finished', e);
+      _logger.warning('Could not mark ${playing.itemId.value} finished', e, st);
     }
   }
 
@@ -185,8 +185,8 @@ class PlaybackReporter {
       } else {
         await _playback.close(id, position: position, timeListened: listened);
       }
-    } on Exception catch (e) {
-      _logger.warning('Could not close session ${id.value}', e);
+    } on Exception catch (e, st) {
+      _logger.warning('Could not close session ${id.value}', e, st);
     }
     await _finishing;
     _finishing = null;

@@ -1,3 +1,4 @@
+import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/app/providers.dart'
     show
@@ -12,6 +13,8 @@ import 'package:vaani_domain/vaani_domain.dart';
 export 'package:vaani/shared/paging/pager.dart' show Pages;
 
 part 'browse_providers.g.dart';
+
+final _logger = Logger('Browse');
 
 /// Genres, tags and narrators of the active library: cached first, then the
 /// server's. Null with no library chosen.
@@ -78,7 +81,8 @@ class BrowsedItems extends _$BrowsedItems {
     final query = first.copyWith(page: page);
     try {
       await repository.refreshBrowse(query);
-    } on Object {
+    } on Object catch (e, st) {
+      _logger.info('Browse page $page not refreshed', e, st);
       if (await repository.cachedBrowse(query) == null) rethrow;
     }
     return (await repository.cachedBrowse(query))!;

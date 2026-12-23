@@ -28,7 +28,13 @@ Future<void> exportBackup(BuildContext context, WidgetRef ref) async {
       bytes: utf8.encode(text),
       mimeType: 'application/json',
     );
-    if (saved == null) return;
+    if (saved == null) {
+      _logger.info('Backup export cancelled');
+      return;
+    }
+    _logger.info(
+      'Backup saved${includeCredentials ? ' with credentials' : ''}',
+    );
     messenger.showSnackBar(const SnackBar(content: Text('Backup saved')));
   } catch (e, st) {
     _logger.warning('Could not save the backup', e, st);
@@ -61,8 +67,10 @@ Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
   try {
     final text = utf8.decode(await file.readAsBytes());
     await ref.read(backupActionsProvider.notifier).restore(text);
+    _logger.info('Backup restored');
     messenger.showSnackBar(const SnackBar(content: Text('Backup restored')));
-  } on FormatException catch (e) {
+  } on FormatException catch (e, st) {
+    _logger.warning('Could not restore: ${e.message}', null, st);
     messenger.showSnackBar(
       SnackBar(content: Text('Could not restore: ${e.message}')),
     );

@@ -1,3 +1,4 @@
+import 'package:just_audio/just_audio.dart' show ProcessingState;
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/features/player/core/audiobook_player.dart' as core;
@@ -31,9 +32,26 @@ class AudiobookPlayer extends _$AudiobookPlayer {
   @override
   core.AudiobookPlayer build() {
     final player = ref.watch(simpleAudiobookPlayerProvider);
-    final states = player.playerStateStream.listen((_) {
-      ref.notifyListeners();
-    });
+    bool? wasPlaying;
+    ProcessingState? wasProcessing;
+    final states = player.playerStateStream.listen(
+      (s) {
+        if (s.playing != wasPlaying || s.processingState != wasProcessing) {
+          wasPlaying = s.playing;
+          wasProcessing = s.processingState;
+          _logger.info(
+            'Player ${s.playing ? 'playing' : 'not playing'}, '
+            '${s.processingState.name}, '
+            'item ${player.current?.itemId.value}, '
+            'at ${player.positionInBook}',
+          );
+        }
+        ref.notifyListeners();
+      },
+      onError: (Object e, StackTrace st) {
+        _logger.severe('Player error', e, st);
+      },
+    );
     final loads = player.currentStream.listen((_) {
       ref.notifyListeners();
     });

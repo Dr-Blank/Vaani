@@ -1,10 +1,13 @@
 import 'dart:convert';
 
+import 'package:logging/logging.dart';
 import 'package:vaani/data/local/database.dart';
 import 'package:vaani/data/models/account.dart';
 import 'package:vaani/data/repositories/account_repository.dart';
 import 'package:vaani/data/repositories/settings_repository.dart';
 import 'package:vaani_domain/vaani_domain.dart';
+
+final _logger = Logger('BackupRepository');
 
 /// What a backup file holds once read. [settings] is the app's settings as
 /// JSON, for the app to check before anything is written.
@@ -76,7 +79,9 @@ class BackupRepository {
           json['accounts'] as Map<String, dynamic>,
         ),
       );
-    } catch (_) {
+    } catch (e, st) {
+      // Only the type: the error may quote the backup's values.
+      _logger.warning('Damaged backup: ${e.runtimeType}', null, st);
       throw const FormatException('Damaged Vaani backup');
     }
   }

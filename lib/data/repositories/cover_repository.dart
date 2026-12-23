@@ -38,8 +38,9 @@ class CoverRepository {
     final Uint8List fresh;
     try {
       fresh = await _fetch(id);
-    } on Exception {
+    } on Exception catch (e, st) {
       // A stale cover beats none.
+      _logger.fine('Cover of ${id.value} not fetched', e, st);
       if (cached != null) return;
       rethrow;
     }
@@ -58,8 +59,8 @@ class CoverRepository {
     try {
       final bytes = await watch(id).last.timeout(wait);
       if (bytes.isEmpty) return null;
-    } on TimeoutException {
-      _logger.info('Cover of ${id.value} took too long');
+    } on TimeoutException catch (e, st) {
+      _logger.info('Cover of ${id.value} took too long', e, st);
     } on Exception catch (e) {
       _logger.info('No cover file for ${id.value}', e);
       return null;

@@ -48,6 +48,10 @@ Future<bool> runDownloadAction(
     await action(container);
     return true;
   } on NotEnoughSpace catch (e) {
+    _logger.warning(
+      'Not enough space: needs ${e.needed.readableFileSize}, '
+      '${e.free.readableFileSize} free',
+    );
     if (navigator != null && navigator.mounted) {
       await showDialog<void>(
         context: navigator.context,

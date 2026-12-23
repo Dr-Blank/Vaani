@@ -31,8 +31,36 @@ model.AppSettings storedAppSettings(Ref ref) =>
 class AppSettings extends _$AppSettings {
   @override
   model.AppSettings build() {
-    listenSelf((_, next) => _save(next));
+    listenSelf((previous, next) {
+      if (previous != null) _logChanges(previous, next);
+      _save(next);
+    });
     return ref.watch(storedAppSettingsProvider);
+  }
+
+  /// Which settings changed and to what: names and values of the changed
+  /// entries only, one level down from the groups.
+  void _logChanges(model.AppSettings before, model.AppSettings after) {
+    try {
+      final a = before.toJson();
+      final b = after.toJson();
+      for (final group in b.keys) {
+        if (a[group] == b[group]) continue;
+        final old = a[group];
+        final now = b[group];
+        if (old is Map && now is Map) {
+          for (final key in now.keys) {
+            if (old[key] != now[key]) {
+              _logger.info('Setting $group.$key: ${old[key]} -> ${now[key]}');
+            }
+          }
+        } else {
+          _logger.info('Setting $group: $old -> $now');
+        }
+      }
+    } catch (e, st) {
+      _logger.fine('Could not tell which settings changed', e, st);
+    }
   }
 
   Future<void> _save(model.AppSettings settings) async {

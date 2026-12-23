@@ -1,8 +1,11 @@
+import 'package:logging/logging.dart';
 import 'package:miniplayer/miniplayer.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaani/features/player/providers/audiobook_player.dart';
 
 part 'player_form.g.dart';
+
+final _logger = Logger('PlayerForm');
 
 /// The height of the player when it is minimized
 const double playerMinHeight = 70;
@@ -28,7 +31,8 @@ bool isPlayerActive(Ref ref) {
       final playerHeight = ref.watch(playerHeightProvider);
       return playerHeight < playerMinHeight;
     }
-  } catch (e) {
+  } catch (e, st) {
+    _logger.warning('Could not tell whether the player is active', e, st);
     return false;
   }
 }

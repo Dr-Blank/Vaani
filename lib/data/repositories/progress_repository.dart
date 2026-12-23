@@ -112,6 +112,10 @@ class ProgressRepository {
             ))
             .map((row) => row.progress)
             .get();
+    _logger.info(
+      'Progress synced: ${remote.length} from the server, '
+      '${pending.length} pending to send',
+    );
     if (pending.isEmpty) return;
     final sent = await _send(backend, pending);
     await _db.transaction(() async {
@@ -134,7 +138,8 @@ class ProgressRepository {
     try {
       await backend.progress.updateAll(pending);
       return pending;
-    } on NotFoundException {
+    } on NotFoundException catch (e) {
+      _logger.info('Batch progress update refused; sending one by one', e);
       for (final progress in pending) {
         try {
           await backend.progress.update(progress);

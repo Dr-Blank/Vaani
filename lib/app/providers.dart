@@ -358,6 +358,7 @@ void backgroundSync(Ref ref) {
         final covers = await ref.read(coverRepositoryProvider.future);
         final libraries = await ref.read(libraryRepositoryProvider.future);
         if (!ref.mounted || ref.read(backendProvider).value != backend) return;
+        _logger.info('Background sync started');
         playback.uploadInBackground();
         progress.syncInBackground();
         unawaited(downloads.resume());

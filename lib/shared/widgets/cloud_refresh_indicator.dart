@@ -1,6 +1,9 @@
 import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
+
+final _logger = Logger('Refresh');
 
 /// How long the outcome icon shows before the indicator hides.
 const refreshOutcomeDuration = Duration(milliseconds: 800);
@@ -29,7 +32,8 @@ class CloudRefreshIndicator extends HookWidget {
         try {
           await onRefresh();
           failed.value = false;
-        } on Object {
+        } on Object catch (e, st) {
+          _logger.info('Refresh failed', e, st);
           failed.value = true;
         }
       },

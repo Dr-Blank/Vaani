@@ -189,6 +189,10 @@ class DownloadRepository {
     if (existing != null) {
       if (existing.state == DownloadState.failed) {
         await retry(key.item, episode: episode);
+      } else {
+        _logger.fine(
+          'Not queueing ${_name(key)}: already ${existing.state.name}',
+        );
       }
       return;
     }
@@ -232,11 +236,14 @@ class DownloadRepository {
             );
       }
     });
+    _logger.info('Queued ${_name(key)}: ${files.length} files, $needed bytes');
     _pump();
   }
 
   Future<void> retry(ItemId item, {EpisodeId? episode}) async {
-    await _setState((item: item, episode: episode), DownloadState.queued);
+    final key = (item: item, episode: episode);
+    _logger.info('Retrying ${_name(key)}');
+    await _setState(key, DownloadState.queued);
     _pump();
   }
 
@@ -251,11 +258,21 @@ class DownloadRepository {
       if (_retryFailedOnStart()) DownloadState.failed,
     ];
     if (again.isNotEmpty) {
-      await (_db.update(_db.downloads)..where(
-            (d) =>
-                d.accountId.equals(_account.value) & d.state.isInValues(again),
-          ))
-          .write(const DownloadsCompanion(state: Value(DownloadState.queued)));
+      final count =
+          await (_db.update(_db.downloads)..where(
+                (d) =>
+                    d.accountId.equals(_account.value) &
+                    d.state.isInValues(again),
+              ))
+              .write(
+                const DownloadsCompanion(state: Value(DownloadState.queued)),
+              );
+      if (count > 0) {
+        _logger.info(
+          'Picking up $count downloads that were '
+          '${again.map((s) => s.name).join('/')}',
+        );
+      }
     }
     _pump();
   }
@@ -268,15 +285,22 @@ class DownloadRepository {
     if (row == null ||
         row.state == DownloadState.done ||
         row.state == DownloadState.paused) {
+      _logger.fine('Not pausing ${_name(key)}: ${row?.state.name ?? 'gone'}');
       return;
     }
+    _logger.info('Pausing ${_name(key)} (was ${row.state.name})');
     await _setState(key, DownloadState.paused);
     if (row.state == DownloadState.running) await _fetcher.pause(_group(key));
   }
 
   Future<void> resumeDownload(ItemId item, {EpisodeId? episode}) async {
     final key = (item: item, episode: episode);
-    if ((await _row(key))?.state != DownloadState.paused) return;
+    final state = (await _row(key))?.state;
+    if (state != DownloadState.paused) {
+      _logger.fine('Not resuming ${_name(key)}: ${state?.name ?? 'gone'}');
+      return;
+    }
+    _logger.info('Resuming ${_name(key)}');
     await _setState(key, DownloadState.queued);
     _pump();
   }
@@ -290,12 +314,16 @@ class DownloadRepository {
 
   /// Goes on with every paused download.
   Future<void> resumeAll() async {
-    await (_db.update(_db.downloads)..where(
-          (d) =>
-              d.accountId.equals(_account.value) &
-              d.state.equalsValue(DownloadState.paused),
-        ))
-        .write(const DownloadsCompanion(state: Value(DownloadState.queued)));
+    final count =
+        await (_db.update(_db.downloads)..where(
+              (d) =>
+                  d.accountId.equals(_account.value) &
+                  d.state.equalsValue(DownloadState.paused),
+            ))
+            .write(
+              const DownloadsCompanion(state: Value(DownloadState.queued)),
+            );
+    _logger.info('Resuming all: $count paused');
     _pump();
   }
 
@@ -324,6 +352,7 @@ class DownloadRepository {
   /// Stops [item] downloading and deletes its files.
   Future<void> remove(ItemId item, {EpisodeId? episode}) async {
     final key = (item: item, episode: episode);
+    _logger.info('Removing ${_name(key)}');
     await _db
         .delete(_db.downloads)
         .delete(
@@ -415,6 +444,7 @@ class DownloadRepository {
   /// False when no download can go on now: the account is no longer active,
   /// so it stays queued for when it is again.
   Future<bool> _download(_Key key) async {
+    _logger.info('Downloading ${_name(key)}');
     await _setState(key, DownloadState.running);
     for (var attempt = 1; attempt <= attempts; attempt++) {
       try {
@@ -430,6 +460,9 @@ class DownloadRepository {
           if (row.done) continue;
           final download = await _row(key);
           if (download == null || download.state == DownloadState.paused) {
+            _logger.info(
+              'Stopped ${_name(key)}: ${download == null ? 'removed' : 'paused'}',
+            );
             return true;
           }
           final file =
@@ -461,14 +494,21 @@ class DownloadRepository {
           _setInFlight(key, null);
         }
         await _setState(key, DownloadState.done);
+        _logger.info('Downloaded ${_name(key)}');
         return true;
       } on NoActiveAccountException {
+        _logger.info('No active account; ${_name(key)} stays queued');
         await _setState(key, DownloadState.queued);
         return false;
       } on Object catch (e, st) {
         // Errors too: a download must end failed, never stuck running.
         final row = await _row(key);
-        if (row == null || row.state == DownloadState.paused) return true;
+        if (row == null || row.state == DownloadState.paused) {
+          _logger.info(
+            'Stopped ${_name(key)}: ${row == null ? 'removed' : 'paused'}',
+          );
+          return true;
+        }
         _logger.warning(
           'Download of ${key.item.value} failed ($attempt/$attempts)',
           e,
@@ -476,6 +516,7 @@ class DownloadRepository {
         );
       }
     }
+    _logger.warning('Gave up on ${_name(key)} after $attempts attempts');
     await _setState(key, DownloadState.failed);
     return true;
   }
@@ -576,4 +617,10 @@ class DownloadRepository {
   }
 
   static EpisodeId? _episode(String id) => id.isEmpty ? null : EpisodeId(id);
+
+  /// The download's ids, for the log.
+  static String _name(_Key key) => switch (key.episode) {
+    final episode? => '${key.item.value} episode ${episode.value}',
+    null => key.item.value,
+  };
 }

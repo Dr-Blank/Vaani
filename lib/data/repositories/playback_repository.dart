@@ -141,6 +141,12 @@ class PlaybackRepository {
       pending: false,
     );
     _open.add(session.id);
+    _logger.info(
+      'Session ${session.id.value} started for ${id.value}'
+      '${episode == null ? '' : ' episode ${episode.value}'} at '
+      '${session.startPosition}, ${session.playMethod.name}, '
+      '${local.length} of ${media.tracks.length} tracks downloaded',
+    );
     return session;
   }
 
@@ -165,6 +171,9 @@ class PlaybackRepository {
     required Duration position,
     required Duration timeListened,
   }) async {
+    _logger.info(
+      'Closing session ${id.value} at $position, listened $timeListened',
+    );
     await _report(id, position, timeListened, closing: true);
     _open.remove(id);
     _dropped.remove(id);
@@ -176,6 +185,7 @@ class PlaybackRepository {
   /// close a session without taking a position, and drops it on its own.
   /// Meant for a session nothing was sent for yet: what was sent stays.
   Future<void> discard(SessionId id) => _lock(id).synchronized(() async {
+    _logger.info('Discarding session ${id.value}');
     await _delete(id);
     _open.remove(id);
     _dropped.remove(id);
@@ -189,7 +199,10 @@ class PlaybackRepository {
     required bool closing,
   }) => _lock(id).synchronized(() async {
     final row = await _row(id);
-    if (row == null) throw NotFoundException('session ${id.value}');
+    if (row == null) {
+      _logger.warning('No local record of session ${id.value}');
+      throw NotFoundException('session ${id.value}');
+    }
     final session = row.session.copyWith(
       currentPosition: position,
       timeListening: row.session.timeListening + timeListened,
@@ -263,6 +276,7 @@ class PlaybackRepository {
             .map((row) => row.session)
             .get();
     if (pending.isNotEmpty) {
+      _logger.info('Uploading ${pending.length} offline sessions');
       try {
         await (await _backend()).playback.syncOffline(pending);
       } on UnsupportedException catch (e) {
